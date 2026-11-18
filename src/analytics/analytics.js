@@ -5,7 +5,7 @@ export const ANALYTICS_TABLE = "analytics_events";
 export const VISITOR_KEY = "cobalith.audience.visitor";
 export const SESSION_KEY = "cobalith.audience.session";
 const SESSION_TIMEOUT = 30 * 60 * 1000;
-const PUBLIC_PATHS = new Set(["/", "/le-jeu", "/simulateur", "/simulateur/vin", "/simulateur/vin/concevoir", "/simulateur/vin/trouver", "/simulateur/biere", "/simulateur/spiritueux", "/a-propos", "/contact", "/mentions-legales", "/conditions-utilisation", "/confidentialite", "/connexion", "/inscription"]);
+const PUBLIC_PATHS = new Set(["/", "/le-jeu", "/simulateur", "/simulateur/vin", "/simulateur/vin/concevoir", "/simulateur/vin/trouver", "/simulateur/biere", "/simulateur/spiritueux", "/a-propos", "/contact", "/mentions-legales", "/conditions-utilisation", "/confidentialite", "/connexion"]);
 
 const uuid = () => crypto.randomUUID();
 function read(storage, key) { try { return JSON.parse(storage.getItem(key)); } catch { return null; } }

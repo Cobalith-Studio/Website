@@ -16,7 +16,6 @@ import HomePage from "./pages/HomePage";
 import { LegalNoticePage, TermsPage, PrivacyPage } from "./pages/LegalPages";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import RegisterPage from "./pages/RegisterPage";
 import SimulatorHubPage from "./pages/SimulatorHubPage";
 import SpiritsSimulatorPage from "./pages/SpiritsSimulatorPage";
 import WineDesignPage from "./pages/WineDesignPage";
@@ -44,7 +43,7 @@ export default function App() {
           <Route path="/conditions-utilisation" element={<TermsPage />} />
           <Route path="/confidentialite" element={<PrivacyPage />} />
           <Route path="/connexion" element={<LoginPage />} />
-          <Route path="/inscription" element={<RegisterPage />} />
+          <Route path="/inscription" element={<Navigate to="/connexion" replace />} />
           <Route path="/index.html" element={<Navigate to="/" replace />} />
         </Route>
         <Route

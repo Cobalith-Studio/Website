@@ -27,7 +27,6 @@ export const editorialRoutes = [
   "/a-propos",
   "/contact",
   "/connexion",
-  "/inscription",
   "/simulateur",
   "/mentions-legales",
   "/conditions-utilisation",
@@ -47,7 +46,6 @@ const titles = {
   "/a-propos": "À propos",
   "/contact": "Contact",
   "/connexion": "Connexion",
-  "/inscription": "Demande d’accès",
   "/simulateur": "Simulateurs",
 };
 
@@ -230,7 +228,7 @@ export function EditorialLayout({ children }) {
         </div>
       </header>
       <main id="ce-main" tabIndex={-1}>
-        {pathname === "/connexion" || pathname === "/inscription" ? (
+        {pathname === "/connexion" ? (
           <div className="ce-login-grid ce-wrap grid">
             <aside className="ce-login-art">
               <p className="ce-label">COBALITH STUDIO / ESPACE ÉQUIPE</p>

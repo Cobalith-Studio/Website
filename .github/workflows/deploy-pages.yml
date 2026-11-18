@@ -18,6 +18,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Public browser configuration. Never put a service-role key here.
+      VITE_SUPABASE_URL: https://api.cobalithstudio.fr:18444
+      VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk1MDQyNDcyLCJleHAiOjE5NTI3MjI0NzJ9.qPV5lnYhelkrprpxHnNq6_xLVO3H5vR2D1575aQ_7KQ
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,11 +38,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify Cobalith API from the deployment runner
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error --retry 2 --connect-timeout 8 --max-time 15 \
+            --header "apikey: $VITE_SUPABASE_ANON_KEY" "$VITE_SUPABASE_URL/auth/v1/settings" |
+            node -e 'const settings = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (!settings.disable_signup || !settings.external?.email) process.exit(1);'
+
       - name: Build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
 
       - name: Upload artifact
