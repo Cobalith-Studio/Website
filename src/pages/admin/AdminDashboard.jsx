@@ -1,174 +1,88 @@
+import { usePreferences } from "../../components/grappe/Preferences";
+import { Choice } from "../../components/ui/CustomSelect";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  AlertCircle,
-  BarChart3,
-  Boxes,
-  CheckCircle2,
-  ChevronRight,
-  Layout,
-  LayoutDashboard,
-  Package,
-  StickyNote,
-  TrendingUp,
-  Wallet
-} from "lucide-react";
-import { PHASE_OPTIONS } from "../../admin/adminConfig";
-import { useStoredAdminPreferences, useStoredAssets } from "../../admin/useStoredAdminData";
-import { useAuth } from "../../auth/AuthContext";
+import { PHASE_OPTIONS, STATUS_CONFIG } from "../../admin/adminConfig";
+import { useStoredAdminPreferences, useStoredAssets, useStoredBudgetEntries } from "../../admin/useStoredAdminData";
+import { useAudience } from "../../analytics/useAudience";
+import { normalizeEntry } from "./Budget";
+import { Icon } from "../../components/grappe/Artwork";
 
-const tools = [
-  {
-    id: "assets",
-    icon: Package,
-    label: "Asset Manager",
-    description: "Inventaire, suivi et annotation de tous les assets 3D du jeu",
-    path: "/equipe/assets",
-    tone: "blue"
-  },
-  {
-    id: "notes",
-    icon: StickyNote,
-    label: "Notes de production",
-    description: "Bloc-notes libre pour idées, décisions et suivi du projet",
-    path: "/equipe/notes",
-    tone: "amber"
-  },
-  {
-    id: "kanban",
-    icon: Layout,
-    label: "Kanban",
-    description: "Tableau de tâches par statut, priorité, dates et domaines",
-    path: "/equipe/kanban",
-    tone: "blue"
-  },
-  {
-    id: "budget",
-    icon: Wallet,
-    label: "Budget & Dépenses",
-    description: "Suivi des postes budgétaires, factures PDF et recettes",
-    path: "/equipe/budget",
-    tone: "green"
-  },
-  {
-    id: "audience",
-    icon: BarChart3,
-    label: "Analyse d’audience",
-    description: "Fréquentation, parcours, appareils, campagnes et performances",
-    path: "/equipe/audience",
-    tone: "blue"
-  }
-];
-
-function AdminStatCard({ stat, index }) {
-  const Icon = stat.icon;
-
-  return (
-    <motion.article
-      className="admin-stat-card"
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-    >
-      <div className="admin-stat-head">
-        <span>{stat.label}</span>
-        <Icon className={`admin-icon admin-icon--${stat.tone}`} aria-hidden="true" />
-      </div>
-      <strong className={`admin-stat-value admin-text--${stat.tone}`}>{stat.value}</strong>
-    </motion.article>
-  );
-}
-
-function AdminToolCard({ tool, index }) {
-  const Icon = tool.icon;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -18 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.18 + index * 0.08 }}
-    >
-      <Link to={tool.path} className="admin-tool-card">
-        <span className={`admin-tool-icon admin-tool-icon--${tool.tone}`}>
-          <Icon aria-hidden="true" />
-        </span>
-        <span className="admin-tool-copy">
-          <strong>{tool.label}</strong>
-          <span>{tool.description}</span>
-        </span>
-        <ChevronRight className="admin-tool-chevron" aria-hidden="true" />
-      </Link>
-    </motion.div>
-  );
-}
+const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const amount = entries => currency.format(entries.reduce((sum, item) => sum + Number(item.amount || 0), 0));
 
 export default function AdminDashboard() {
-  const { profile, user } = useAuth();
-  const [assets] = useStoredAssets();
-  const [preferences, setPreferences] = useStoredAdminPreferences();
-  const targetPhase = preferences.targetPhase;
-
-  function setPhase(phase) {
-    setPreferences((current) => ({ ...current, targetPhase: phase }));
-  }
-
-  const phaseInfo = PHASE_OPTIONS.find((phase) => phase.value === targetPhase) ?? PHASE_OPTIONS[0];
-  const phaseAssets = assets.filter((asset) => asset.milestone === targetPhase);
-  const stats = [
-    { label: "Assets total", value: assets.length, icon: Boxes, tone: "blue" },
-    { label: "Terminés", value: assets.filter((asset) => asset.status === "done").length, icon: CheckCircle2, tone: "green" },
-    { label: `Requis (${phaseInfo.short})`, value: phaseAssets.length, icon: TrendingUp, tone: "primary" },
-    { label: `Manquants (${phaseInfo.short})`, value: phaseAssets.filter((asset) => asset.status === "missing").length, icon: AlertCircle, tone: "red" }
-  ];
-  const displayName = profile?.email?.split("@")[0] ?? user?.email?.split("@")[0] ?? "équipe";
-
-  return (
-    <main className="admin-shell">
-      <div className="admin-container">
-        <motion.header className="admin-header" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="admin-brand-row">
-            <span className="admin-brand-icon">
-              <LayoutDashboard aria-hidden="true" />
-            </span>
-            <span>Cobalith Studio</span>
+  const { t, quantity } = usePreferences();
+  const [assets, , sync] = useStoredAssets();
+  const [settings, saveSettings, prefs] = useStoredAdminPreferences();
+  const [entries, , budget] = useStoredBudgetEntries();
+  const audience = useAudience(7);
+  const phase = PHASE_OPTIONS.find(p => p.value === settings.targetPhase) || PHASE_OPTIONS[0];
+  const selection = assets.filter(item => item.milestone === phase.value);
+  const count = status => selection.filter(item => item.status === status).length;
+  const expenses = entries.map(normalizeEntry).filter(row => row.type === "expense" && row.status !== "cancelled");
+  const pending = expenses.filter(row => row.status === "planned");
+  const missing = selection.filter(item => item.status === "missing");
+  const progress = selection.length ? Math.round(count("done") * 100 / selection.length) : 0;
+  const inventory = "/equipe/assets?phase=" + phase.value;
+  const sillage = import.meta.env.VITE_SILLAGE_BOARD_URL;
+  return <main className="work-page overview">
+    <div className="work-title">
+      <h1>{t("Suivi de production")}</h1>
+      <label>{t("Jalon")}
+        <Choice value={phase.value} disabled={prefs.status !== "synced"}
+          onChange={event => saveSettings({ ...settings, targetPhase: event.target.value })}>
+          {PHASE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </Choice>
+      </label>
+    </div>
+    {prefs.status === "error" && <p role="alert">{t(prefs.label)}</p>}
+    <div className="overview-grid">
+      <section>
+        <h2>{t(phase.label)}</h2>
+        {sync.status === "synced" ? <>
+          <div className="completion">
+            <strong>{count("done")} / {selection.length}</strong><span>{t("assets terminés")}</span>
+            <span>{selection.length ? progress + " %" : "—"}</span>
           </div>
-          <h1>Espace Admin</h1>
-          <p>Bonjour, {displayName} — Dashboard de production</p>
-
-          <div className="admin-phase-row" aria-label="Phase visée">
-            <span>Phase visée :</span>
-            {PHASE_OPTIONS.map((phase) => (
-              <button
-                className={`admin-phase-chip ${targetPhase === phase.value ? phase.className : ""}`}
-                type="button"
-                key={phase.value}
-                onClick={() => setPhase(phase.value)}
-              >
-                {phase.label}
-              </button>
-            ))}
+          <div className="completion-bar" aria-hidden="true">
+            {["done", "temporary", "found_pack", "missing"].map(status =>
+              <i key={status} className={status} style={{width: 100 * count(status) / (selection.length || 1) + "%"}} />)}
           </div>
-        </motion.header>
-
-        <section className="admin-stats-grid" aria-label="Statistiques admin">
-          {stats.map((stat, index) => (
-            <AdminStatCard key={stat.label} stat={stat} index={index} />
-          ))}
+          <div className="status-list">
+            {Object.entries(STATUS_CONFIG).map(([id, status]) =>
+              <Link key={id} to={inventory + "&status=" + id}>
+                <i className={id} />{t(status.label)}<strong>{count(id)}</strong><Icon name="go" />
+              </Link>)}
+          </div>
+          {missing.length > 0 && <div className="to-find"><h3>{t("À trouver")}</h3>
+            <p>{missing.slice(0, 5).map(asset => asset.name_fr || asset.name_en).join(", ")}{missing.length > 5 && "…"}</p>
+          </div>}
+        </> : <p role="status">{t(sync.label)}</p>}
+        <Link className="action" to={inventory}>{t("Voir les assets du jalon")} <Icon name="go"/></Link>
+      </section>
+      <div>
+        <section>
+          <h2>{t("Budget du projet")}</h2>
+          {budget.status === "synced" ? <div className="status-list">
+            <Link to="/equipe/budget?filter=due">{t("À payer")}<strong>{amount(pending)}</strong><Icon name="go" /></Link>
+            <Link to="/equipe/budget?filter=invoice">{t("Dépenses sans facture")}<strong>{expenses.filter(row => !row.invoice_path).length}</strong><Icon name="go" /></Link>
+          </div> : <p role="status">{t(budget.label)}</p>}
         </section>
-
-        <section className="admin-tools-section">
-          <h2>Outils disponibles</h2>
-          <div className="admin-tools-grid">
-            {tools.map((tool, index) => (
-              <AdminToolCard key={tool.id} tool={tool} index={index} />
-            ))}
-          </div>
+        <section>
+          <h2>{t("Audience sur sept jours")}</h2>
+          {audience.loading ? <p>{t("Chargement…")}</p> : audience.error || audience.unavailable ? <p>{t("Audience indisponible")}</p> :
+          <Link className="aud-summary" to="/equipe/audience?days=7">
+            <span><strong>{audience.stats.totals.visitors}</strong> {quantity("visitor", audience.stats.totals.visitors)}</span>
+            <span><strong>{audience.stats.totals.views}</strong> {quantity("view", audience.stats.totals.views)}</span><Icon name="go"/>
+          </Link>}
+          {audience.truncated && <p>{t("Résultats partiels")}</p>}
         </section>
-
-        <footer className="admin-return">
-          <Link to="/">← Retour au site public</Link>
-        </footer>
+        <section>
+          <h2>{t("Kanban")}</h2>
+          {/^https:\/\//.test(sillage) && <a className="action" href={sillage}>{t("Ouvrir le tableau Sillage ↗")}</a>}
+          <Link className="action" to="/equipe/kanban">{t("Tableau du studio")} <Icon name="go"/></Link>
+        </section>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }

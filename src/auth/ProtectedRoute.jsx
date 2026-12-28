@@ -1,81 +1,36 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { usePreferences } from "../components/grappe/Preferences";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
+function TeamMessage({ title, children }) {
+  const { t } = usePreferences();
+  return <main className="work-page">
+    <h1 aria-live="polite">{t(title)}</h1>
+    {children}
+    <p><Link className="action" to="/">{t("Retour au site")}</Link></p>
+  </main>;
+}
+
 export default function ProtectedRoute({ children, allowedRoles = ["team", "admin"] }) {
+  const { t } = usePreferences();
   const location = useLocation();
   const { isConfigured, isLoading, user, profile, isApproved, role, refreshProfile } = useAuth();
 
-  if (!isConfigured) {
-    return (
-      <section className="section page-intro narrow-copy">
-        <div className="panel auth-panel">
-          <p className="section-kicker">Configuration</p>
-          <h1>Supabase n'est pas encore configuré.</h1>
-          <p>Ajoute les variables VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans ton fichier .env.local.</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <section className="section page-intro narrow-copy">
-        <div className="panel auth-panel">
-          <p>Vérification de la session...</p>
-        </div>
-      </section>
-    );
-  }
+  if (!isConfigured) return <Navigate to="/connexion" replace />;
+  if (isLoading) return <TeamMessage title={t("Vérification de la session…")} />;
 
   if (!user) {
     return <Navigate to="/connexion" replace state={{ from: location }} />;
   }
 
   if (!profile || !isApproved) {
-    return (
-      <section className="section page-intro narrow-copy">
-        <div className="panel auth-panel">
-          <p className="section-kicker">Compte en attente</p>
-          <h1>Ton accès équipe n'est pas encore validé.</h1>
-          <p>Le compte est connecté, mais il doit être approuvé manuellement dans Supabase avant d'accéder à cet espace.</p>
-
-          <div className="auth-meta-grid">
-            <div>
-              <span>Email connecté</span>
-              <strong>{user.email}</strong>
-            </div>
-            <div>
-              <span>Profil trouvé</span>
-              <strong>{profile ? "Oui" : "Non"}</strong>
-            </div>
-            <div>
-              <span>Rôle</span>
-              <strong>{profile?.role ?? "-"}</strong>
-            </div>
-            <div>
-              <span>Statut</span>
-              <strong>{profile?.status ?? "-"}</strong>
-            </div>
-          </div>
-
-          <button className="button button-secondary" type="button" onClick={refreshProfile}>
-            Rafraîchir le statut
-          </button>
-        </div>
-      </section>
-    );
+    return <TeamMessage title={t("Compte en attente")}>
+      <p>{t("Le studio doit encore valider l’accès de ce compte.")}</p>
+      <button className="admin-button" onClick={refreshProfile}>{t("Vérifier mon accès")}</button>
+    </TeamMessage>;
   }
-
   if (!allowedRoles.includes(role)) {
-    return (
-      <section className="section page-intro narrow-copy">
-        <div className="panel auth-panel">
-          <p className="section-kicker">Accès refusé</p>
-          <h1>Ce compte n'a pas les droits nécessaires.</h1>
-        </div>
-      </section>
-    );
+    return <TeamMessage title={t("Accès réservé à l’administration")} />;
   }
-
   return children;
 }

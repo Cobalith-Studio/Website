@@ -1,8 +1,10 @@
+import { usePreferences } from "../grappe/Preferences";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Calendar, Trash2 } from "lucide-react";
 import { formatKanbanDate } from "./kanbanConfig";
 
 function InlineSelect({ value, options, onSave, renderTrigger, onOpenChange }) {
+  const { t } = usePreferences();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -55,7 +57,7 @@ function InlineSelect({ value, options, onSave, renderTrigger, onOpenChange }) {
               }}
             >
               {option.dot ? <i style={{ background: option.dot }} aria-hidden="true" /> : null}
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </div>
@@ -70,10 +72,12 @@ function withAlpha(hexColor, alphaHex) {
 }
 
 export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, onQuickUpdate, onDragStart, onDragEnd, onQuickEditOpenChange }) {
+  const { t } = usePreferences();
   const [quickEditOpen, setQuickEditOpen] = useState(false);
-  const priority = priorities.find((item) => item.id === card.priority) || priorities[2];
+  const original = priorities.find((item) => item.id === card.priority) || priorities[2];
   const tag = tags.find((item) => item.id === card.tag);
-  const priorityOptions = priorities.map((item) => ({ value: item.id, label: item.label, dot: item.color }));
+  const priority = original?.color === "#3b82f6" ? { ...original, color:"#b8945f" } : original;
+  const priorityOptions = priorities.map((item) => ({ value: item.id, label: item.label, dot: item.color === "#3b82f6" ? "#b8945f" : item.color }));
   const tagOptions = [{ value: "", label: "- Aucun -" }, ...tags.map((item) => ({ value: item.id, label: item.label, dot: item.color }))];
   const tagColor = tag?.color || "#334155";
   const today = new Date();
@@ -103,13 +107,13 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
     >
       <div className="kanban-card-head">
         <div className="kanban-card-title-row">
-          {isOverdue ? <AlertTriangle className="kanban-card-alert" aria-label="En retard" /> : null}
-          <h3>{card.title}</h3>
+          {isOverdue ? <AlertTriangle className="kanban-card-alert" aria-label={t("En retard")} /> : null}
+          <h3><button type="button" className="edit-name" onClick={event => {event.stopPropagation(); onEdit(card);}}>{card.title}</button></h3>
         </div>
         <button
           type="button"
           data-quickedit="true"
-          aria-label="Supprimer"
+          aria-label={t("Supprimer")}
           onClick={(event) => {
             event.stopPropagation();
             onDelete(card.id);
@@ -130,10 +134,10 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
           renderTrigger={() => tag ? (
             <span className="kanban-tag" style={{ color: withAlpha(tag.color, "cc") }}>
               <i style={{ background: tag.color }} aria-hidden="true" />
-              {tag.label}
+              {t(tag.label)}
             </span>
           ) : (
-            <span className="kanban-add-tag">+ tag</span>
+            <span className="kanban-add-tag">{t("+ tag")}</span>
           )}
         />
       </div>
@@ -153,7 +157,7 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
                 color: priority?.color || "#94a3b8"
               }}
             >
-              {priority?.label || "Normal"}
+              {t(priority?.label || "Normal")}
             </span>
           )}
         />

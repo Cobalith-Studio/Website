@@ -1,3 +1,4 @@
+import { usePreferences } from "../../components/grappe/Preferences";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
@@ -14,6 +15,7 @@ import KanbanSelect from "../../components/kanban/KanbanSelect";
 import KanbanSettings from "../../components/kanban/KanbanSettings";
 
 function KanbanColumn({ column, cards, priorities, tags, onAddCard, onEdit, onDelete, onQuickUpdate, onDropCard, draggingCardId, setDraggingCardId, quickEditCardId, onQuickEditOpenChange }) {
+  const { t } = usePreferences();
   const hasQuickEditOpen = cards.some((card) => card.id === quickEditCardId);
 
   return (
@@ -28,7 +30,7 @@ function KanbanColumn({ column, cards, priorities, tags, onAddCard, onEdit, onDe
     >
       <header className="kanban-column-head">
         <span className={column.className} aria-hidden="true" />
-        <strong>{column.label}</strong>
+        <h2>{t(column.label)}</h2>
         <em>{cards.length}</em>
       </header>
 
@@ -53,7 +55,7 @@ function KanbanColumn({ column, cards, priorities, tags, onAddCard, onEdit, onDe
         ))}
 
         <button type="button" className="kanban-add-card" onClick={() => onAddCard(column.id)}>
-          <Plus aria-hidden="true" /> Ajouter
+          <Plus aria-hidden="true" /> {t("Ajouter")}
         </button>
       </div>
     </section>
@@ -61,15 +63,16 @@ function KanbanColumn({ column, cards, priorities, tags, onAddCard, onEdit, onDe
 }
 
 function DeleteCardDialog({ card, onCancel, onConfirm, isDeleting }) {
+  const { t } = usePreferences();
   return (
     <div className="admin-modal-backdrop">
       <div className="admin-modal admin-modal--narrow">
         <div className="admin-modal-head">
           <div>
-            <h2>Supprimer la carte</h2>
-            <span className="admin-modal-subtitle">Cette action retire la carte du cloud.</span>
+            <h2>{t("Supprimer la carte")}</h2>
+            <span className="admin-modal-subtitle">{t("Cette action retire la carte du cloud.")}</span>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Fermer">
+          <button type="button" onClick={onCancel} aria-label={t("Fermer")}>
             <X aria-hidden="true" />
           </button>
         </div>
@@ -78,16 +81,16 @@ function DeleteCardDialog({ card, onCancel, onConfirm, isDeleting }) {
             <Trash2 aria-hidden="true" />
           </span>
           <div className="admin-delete-copy">
-            <span>Carte sélectionnée</span>
+            <span>{t("Carte sélectionnée")}</span>
             <strong>{card.title}</strong>
             {card.description ? <em>{card.description}</em> : null}
           </div>
         </div>
         <div className="admin-modal-actions">
           <button className="admin-button admin-button--danger" type="button" onClick={onConfirm} disabled={isDeleting}>
-            <Trash2 aria-hidden="true" /> {isDeleting ? "Suppression..." : "Supprimer"}
+            <Trash2 aria-hidden="true" /> {t(isDeleting ? "Suppression..." : "Supprimer")}
           </button>
-          <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>Annuler</button>
+          <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>{t("Annuler")}</button>
         </div>
       </div>
     </div>
@@ -95,8 +98,9 @@ function DeleteCardDialog({ card, onCancel, onConfirm, isDeleting }) {
 }
 
 export default function KanbanBoard() {
-  const [cards, setCards] = useStoredKanbanCards();
-  const [settings, setSettings] = useStoredKanbanSettings();
+  const { t, quantity } = usePreferences();
+  const [cards, setCards, cardSync] = useStoredKanbanCards();
+  const [settings, setSettings, settingsSync] = useStoredKanbanSettings();
   const deleteStoredKanbanCard = useDeleteStoredKanbanCard();
   const [showForm, setShowForm] = useState(false);
   const [editingCard, setEditingCard] = useState(null);
@@ -183,10 +187,19 @@ export default function KanbanBoard() {
     setDraggingCardId(null);
   }
 
+  const unavailable = [cardSync, settingsSync].find(sync =>
+    sync.status === "loading" || sync.status === "error");
+  if (unavailable && !cards.length) {
+    return <main className="work-page">
+      <h1>{t("Kanban")}</h1>
+      <p role="status">{t(unavailable.label)}</p>
+    </main>;
+  }
+
   return (
     <main className="kanban-shell">
       <header className="kanban-topbar">
-        <Link to="/equipe" className="admin-back-link" aria-label="Retour">
+        <Link to="/equipe" className="admin-back-link" aria-label={t("Retour")}>
           <ChevronLeft aria-hidden="true" />
         </Link>
 
@@ -195,8 +208,8 @@ export default function KanbanBoard() {
             <Layout aria-hidden="true" />
           </span>
           <div>
-            <h1>Kanban</h1>
-            <p>{cards.length} carte{cards.length !== 1 ? "s" : ""}</p>
+            <h1>{t("Kanban")}</h1>
+            <p role="status">{cards.length} {quantity("card", cards.length)}{unavailable && " · " + unavailable.label}</p>
           </div>
         </div>
 
@@ -210,7 +223,7 @@ export default function KanbanBoard() {
           {overdueCount > 0 ? (
             <span className="kanban-overdue-stat">
               <AlertTriangle aria-hidden="true" />
-              {overdueCount} en retard
+              {overdueCount} {t("en retard")}
             </span>
           ) : null}
         </div>
@@ -225,14 +238,14 @@ export default function KanbanBoard() {
           >
             <ListFilter aria-hidden="true" />
           </button>
-          <KanbanSelect value={sortBy} onChange={setSortBy} options={KANBAN_SORT_OPTIONS} />
+          <KanbanSelect label="Trier par" value={sortBy} onChange={setSortBy} options={KANBAN_SORT_OPTIONS} />
         </div>
 
-        <button className="kanban-icon-button" type="button" onClick={() => setShowSettings(true)} aria-label="Paramètres">
+        <button className="kanban-icon-button" type="button" disabled={settingsSync.status !== "synced"} onClick={() => setShowSettings(true)} aria-label={t("Paramètres")}>
           <Settings aria-hidden="true" />
         </button>
         <button className="admin-button admin-button--primary" type="button" onClick={() => openAdd("todo")}>
-          <Plus aria-hidden="true" /> Nouvelle carte
+          <Plus aria-hidden="true" /> {t("Nouvelle carte")}
         </button>
       </header>
 

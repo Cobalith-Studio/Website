@@ -1,8 +1,8 @@
 export const KANBAN_COLUMNS = [
-  { id: "todo", label: "À faire", dot: "#60a5fa", className: "kanban-dot--blue" },
-  { id: "in_progress", label: "En cours", dot: "#fbbf24", className: "kanban-dot--amber" },
-  { id: "review", label: "En révision", dot: "#c084fc", className: "kanban-dot--purple" },
-  { id: "done", label: "Terminé", dot: "#4ade80", className: "kanban-dot--green" }
+  { id: "todo", label: "À faire", dot: "#bc9961", className: "kanban-dot--blue" },
+  { id: "in_progress", label: "En cours", dot: "#c08348", className: "kanban-dot--amber" },
+  { id: "review", label: "En révision", dot: "#b77179", className: "kanban-dot--purple" },
+  { id: "done", label: "Terminé", dot: "#819b75", className: "kanban-dot--green" }
 ];
 
 export const DEFAULT_PRIORITIES = [

@@ -20,7 +20,7 @@ function createSyncState(status, label) {
 function useCloudCollection(collection) {
   const [records, setRecords] = useState([]);
   const [isCloudReady, setIsCloudReady] = useState(false);
-  const [syncState, setSyncState] = useState(createSyncState("loading", "Connexion cloud..."));
+  const [syncState, setSyncState] = useState(createSyncState("loading", "Chargement…"));
   const didHydrateCloud = useRef(false);
 
   useEffect(() => {
@@ -38,8 +38,8 @@ function useCloudCollection(collection) {
 
       setIsCloudReady(result.ok);
       setSyncState(result.ok
-        ? createSyncState("synced", result.records.length ? "Cloud synchronisé" : "Cloud prêt")
-        : createSyncState("error", "Cloud indisponible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Synchronisation indisponible"));
     }
 
     hydrateCloudRecords();
@@ -57,12 +57,12 @@ function useCloudCollection(collection) {
     }
 
     let isCurrent = true;
-    setSyncState(createSyncState("saving", "Sauvegarde cloud..."));
+    setSyncState(createSyncState("saving", "Sauvegarde…"));
     saveAdminCollection(collection, records).then((result) => {
       if (!isCurrent) return;
       setSyncState(result.ok
-        ? createSyncState("synced", "Cloud synchronisé")
-        : createSyncState("error", "Sauvegarde cloud impossible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Échec de la sauvegarde"));
     });
 
     return () => {
@@ -108,7 +108,7 @@ export function useDeleteStoredBudgetEntry() {
 export function useStoredKanbanSettings() {
   const [settings, setSettings] = useState(DEFAULT_KANBAN_SETTINGS);
   const [isCloudReady, setIsCloudReady] = useState(false);
-  const [syncState, setSyncState] = useState(createSyncState("loading", "Connexion cloud..."));
+  const [syncState, setSyncState] = useState(createSyncState("loading", "Chargement…"));
   const didHydrateCloud = useRef(false);
 
   useEffect(() => {
@@ -127,15 +127,12 @@ export function useStoredKanbanSettings() {
           priorities: result.record.priorities?.length ? result.record.priorities : DEFAULT_KANBAN_SETTINGS.priorities,
           tags: result.record.tags?.length ? result.record.tags : DEFAULT_KANBAN_SETTINGS.tags
         } : DEFAULT_KANBAN_SETTINGS);
-        if (!result.record) {
-          saveAdminRecord("kanban_settings", DEFAULT_KANBAN_SETTINGS);
-        }
       }
 
       setIsCloudReady(result.ok);
       setSyncState(result.ok
-        ? createSyncState("synced", result.record ? "Cloud synchronisé" : "Cloud prêt")
-        : createSyncState("error", "Cloud indisponible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Synchronisation indisponible"));
     }
 
     hydrateCloudSettings();
@@ -153,12 +150,12 @@ export function useStoredKanbanSettings() {
     }
 
     let isCurrent = true;
-    setSyncState(createSyncState("saving", "Sauvegarde cloud..."));
+    setSyncState(createSyncState("saving", "Sauvegarde…"));
     saveAdminRecord("kanban_settings", { ...settings, id: "default" }).then((result) => {
       if (!isCurrent) return;
       setSyncState(result.ok
-        ? createSyncState("synced", "Cloud synchronisé")
-        : createSyncState("error", "Sauvegarde cloud impossible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Échec de la sauvegarde"));
     });
 
     return () => {
@@ -172,7 +169,7 @@ export function useStoredKanbanSettings() {
 export function useStoredAdminPreferences() {
   const [preferences, setPreferences] = useState(DEFAULT_ADMIN_PREFERENCES);
   const [isCloudReady, setIsCloudReady] = useState(false);
-  const [syncState, setSyncState] = useState(createSyncState("loading", "Connexion cloud..."));
+  const [syncState, setSyncState] = useState(createSyncState("loading", "Chargement…"));
   const didHydrateCloud = useRef(false);
 
   useEffect(() => {
@@ -186,15 +183,12 @@ export function useStoredAdminPreferences() {
       if (result.ok) {
         didHydrateCloud.current = true;
         setPreferences(result.record ? { ...DEFAULT_ADMIN_PREFERENCES, ...result.record } : DEFAULT_ADMIN_PREFERENCES);
-        if (!result.record) {
-          saveAdminRecord("admin_preferences", DEFAULT_ADMIN_PREFERENCES);
-        }
       }
 
       setIsCloudReady(result.ok);
       setSyncState(result.ok
-        ? createSyncState("synced", result.record ? "Cloud synchronisé" : "Cloud prêt")
-        : createSyncState("error", "Cloud indisponible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Synchronisation indisponible"));
     }
 
     hydrateCloudPreferences();
@@ -212,12 +206,12 @@ export function useStoredAdminPreferences() {
     }
 
     let isCurrent = true;
-    setSyncState(createSyncState("saving", "Sauvegarde cloud..."));
+    setSyncState(createSyncState("saving", "Sauvegarde…"));
     saveAdminRecord("admin_preferences", { ...preferences, id: "default" }).then((result) => {
       if (!isCurrent) return;
       setSyncState(result.ok
-        ? createSyncState("synced", "Cloud synchronisé")
-        : createSyncState("error", "Sauvegarde cloud impossible"));
+        ? createSyncState("synced", "Synchronisé")
+        : createSyncState("error", "Échec de la sauvegarde"));
     });
 
     return () => {

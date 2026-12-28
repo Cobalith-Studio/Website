@@ -1,5 +1,7 @@
+import { usePreferences } from "../../components/grappe/Preferences";
+import TeamDialog from "../../components/layout/TeamDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
@@ -29,20 +31,20 @@ import { useDeleteStoredBudgetEntry, useStoredBudgetEntries } from "../../admin/
 import KanbanDatePicker from "../../components/kanban/KanbanDatePicker";
 
 const EXPENSE_CATEGORIES = {
-  assets_graphics: { label: "Assets et graphisme", color: "#3b82f6" },
-  audio_music: { label: "Audio/Musique", color: "#8b5cf6" },
-  software_license: { label: "Logiciel/Licence", color: "#06b6d4" },
-  marketing: { label: "Marketing", color: "#ec4899" },
-  legal: { label: "Juridique", color: "#ef4444" },
-  infrastructure: { label: "Infrastructure", color: "#64748b" }
+  assets_graphics: { label: "Assets et graphisme", color: "#bd9259" },
+  audio_music: { label: "Audio/Musique", color: "#b87677" },
+  software_license: { label: "Logiciel/Licence", color: "#8b9b74" },
+  marketing: { label: "Marketing", color: "#a7654a" },
+  legal: { label: "Juridique", color: "#a94355" },
+  infrastructure: { label: "Infrastructure", color: "#887a69" }
 };
 
 const INCOME_CATEGORIES = {
-  donation: { label: "Don", color: "#10b981" },
-  game_revenue: { label: "Revenu jeu", color: "#22c55e" },
-  personal_capital: { label: "Capital personnel", color: "#f59e0b" },
-  external_funding: { label: "Financement externe", color: "#14b8a6" },
-  grant: { label: "Subvention", color: "#84cc16" }
+  donation: { label: "Don", color: "#91995c" },
+  game_revenue: { label: "Revenu jeu", color: "#ac8644" },
+  personal_capital: { label: "Capital personnel", color: "#c68155" },
+  external_funding: { label: "Financement externe", color: "#869777" },
+  grant: { label: "Subvention", color: "#967149" }
 };
 
 const ALL_CATEGORIES = { ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES };
@@ -119,7 +121,7 @@ function normalizeStatus(type, category, status) {
   return EXPENSE_STATUSES[status] ? status : "planned";
 }
 
-function normalizeEntry(entry) {
+export function normalizeEntry(entry) {
   const type = entry?.type === "income" ? "income" : "expense";
   const categories = getCategoriesForType(type);
   const legacyCategory = LEGACY_CATEGORY_MAP[entry?.category] || entry?.category;
@@ -145,18 +147,20 @@ function normalizeEntry(entry) {
 }
 
 function SegmentedOptions({ label, value, options, onChange }) {
+  const { t } = usePreferences();
   return (
     <div className="budget-field">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <div className="budget-segment-row">
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             className={value === option.value ? "is-active" : ""}
+              aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
       </div>
@@ -165,32 +169,34 @@ function SegmentedOptions({ label, value, options, onChange }) {
 }
 
 function InvoicePreviewModal({ invoice, onClose, onOpenBrowser }) {
+  const { t } = usePreferences();
   if (!invoice?.url) return null;
 
   return (
-    <div className="admin-modal-backdrop">
+    <TeamDialog label={t("Aperçu de facture")} onDismiss={onClose}>
       <motion.div className="budget-invoice-modal" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
         <div className="budget-modal-head">
           <div>
             <h2>{invoice.name || "Facture PDF"}</h2>
-            <span className="budget-modal-subtitle">Aperçu du document</span>
+            <span className="budget-modal-subtitle">{t("Aperçu du document")}</span>
           </div>
           <div className="budget-invoice-modal-actions">
-            <button type="button" onClick={onOpenBrowser} aria-label="Ouvrir dans le navigateur">
+            <button type="button" onClick={onOpenBrowser} aria-label={t("Ouvrir dans le navigateur")}>
               <Download aria-hidden="true" />
             </button>
-            <button type="button" onClick={onClose} aria-label="Fermer">
+            <button type="button" onClick={onClose} aria-label={t("Fermer")}>
               <X aria-hidden="true" />
             </button>
           </div>
         </div>
         <iframe className="budget-invoice-frame" src={invoice.url} title={invoice.name || "Facture PDF"} />
       </motion.div>
-    </div>
+    </TeamDialog>
   );
 }
 
 function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove, onPreview, onOpenBrowser }) {
+  const { t } = usePreferences();
   const inputRef = useRef(null);
   const hasInvoice = Boolean(file || form.invoice_path);
   const name = file?.name || form.invoice_name;
@@ -202,15 +208,15 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
         {hasInvoice ? <FileText aria-hidden="true" /> : <Upload aria-hidden="true" />}
       </button>
       <div className="budget-invoice-copy">
-        <strong>{hasInvoice ? name : "Aucune facture PDF"}</strong>
-        <p>{hasInvoice ? (formatFileSize(size) || "PDF enregistré") : (isRequired ? "Ajoute une facture pour compléter le suivi." : "PDF optionnel pour cette entrée.")}</p>
+        <strong>{t(hasInvoice ? name : "Aucune facture PDF")}</strong>
+        <p>{t(hasInvoice ? (formatFileSize(size) || "PDF enregistré") : (isRequired ? "Ajoute une facture pour compléter le suivi." : "PDF optionnel pour cette entrée."))}</p>
         <span className="budget-invoice-actions">
-          <button type="button" onClick={() => inputRef.current?.click()}>{hasInvoice ? "Remplacer" : "Ajouter"}</button>
-          {hasInvoice ? <button type="button" onClick={onPreview}>Visualiser</button> : null}
-          {form.invoice_path ? <button type="button" onClick={onOpenBrowser}>Ouvrir dans le navigateur</button> : null}
-          {hasInvoice ? <button className="budget-invoice-remove" type="button" onClick={onRemove}>Supprimer</button> : null}
+          <button type="button" onClick={() => inputRef.current?.click()}>{t(hasInvoice ? "Remplacer" : "Ajouter")}</button>
+          {hasInvoice ? <button type="button" onClick={onPreview}>{t("Visualiser")}</button> : null}
+          {form.invoice_path ? <button type="button" onClick={onOpenBrowser}>{t("Ouvrir dans le navigateur")}</button> : null}
+          {hasInvoice ? <button className="budget-invoice-remove" type="button" onClick={onRemove}>{t("Supprimer")}</button> : null}
         </span>
-        {error ? <small>{error}</small> : null}
+        {error ? <small>{t(error)}</small> : null}
       </div>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={(event) => onFileChange(event.target.files?.[0] || null, event)} />
     </div>
@@ -218,6 +224,7 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
 }
 
 function EntryForm({ entry, entries, onClose, onSave }) {
+  const { t } = usePreferences();
   const [form, setForm] = useState(() => normalizeEntry(entry));
   const [invoiceFile, setInvoiceFile] = useState(null);
   const [previewInvoice, setPreviewInvoice] = useState(null);
@@ -233,6 +240,7 @@ function EntryForm({ entry, entries, onClose, onSave }) {
     .map(([value, status]) => ({ value, label: status.label }));
 
   function update(patch) {
+    setErrors(current => Object.fromEntries(Object.entries(current).filter(([field]) => !(field in patch))));
     setForm((current) => ({ ...current, ...patch }));
   }
 
@@ -330,7 +338,8 @@ function EntryForm({ entry, entries, onClose, onSave }) {
   async function handleSave() {
     const nextErrors = {};
     if (!form.label.trim()) nextErrors.label = "Intitulé requis.";
-    if (form.amount === "" || Number.isNaN(Number(form.amount))) nextErrors.amount = "Montant requis.";
+    if (form.amount === "" || !Number.isFinite(Number(form.amount))) nextErrors.amount = "Montant requis.";
+    else if (Number(form.amount) < 0) nextErrors.amount = "Saisissez un montant positif et choisissez le type d’entrée.";
     if (invoiceFile && invoiceFile.type !== "application/pdf") nextErrors.invoice = "La facture doit être un PDF.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -353,48 +362,48 @@ function EntryForm({ entry, entries, onClose, onSave }) {
   }
 
   return (
-    <div className="admin-modal-backdrop">
+    <TeamDialog label={t("Écriture du budget")} onDismiss={onClose} busy={isSaving}>
       <motion.div className="budget-modal" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
         <div className="budget-modal-head">
-          <h2>{entry ? "Modifier l'entrée" : "Nouvelle entrée"}</h2>
-          <button type="button" onClick={onClose} aria-label="Fermer">
+          <h2>{t(entry ? "Modifier l'entrée" : "Nouvelle entrée")}</h2>
+          <button type="button" onClick={onClose} aria-label={t("Fermer")}>
             <X aria-hidden="true" />
           </button>
         </div>
 
         <div className="budget-form">
           <SegmentedOptions
-            label="Type"
+            label={t("Type")}
             value={form.type}
             onChange={updateType}
             options={[
               { value: "expense", label: "Dépense" },
-              { value: "income", label: "Recette" }
+              { value: "income", label: t("Revenu") }
             ]}
           />
 
           <div className="budget-form-grid">
             <label className="budget-field">
-              <span>Intitulé *</span>
-              <input value={form.label} onChange={(event) => update({ label: event.target.value })} placeholder="ex: Pack POLYGON Farm" autoFocus />
-              {errors.label ? <small>{errors.label}</small> : null}
+              <span>{t("Intitulé *")}</span>
+              <input value={form.label} onChange={(event) => update({ label: event.target.value })} placeholder={t("ex: Pack POLYGON Farm")} autoFocus />
+              {errors.label ? <small role="alert">{t(errors.label)}</small> : null}
             </label>
             <label className="budget-field">
-              <span>Montant (€) *</span>
-              <input type="number" value={form.amount} onChange={(event) => update({ amount: event.target.value })} placeholder="0.00" min="0" step="0.01" />
-              {errors.amount ? <small>{errors.amount}</small> : null}
+              <span>{t("Montant (€) *")}</span>
+              <input type="number" value={form.amount} onChange={(event) => update({ amount: event.target.value })} placeholder={t("0.00")} min="0" step="0.01" />
+              {errors.amount ? <small role="alert">{t(errors.amount)}</small> : null}
             </label>
           </div>
 
           <SegmentedOptions
-            label="Catégorie"
+            label={t("Catégorie")}
             value={form.category}
             onChange={updateCategory}
             options={Object.entries(categories).map(([value, category]) => ({ value, label: category.label }))}
           />
 
           <SegmentedOptions
-            label="Statut"
+            label={t("Statut")}
             value={form.status}
             onChange={(status) => update({ status })}
             options={statusOptions}
@@ -402,19 +411,19 @@ function EntryForm({ entry, entries, onClose, onSave }) {
 
           <div className={`budget-form-grid ${isPersonalCapital ? "budget-form-grid--single" : ""}`}>
             <label className="budget-field">
-              <span>Date</span>
-              <KanbanDatePicker value={form.date || ""} onChange={(date) => update({ date })} placeholder="JJ/MM/AA" />
+              <span>{t("Date")}</span>
+              <KanbanDatePicker value={form.date || ""} onChange={(date) => update({ date })} />
             </label>
             {!isPersonalCapital ? (
               <label className="budget-field">
-                <span>Fournisseur / Source</span>
-                <input value={form.vendor} onChange={(event) => update({ vendor: event.target.value })} placeholder="ex: Unity Asset Store" />
+                <span>{t("Fournisseur / Source")}</span>
+                <input value={form.vendor} onChange={(event) => update({ vendor: event.target.value })} placeholder={t("ex: Unity Asset Store")} />
               </label>
             ) : null}
           </div>
 
           <div className="budget-field">
-            <span>Facture PDF</span>
+            <span>{t("Facture PDF")}</span>
             <InvoiceUploader
               file={invoiceFile}
               form={form}
@@ -429,7 +438,7 @@ function EntryForm({ entry, entries, onClose, onSave }) {
 
           {isPersonalCapital ? (
             <div className="budget-field">
-              <span>Dépenses financées</span>
+              <span>{t("Dépenses financées")}</span>
               {expenseOptions.length ? (
                 <div className="budget-linked-expenses">
                   {expenseOptions.map((expense) => (
@@ -447,22 +456,22 @@ function EntryForm({ entry, entries, onClose, onSave }) {
                   ))}
                 </div>
               ) : (
-                <small className="budget-field-hint">Aucune dépense disponible à lier.</small>
+                <small className="budget-field-hint">{t("Aucune dépense disponible à lier.")}</small>
               )}
             </div>
           ) : null}
 
           <label className="budget-field">
-            <span>Notes</span>
-            <textarea value={form.notes} onChange={(event) => update({ notes: event.target.value })} placeholder="Annotations libres..." />
+            <span>{t("Notes")}</span>
+            <textarea value={form.notes} onChange={(event) => update({ notes: event.target.value })} placeholder={t("Annotations libres...")} />
           </label>
         </div>
 
         <div className="budget-modal-actions">
           <button className="admin-button admin-button--primary" type="button" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? <Upload aria-hidden="true" /> : <Save aria-hidden="true" />} {isSaving ? "Enregistrement..." : (entry ? "Enregistrer" : "Créer")}
+            {isSaving ? <Upload aria-hidden="true" /> : <Save aria-hidden="true" />} {t(isSaving ? "Enregistrement..." : (entry ? "Enregistrer" : "Créer"))}
           </button>
-          <button className="admin-button" type="button" onClick={onClose} disabled={isSaving}>Annuler</button>
+          <button className="admin-button" type="button" onClick={onClose} disabled={isSaving}>{t("Annuler")}</button>
         </div>
       </motion.div>
       <AnimatePresence>
@@ -470,30 +479,32 @@ function EntryForm({ entry, entries, onClose, onSave }) {
           <InvoicePreviewModal invoice={previewInvoice} onClose={closePreview} onOpenBrowser={openInvoiceInBrowser} />
         ) : null}
       </AnimatePresence>
-    </div>
+    </TeamDialog>
   );
 }
 
 function BudgetStatCard({ label, value, sub, tone, icon: Icon }) {
+  const { t } = usePreferences();
   return (
     <article className="budget-stat-card">
       <div>
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <Icon className={`budget-stat-icon budget-stat-icon--${tone}`} aria-hidden="true" />
       </div>
       <strong className={`budget-text--${tone}`}>{value}</strong>
-      {sub ? <small>{sub}</small> : null}
+      {sub ? <small>{t(sub)}</small> : null}
     </article>
   );
 }
 
 function EntryRow({ entry, entries, onEdit, onDelete }) {
+  const { t, quantity } = usePreferences();
   const normalizedEntry = normalizeEntry(entry);
   const expenseLookup = useMemo(() => new Map(entries.map(normalizeEntry).filter((item) => item.type === "expense").map((item) => [item.id, item])), [entries]);
   const category = ALL_CATEGORIES[normalizedEntry.category] || EXPENSE_CATEGORIES.assets_graphics;
   const status = ALL_STATUSES[normalizedEntry.status] || EXPENSE_STATUSES.planned;
   const StatusIcon = status.icon;
-  const isMissingInvoice = normalizedEntry.type === "expense" && !normalizedEntry.invoice_path;
+  const isMissingInvoice = normalizedEntry.type === "expense" && normalizedEntry.status !== "cancelled" && !normalizedEntry.invoice_path;
   const financedExpenses = normalizedEntry.type === "income" && normalizedEntry.category === "personal_capital"
     ? (normalizedEntry.financed_expense_ids || []).map((id) => expenseLookup.get(id)).filter(Boolean)
     : [];
@@ -521,23 +532,23 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
       <span className="budget-row-dot" style={{ background: category.color }} aria-hidden="true" />
       <span className="budget-row-main">
         <span className="budget-row-title">
-          {isMissingInvoice ? <AlertTriangle className="budget-row-alert" aria-label="Facture manquante" /> : null}
-          <strong>{normalizedEntry.label}</strong>
+          {isMissingInvoice ? <AlertTriangle className="budget-row-alert" aria-label={t("Facture manquante")} /> : null}
+          <button type="button" className="edit-name" onClick={event => {event.stopPropagation();onEdit(normalizedEntry);}}>{normalizedEntry.label}</button>
           {normalizedEntry.vendor ? <em>{normalizedEntry.vendor}</em> : null}
         </span>
         <span className="budget-row-meta">
-          <span>{category.label}</span>
+          <span>{t(category.label)}</span>
           {normalizedEntry.date ? <span>{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString("fr-FR")}</span> : null}
           {normalizedEntry.invoice_path ? (
             <button className="budget-invoice-link" type="button" onClick={openInvoice}>
-              Facture <Download aria-hidden="true" />
+              {t("Facture")} <Download aria-hidden="true" />
             </button>
           ) : isMissingInvoice ? (
-            <span className="budget-missing-invoice-label">Facture manquante</span>
+            <span className="budget-missing-invoice-label">{t("Facture manquante")}</span>
           ) : null}
           {financedExpenses.length ? (
             <span className="budget-financed-summary">
-              Finance {financedExpenses.length} dépense{financedExpenses.length > 1 ? "s" : ""} · {formatCurrency(financedExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0))}
+              {t("Finance")} {financedExpenses.length} {quantity("expense", financedExpenses.length)} · {formatCurrency(financedExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0))}
             </span>
           ) : null}
           {invoiceError ? <span className="budget-row-error">{invoiceError}</span> : null}
@@ -546,7 +557,7 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
       </span>
       <span className="budget-row-side">
         <span className={`budget-status ${status.className}`}>
-          <StatusIcon aria-hidden="true" /> {status.label}
+          <StatusIcon aria-hidden="true" /> {t(status.label)}
         </span>
         <strong className={normalizedEntry.type === "income" ? "budget-amount--income" : ""}>
           {normalizedEntry.type === "income" ? "+" : "-"}{formatCurrency(normalizedEntry.amount)}
@@ -557,7 +568,7 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
             event.stopPropagation();
             onDelete(normalizedEntry);
           }}
-          aria-label="Supprimer"
+          aria-label={t("Supprimer")}
         >
           <Trash2 aria-hidden="true" />
         </button>
@@ -575,20 +586,21 @@ function FilterButton({ active, onClick, children }) {
 }
 
 function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
+  const { t } = usePreferences();
   const normalizedEntry = normalizeEntry(entry);
   const category = ALL_CATEGORIES[normalizedEntry.category] || EXPENSE_CATEGORIES.assets_graphics;
   const status = ALL_STATUSES[normalizedEntry.status] || EXPENSE_STATUSES.planned;
   const StatusIcon = status.icon;
 
   return (
-    <div className="admin-modal-backdrop">
+    <TeamDialog label={t("Supprimer une entrée")} onDismiss={onCancel} busy={isDeleting}>
       <motion.div className="admin-modal admin-modal--narrow" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
         <div className="admin-modal-head">
           <div>
-            <h2>Supprimer l'entrée</h2>
-            <span className="admin-modal-subtitle">Cette action retire l'entrée du cloud.</span>
+            <h2>{t("Supprimer l'entrée")}</h2>
+            <span className="admin-modal-subtitle">{t("Cette action retire l'entrée du cloud.")}</span>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Fermer">
+          <button type="button" onClick={onCancel} aria-label={t("Fermer")}>
             <X aria-hidden="true" />
           </button>
         </div>
@@ -597,36 +609,39 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
             <Trash2 aria-hidden="true" />
           </span>
           <div className="admin-delete-copy">
-            <span>Entrée sélectionnée</span>
+            <span>{t("Entrée sélectionnée")}</span>
             <strong>{normalizedEntry.label || "Entrée sans intitulé"}</strong>
             <em>{normalizedEntry.type === "income" ? "+" : "-"}{formatCurrency(normalizedEntry.amount)}</em>
           </div>
         </div>
         <div className="admin-delete-meta">
-          <span>{category.label}</span>
+          <span>{t(category.label)}</span>
           <span className={`budget-status ${status.className}`}>
-            <StatusIcon aria-hidden="true" /> {status.label}
+            <StatusIcon aria-hidden="true" /> {t(status.label)}
           </span>
         </div>
         <div className="admin-modal-actions">
           <button className="admin-button admin-button--danger" type="button" onClick={onConfirm} disabled={isDeleting}>
-            <Trash2 aria-hidden="true" /> {isDeleting ? "Suppression..." : "Supprimer"}
+            <Trash2 aria-hidden="true" /> {t(isDeleting ? "Suppression..." : "Supprimer")}
           </button>
-          <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>Annuler</button>
+          <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>{t("Annuler")}</button>
         </div>
       </motion.div>
-    </div>
+    </TeamDialog>
   );
 }
 
 export default function Budget() {
-  const [entries, setEntries] = useStoredBudgetEntries();
+  const { t, quantity } = usePreferences();
+  const [params] = useSearchParams();
+  const [entries, setEntries, sync] = useStoredBudgetEntries();
+  const [query, setQuery] = useState("");
   const deleteStoredBudgetEntry = useDeleteStoredBudgetEntry();
   const [showForm, setShowForm] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [entryToDelete, setEntryToDelete] = useState(null);
   const [isDeletingEntry, setIsDeletingEntry] = useState(false);
-  const [filterType, setFilterType] = useState("all");
+  const [filterType, setFilterType] = useState(params.get("filter") || "all");
   const [view, setView] = useState("list");
 
   const normalizedEntries = useMemo(() => entries.map(normalizeEntry), [entries]);
@@ -634,7 +649,7 @@ export default function Budget() {
   const totalIncome = normalizedEntries.filter((entry) => entry.type === "income").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   const paidExpenses = normalizedEntries.filter((entry) => entry.type === "expense" && entry.status === "paid").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   const planned = normalizedEntries.filter((entry) => entry.type === "expense" && entry.status === "planned").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
-  const missingInvoices = normalizedEntries.filter((entry) => entry.type === "expense" && !entry.invoice_path).length;
+  const missingInvoices = normalizedEntries.filter((entry) => entry.type === "expense" && entry.status !== "cancelled" && !entry.invoice_path).length;
   const personalCapitalDue = normalizedEntries
     .filter((entry) => entry.type === "income" && entry.category === "personal_capital" && entry.status === "reimbursement_pending")
     .reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
@@ -651,6 +666,9 @@ export default function Budget() {
   }, [normalizedEntries]);
 
   const filteredEntries = normalizedEntries.filter((entry) => {
+    if (![entry.label, entry.vendor, entry.notes, ALL_CATEGORIES[entry.category]?.label].join(" ").toLowerCase().includes(query.trim().toLowerCase())) return false;
+    if (filterType === "due") return entry.type === "expense" && entry.status === "planned";
+    if (filterType === "invoice") return entry.type === "expense" && entry.status !== "cancelled" && !entry.invoice_path;
     if (filterType !== "all" && entry.type !== filterType) return false;
     return true;
   });
@@ -689,36 +707,36 @@ export default function Budget() {
     <main className="admin-shell budget-shell">
       <div className="admin-container">
         <header className="admin-page-head">
-          <Link to="/equipe" className="admin-back-link" aria-label="Retour">
+          <Link to="/equipe" className="admin-back-link" aria-label={t("Retour")}>
             <ChevronLeft aria-hidden="true" />
           </Link>
           <span className="admin-page-icon admin-tool-icon--green"><Wallet aria-hidden="true" /></span>
           <div>
-            <h1>Budget & Dépenses</h1>
-            <p>{normalizedEntries.length} entrée{normalizedEntries.length !== 1 ? "s" : ""}</p>
+            <h1>{t("Budget et dépenses")}</h1>
+            <p>{normalizedEntries.length} {quantity("entry", normalizedEntries.length)} · {t(sync.label)}</p>
           </div>
           <div className="admin-head-actions">
-            <button className={`budget-view-button ${view === "chart" ? "is-active" : ""}`} type="button" onClick={() => setView((current) => current === "list" ? "chart" : "list")} aria-label="Basculer la vue graphique">
+            <button className={`budget-view-button ${view === "chart" ? "is-active" : ""}`} type="button" onClick={() => setView((current) => current === "list" ? "chart" : "list")} aria-label={t("Basculer la vue graphique")}>
               <BarChart3 aria-hidden="true" />
             </button>
-            <button className="admin-button admin-button--primary" type="button" onClick={() => { setEditingEntry(null); setShowForm(true); }}>
-              <Plus aria-hidden="true" /> Nouvelle entrée
+            <button className="admin-button admin-button--primary" type="button" disabled={sync.status !== "synced"} onClick={() => { setEditingEntry(null); setShowForm(true); }}>
+              <Plus aria-hidden="true" /> {t("Nouvelle entrée")}
             </button>
           </div>
         </header>
 
         <section className="budget-stats-grid">
-          <BudgetStatCard label="Total dépenses" value={formatCurrency(totalExpenses)} sub={`dont ${formatCurrency(paidExpenses)} payés`} tone="red" icon={TrendingDown} />
-          <BudgetStatCard label="Total recettes" value={formatCurrency(totalIncome)} tone="green" icon={TrendingUp} />
-          <BudgetStatCard label="Balance" value={formatCurrency(balance)} tone={balance >= 0 ? "green" : "red"} icon={Wallet} />
-          <BudgetStatCard label="À payer" value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} entrées`} tone="amber" icon={Clock} />
-          <BudgetStatCard label="Factures manquantes" value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
-          <BudgetStatCard label="Capital à rembourser" value={formatCurrency(personalCapitalDue)} sub="Capital personnel non remboursé" tone="amber" icon={RotateCcw} />
+          <BudgetStatCard label={t("Total dépenses")} value={formatCurrency(totalExpenses)} sub={`${t("dont")} ${formatCurrency(paidExpenses)} ${t("payés")}`} tone="red" icon={TrendingDown} />
+          <BudgetStatCard label={t("Total recettes")} value={formatCurrency(totalIncome)} tone="green" icon={TrendingUp} />
+          <BudgetStatCard label={t("Solde prévisionnel")} value={formatCurrency(balance)} tone={balance >= 0 ? "green" : "red"} icon={Wallet} />
+          <BudgetStatCard label={t("À payer")} value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} ${quantity("entry", normalizedEntries.filter(entry => entry.status === "planned").length)}`} tone="amber" icon={Clock} />
+          <BudgetStatCard label={t("Factures manquantes")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
+          <BudgetStatCard label={t("Capital à rembourser")} value={formatCurrency(personalCapitalDue)} sub="Capital personnel non remboursé" tone="amber" icon={RotateCcw} />
         </section>
 
         {view === "chart" ? (
           <section className="budget-chart-card">
-            <h2>Répartition des dépenses par catégorie</h2>
+            <h2>{t("Répartition des dépenses par catégorie")}</h2>
             {byCategory.length ? (
               <div className="budget-chart-list">
                 {byCategory.map(([categoryKey, amount]) => {
@@ -727,7 +745,7 @@ export default function Budget() {
                   return (
                     <div className="budget-chart-row" key={categoryKey}>
                       <div>
-                        <span>{category.label}</span>
+                        <span>{t(category.label)}</span>
                         <strong>{formatCurrency(amount)} <em>({percent}%)</em></strong>
                       </div>
                       <div className="budget-chart-track">
@@ -738,16 +756,19 @@ export default function Budget() {
                 })}
               </div>
             ) : (
-              <p>Aucune dépense enregistrée.</p>
+              <p>{t("Aucune dépense enregistrée.")}</p>
             )}
           </section>
         ) : null}
 
         <section className="budget-filter-row">
-          <Filter aria-hidden="true" />
-          <FilterButton active={filterType === "all"} onClick={() => setFilterType("all")}>Tout</FilterButton>
-          <FilterButton active={filterType === "expense"} onClick={() => setFilterType("expense")}>Dépenses</FilterButton>
-          <FilterButton active={filterType === "income"} onClick={() => setFilterType("income")}>Recettes</FilterButton>
+          <input aria-label={t("Rechercher une écriture")} value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Libellé, fournisseur…")} />
+          <FilterButton active={filterType === "all"} onClick={() => setFilterType("all")}>{t("Tout")}</FilterButton>
+          <FilterButton active={filterType === "expense"} onClick={() => setFilterType("expense")}>{t("Dépenses")}</FilterButton>
+          <FilterButton active={filterType === "income"} onClick={() => setFilterType("income")}>{t("Recettes")}</FilterButton>
+          <FilterButton active={filterType === "due"} onClick={() => setFilterType("due")}>{t("À payer")}</FilterButton>
+          <FilterButton active={filterType === "invoice"} onClick={() => setFilterType("invoice")}>{t("Sans facture")}</FilterButton>
+          <span>{filteredEntries.length} {quantity("result", filteredEntries.length)}</span>
         </section>
 
         {filteredEntries.length ? (
@@ -761,7 +782,7 @@ export default function Budget() {
         ) : (
           <div className="admin-empty-state">
             <Receipt aria-hidden="true" />
-            <p>Aucune entrée trouvée</p>
+            <p>{t("Aucune entrée trouvée")}</p>
           </div>
         )}
       </div>
