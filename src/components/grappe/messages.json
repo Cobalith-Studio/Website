@@ -962,5 +962,17 @@
   "s": ["s","с","秒",null,"Sek.","s"],
   "Largeur en pixels": ["Width in pixels","Ширина в пикселях","宽度（像素）",null,"Breite in Pixeln","Ancho en píxeles"],
   "Répartition des vues": ["Share of views","Распределение просмотров","浏览量分布",null,"Anteil der Aufrufe","Distribución de vistas"],
-  "Débit estimé par le navigateur": ["Estimated by the browser","Оценка браузера","浏览器估算",null,"Schätzung des Browsers","Estimación del navegador"]
+  "Débit estimé par le navigateur": ["Estimated by the browser","Оценка браузера","浏览器估算",null,"Schätzung des Browsers","Estimación del navegador"],
+  "Suivi": ["Home","Обзор","总览",null,"Start","Inicio"],
+  "Visites": ["Visits","Визиты","访问",null,"Besuche","Visitas"],
+  "Filtres": ["Filters","Фильтры","筛选",null,"Filter","Filtros"],
+  "Graphique": ["Chart","График","图表",null,"Diagramm","Gráfico"],
+  "Fiche introuvable": ["Record not found","Запись не найдена","未找到记录",null,"Eintrag nicht gefunden","No se encontró la ficha"],
+  "Effacer la recherche": ["Clear search","Очистить поиск","清空搜索",null,"Suche löschen","Borrar búsqueda"],
+  "Modifications non enregistrées": ["Unsaved changes","Несохранённые изменения","更改尚未保存",null,"Ungespeicherte Änderungen","Cambios sin guardar"],
+  "Continuer la saisie": ["Keep editing","Продолжить правку","继续编辑",null,"Weiter bearbeiten","Seguir editando"],
+  "Abandonner": ["Discard changes","Отменить изменения","放弃更改",null,"Verwerfen","Descartar cambios"],
+  "Ajouter une facture": ["Add invoice","Добавить счёт","添加发票",null,"Rechnung hinzufügen","Añadir factura"],
+  "Remplacer la facture": ["Replace invoice","Заменить счёт","替换发票",null,"Rechnung ersetzen","Sustituir factura"],
+  "PNG, JPG, WebP · compressé avant sauvegarde": ["PNG, JPG, WebP · compressed before saving","PNG, JPG, WebP · сжатие перед сохранением","PNG、JPG、WebP · 保存前压缩",null,"PNG, JPG, WebP · Komprimierung vor dem Speichern","PNG, JPG, WebP · compresión antes de guardar"]
 }

@@ -35,11 +35,10 @@ function Explorer({ rows, describe, label, index, select, children, className })
     }}>{children}</div>;
 }
 
-export function Trend({ rows, previous }) {
+export function Trend({ rows, previous, compare, setCompare }) {
   const { t, lang } = usePreferences();
   const id = useId();
   const [index, select] = useState(rows.length - 1);
-  const [compare, setCompare] = useState(false);
   const day = rows[index];
   const comparing = compare && !!previous;
   const format = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });

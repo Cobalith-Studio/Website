@@ -16,7 +16,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from?.pathname ?? "/equipe";
+  const from = location.state?.from;
+  const redirectTo = /^\/equipe(?:\/|$)/.test(from?.pathname)
+    ? { pathname:from.pathname, search:from.search }
+    : "/equipe";
 
   async function handleSubmit(event) {
     event.preventDefault();

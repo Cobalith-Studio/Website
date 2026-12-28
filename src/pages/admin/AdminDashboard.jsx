@@ -54,7 +54,13 @@ export default function AdminDashboard() {
               </Link>)}
           </div>
           {missing.length > 0 && <div className="to-find"><h3>{t("À trouver")}</h3>
-            <p>{missing.slice(0, 5).map(asset => asset.name_fr || asset.name_en).join(", ")}{missing.length > 5 && "…"}</p>
+            <div className="missing-links">
+              {missing.slice(0, 5).map(asset =>
+                <Link key={asset.id} to={inventory + "&status=missing&item=" + encodeURIComponent(asset.id)}>
+                  {asset.name_fr || asset.name_en}<Icon name="go" />
+                </Link>)}
+              {missing.length > 5 && <Link to={inventory + "&status=missing"}>+{missing.length - 5}</Link>}
+            </div>
           </div>}
         </> : <p role="status">{t(sync.label)}</p>}
         <Link className="action" to={inventory}>{t("Voir les assets du jalon")} <Icon name="go"/></Link>

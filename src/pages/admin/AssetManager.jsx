@@ -1,9 +1,10 @@
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
-import TeamDialog from "../../components/layout/TeamDialog";
+import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
 import { useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useToolView } from "../../components/layout/useToolView";
+import ToolSearch from "../../components/layout/ToolSearch";
 import {
   ChevronLeft,
   Copy,
@@ -12,7 +13,7 @@ import {
   Package,
   Plus,
   Save,
-  Search,
+  SlidersHorizontal,
   Trash2,
   X
 } from "lucide-react";
@@ -44,10 +45,9 @@ function sortAssets(left, right) {
   );
 }
 
-function SpriteUploader({ value, assetId, onChange }) {
+function SpriteUploader({ value, assetId, onChange, isLoading, setIsLoading }) {
   const { t } = usePreferences();
   const inputRef = useRef(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [compressionInfo, setCompressionInfo] = useState(null);
   const [uploadError, setUploadError] = useState("");
 
@@ -76,7 +76,7 @@ function SpriteUploader({ value, assetId, onChange }) {
   }
 
   return (
-    <div className="admin-sprite-uploader">
+    <div className="admin-sprite-uploader" inert={isLoading ? "" : undefined} aria-busy={isLoading}>
       <button aria-label={t("Charger le sprite")} className="admin-sprite-button" type="button" onClick={() => inputRef.current?.click()}>
         {isLoading ? (
           <span className="admin-sprite-loader" aria-hidden="true" />
@@ -95,14 +95,14 @@ function SpriteUploader({ value, assetId, onChange }) {
             {t("Supprimer")}
           </button>
         ) : null}
-        <p>{uploadError || compressionInfo || "PNG, JPG, WebP · compressé avant sauvegarde"}</p>
+        <p role={uploadError ? "alert" : "status"}>{uploadError || compressionInfo || t("PNG, JPG, WebP · compressé avant sauvegarde")}</p>
       </div>
       <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleFileChange} />
     </div>
   );
 }
 
-function AssetForm({ asset, onClose, onSave }) {
+function AssetForm({ asset, onClose:leave, onSave }) {
   const { t } = usePreferences();
   const [form, setForm] = useState(
     asset
@@ -123,6 +123,8 @@ function AssetForm({ asset, onClose, onSave }) {
         }
   );
   const [errors, setErrors] = useState({});
+  const [uploading, setUploading] = useState(false);
+  const {onClose, confirmation} = useDraft(form, leave, uploading);
 
   function updateField(key, value) {
     setErrors(current => ({ ...current, [key]: undefined, ...(key === "status" ? { pack_url: undefined } : {}) }));
@@ -145,8 +147,8 @@ function AssetForm({ asset, onClose, onSave }) {
   }
 
   return (
-    <TeamDialog label={t("Fiche de l’asset")} onDismiss={onClose}>
-      <motion.div className="admin-modal" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+    <TeamDialog label={t("Fiche de l’asset")} onDismiss={onClose} onSave={handleSave} errors={errors} busy={uploading}>
+      <div className="admin-modal">
         <div className="admin-modal-head">
           <h2>{t(asset ? "Modifier l'asset" : "Nouvel asset")}</h2>
           <button type="button" onClick={onClose} aria-label={t("Fermer")}>
@@ -157,8 +159,8 @@ function AssetForm({ asset, onClose, onSave }) {
         <div className="admin-form-grid">
           <label>
             <span>{t("Nom anglais *")}</span>
-            <input value={form.name_en} onChange={(event) => updateField("name_en", event.target.value)} placeholder={t("ex: Basket Press")} />
-            {errors.name_en ? <small role="alert">{t(errors.name_en)}</small> : null}
+            <input aria-invalid={!!errors.name_en} aria-describedby={errors.name_en ? "error-name" : undefined} value={form.name_en} onChange={(event) => updateField("name_en", event.target.value)} placeholder={t("ex: Basket Press")} />
+            {errors.name_en ? <small role="alert" id="error-name">{t(errors.name_en)}</small> : null}
           </label>
           <label>
             <span>{t("Nom français")}</span>
@@ -182,14 +184,14 @@ function AssetForm({ asset, onClose, onSave }) {
           </label>
           <label>
             <span>{t("Jalon *")}</span>
-            <Choice value={form.milestone} onChange={(event) => updateField("milestone", event.target.value)}>
+            <Choice aria-invalid={!!errors.milestone} value={form.milestone} onChange={(event) => updateField("milestone", event.target.value)}>
               {Object.entries(MILESTONE_CONFIG).map(([key, value]) => <option key={key} value={key}>{value.fullLabel}</option>)}
             </Choice>
             {errors.milestone ? <small role="alert">{t(errors.milestone)}</small> : null}
           </label>
           <label className="admin-form-wide">
             <span>{t("Image / Sprite")}</span>
-            <SpriteUploader
+            <SpriteUploader isLoading={uploading} setIsLoading={setUploading}
               value={form.icon_name}
               assetId={form.id}
               onChange={(upload) => {
@@ -208,8 +210,8 @@ function AssetForm({ asset, onClose, onSave }) {
           </label>
           <label>
             <span>{t("Lien pack")}</span>
-            <input value={form.pack_url} onChange={(event) => updateField("pack_url", event.target.value)} placeholder={t("https://...")} />
-            {errors.pack_url ? <small role="alert">{t(errors.pack_url)}</small> : null}
+            <input aria-invalid={!!errors.pack_url} aria-describedby={errors.pack_url ? "error-pack" : undefined} value={form.pack_url} onChange={(event) => updateField("pack_url", event.target.value)} placeholder={t("https://...")} />
+            {errors.pack_url ? <small role="alert" id="error-pack">{t(errors.pack_url)}</small> : null}
           </label>
           <label className="admin-form-wide">
             <span>{t("Notes")}</span>
@@ -218,12 +220,13 @@ function AssetForm({ asset, onClose, onSave }) {
         </div>
 
         <div className="admin-modal-actions">
-          <button className="admin-button admin-button--primary" type="button" onClick={handleSave}>
+          <button className="admin-button admin-button--primary" type="button" aria-keyshortcuts="Control+S Meta+S" onClick={handleSave} disabled={uploading}>
             <Save aria-hidden="true" /> {t(asset ? "Enregistrer" : "Créer")}
           </button>
           <button className="admin-button" type="button" onClick={onClose}>{t("Annuler")}</button>
         </div>
-      </motion.div>
+      </div>
+      {confirmation}
     </TeamDialog>
   );
 }
@@ -235,7 +238,10 @@ function AssetRow({ asset, order, onEdit, onDuplicate, onDelete }) {
   const milestone = asset.milestone ? MILESTONE_CONFIG[asset.milestone] : null;
 
   return (
-    <motion.article className="admin-row" layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onEdit}>
+    <article className="admin-row" onClick={event => {
+      event.currentTarget.querySelector(".edit-name").focus({preventScroll:true});
+      onEdit();
+    }}>
       <span className="admin-row-thumb">
         {asset.icon_name ? <img src={asset.icon_name} alt={t("")} /> : <ImageIcon aria-hidden="true" />}
       </span>
@@ -266,7 +272,7 @@ function AssetRow({ asset, order, onEdit, onDuplicate, onDelete }) {
           <Trash2 aria-hidden="true" />
         </button>
       </span>
-    </motion.article>
+    </article>
   );
 }
 
@@ -277,7 +283,7 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
 
   return (
     <TeamDialog label={t("Supprimer un asset")} onDismiss={onCancel} busy={isDeleting}>
-      <motion.div className="admin-modal admin-modal--narrow" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+      <div className="admin-modal admin-modal--narrow">
         <div className="admin-modal-head">
           <div>
             <h2>{t("Supprimer l'asset")}</h2>
@@ -309,28 +315,37 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
           </button>
           <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>{t("Annuler")}</button>
         </div>
-      </motion.div>
+      </div>
     </TeamDialog>
   );
 }
 
 export default function AssetManager() {
   const { t } = usePreferences();
-  const [params] = useSearchParams();
+  const {params, option, update, query:search, setQuery:setSearch} = useToolView();
   const [assets, setAssets, sync] = useStoredAssets();
-  const [order, setOrder] = useState("name_fr");
-  const [missing, setMissing] = useState("");
   const deleteStoredAsset = useDeleteStoredAsset();
-  const [search, setSearch] = useState("");
-  const [filterCat, setFilterCat] = useState("Toutes");
-  const [filterStatus, setFilterStatus] = useState(params.get("status") || "Tous");
-  const [filterMilestone, setFilterMilestone] = useState(params.get("phase") || "all");
-  const [editingAsset, setEditingAsset] = useState(null);
+  const order = option("sort", ["name_fr", "name_en"]);
+  const missing = option("missing", ["", "icon_name", "pack_url", "name_fr"]);
+  const filterCat = option("category", CATEGORIES_ALL);
+  const filterStatus = option("status", STATUSES_ALL);
+  const filterMilestone = option("phase", ["all", ...Object.keys(MILESTONE_CONFIG)]);
+  const [expanded, setExpanded] = useState(false);
+  const detailsCount = [filterCat!=="Toutes", filterMilestone!=="all", !!missing, order!=="name_fr"].filter(Boolean).length;
+  const filteredView = detailsCount || filterStatus !== "Tous" || search;
+  const editingAsset = assets.find(asset => String(asset.id) === params.get("item"));
   const [deletingAsset, setDeletingAsset] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [showForm, setShowForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+  function closeEditor() {
+    setCreating(false);
+    if (params.has("item")) update({item:null});
+  }
+  function reset() {
+    update({phase:null, category:null, status:null, missing:null, sort:null}, "");
+  }
 
-  const filtered = useMemo(() => assets.filter((asset) => {
+  const scope = useMemo(() => assets.filter((asset) => {
     const query = normalizeSearch(search.trim());
     const searchable = normalizeSearch([
       asset.name_en,
@@ -340,11 +355,11 @@ export default function AssetManager() {
     ].filter(Boolean).join(" "));
     const matchSearch = !query || searchable.includes(query);
     const matchCat = filterCat === "Toutes" || asset.category === filterCat;
-    const matchStatus = filterStatus === "Tous" || asset.status === filterStatus;
     const matchMilestone = filterMilestone === "all" || asset.milestone === filterMilestone;
     const incomplete = !missing || !String(asset[missing] || "").trim();
-    return matchSearch && matchCat && matchStatus && matchMilestone && incomplete;
-  }).sort((a,b) => String(a[order] || a.name_en).localeCompare(String(b[order] || b.name_en), order === "name_fr" ? "fr" : "en") || sortAssets(a,b)), [assets, filterCat, filterMilestone, filterStatus, search, order, missing]);
+    return matchSearch && matchCat && matchMilestone && incomplete;
+  }).sort((a,b) => String(a[order] || a.name_en).localeCompare(String(b[order] || b.name_en), order === "name_fr" ? "fr" : "en") || sortAssets(a,b)), [assets, filterCat, filterMilestone, search, order, missing]);
+  const filtered = filterStatus === "Tous" ? scope : scope.filter(asset => asset.status === filterStatus);
 
   const grouped = filtered.reduce((acc, asset) => {
     const key = asset.subcategory || asset.category;
@@ -352,8 +367,8 @@ export default function AssetManager() {
     acc[key].push(asset);
     return acc;
   }, Object.create(null));
-  const done = filtered.filter((asset) => asset.status === "done").length;
-  const progress = filtered.length ? Math.round((done / filtered.length) * 100) : 0;
+  const done = scope.filter((asset) => asset.status === "done").length;
+  const progress = scope.length ? Math.round((done / scope.length) * 100) : 0;
 
   function saveAsset(form) {
     if (editingAsset) {
@@ -361,8 +376,7 @@ export default function AssetManager() {
     } else {
       setAssets((current) => [{ ...form, id: form.id ?? createAdminId("asset") }, ...current]);
     }
-    setShowForm(false);
-    setEditingAsset(null);
+    closeEditor();
   }
 
   function duplicateAsset(asset) {
@@ -403,51 +417,61 @@ export default function AssetManager() {
             <h1>{t("Inventaire des assets")}</h1>
             <p role="status">{filtered.length} {t("sur")} {assets.length} {t("assets ·")} {t(sync.label)}</p>
           </div>
-          <button className="admin-button admin-button--primary admin-head-action" type="button" disabled={sync.status !== "synced"} onClick={() => { setEditingAsset(null); setShowForm(true); }}>
+          <button className="admin-button admin-button--primary admin-head-action" type="button" disabled={sync.status !== "synced"} onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" /> {t("Nouvel asset")}
           </button>
         </header>
 
+        {params.has("item") && !editingAsset && sync.status==="synced" &&
+          <p role="alert">{t("Fiche introuvable")} <button className="clean" onClick={closeEditor}>{t("Fermer")}</button></p>}
         <section className="admin-progress-card">
           <div className="admin-progress-head">
             <span>{t("Progression")}</span>
-            <strong>{done}/{filtered.length} {t("terminés ·")} {progress} %</strong>
+            <strong>{done}/{scope.length} {t("terminés ·")} {progress} %</strong>
           </div>
           <div className="admin-progress-track">
-            <motion.span initial={{ width: 0 }} animate={{ width: `${progress}%` }} />
+            <span style={{width:progress+"%"}} />
           </div>
-          <div className="admin-status-row">
-            {Object.entries(STATUS_CONFIG).map(([key, status]) => (
-              <span className={`admin-badge ${status.className}`} key={key}>
-                {t(status.label)} · {filtered.filter((asset) => asset.status === key).length}
-              </span>
-            ))}
+          <div className="state-filters" role="group" aria-label={t("État")}>
+            {STATUSES_ALL.map(key => {
+              const active = filterStatus === key;
+              const all = key === "Tous";
+              const count = all ? scope.length : scope.filter(item => item.status===key).length;
+              return <button key={key} type="button" aria-pressed={active}
+                onClick={() => update({status:active || all ? null : key})}>
+                {!all && <i aria-hidden="true" className={key}/>}
+                {t(all ? "Tout" : STATUS_CONFIG[key].label)} <strong>{count}</strong>
+              </button>;
+            })}
           </div>
         </section>
 
         <section className="admin-filter-row">
-          <label className="admin-search">
-            <Search aria-hidden="true" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={t("Rechercher dans les assets")} placeholder={t("Nom, pack, note…")} />
-          </label>
-          <Choice aria-label={t("Catégorie")} value={filterCat} onChange={(event) => setFilterCat(event.target.value)}>
-            {CATEGORIES_ALL.map((category) => <option key={category} value={category}>{category === "Toutes" ? "Toutes catégories" : category}</option>)}
-          </Choice>
-          <Choice aria-label={t("État")} value={filterStatus} onChange={(event) => setFilterStatus(event.target.value)}>
-            {STATUSES_ALL.map((status) => <option key={status} value={status}>{status === "Tous" ? "Tous statuts" : STATUS_CONFIG[status]?.label}</option>)}
-          </Choice>
-          <Choice aria-label={t("Jalon")} value={filterMilestone} onChange={(event) => setFilterMilestone(event.target.value)}>
-            <option value="all">Tous jalons</option>
-            {Object.entries(MILESTONE_CONFIG).map(([key, milestone]) => <option key={key} value={key}>{t(milestone.fullLabel)}</option>)}
-          </Choice>
-          <Choice aria-label={t("Informations à compléter")} value={missing} onChange={e => setMissing(e.target.value)}>
-            <option value="">Toutes les fiches</option><option value="icon_name">Sans sprite</option>
-            <option value="pack_url">Sans lien de pack</option><option value="name_fr">Sans nom français</option>
-          </Choice>
-          <Choice aria-label={t("Langue du tri")} value={order} onChange={e => setOrder(e.target.value)}>
-            <option value="name_fr">Tri français</option><option value="name_en">Tri anglais</option>
-          </Choice>
-          <button className="clean" onClick={() => {setSearch("");setFilterCat("Toutes");setFilterStatus("Tous");setFilterMilestone("all");setMissing("");}}>{t("Effacer les filtres")}</button>
+          <ToolSearch label="Rechercher dans les assets" placeholder="Nom, pack, note…" value={search} onChange={setSearch} />
+          <button type="button" className="toggle-filters" aria-controls="asset-details" aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}>
+            <SlidersHorizontal aria-hidden="true" />{t("Filtres")}{detailsCount ? " · " + detailsCount : ""}
+          </button>
+          <div id="asset-details" className="asset-details" data-open={expanded}>
+            <Choice aria-label={t("Catégorie")} value={filterCat} onChange={(event) => update({category:event.target.value==="Toutes" ? null : event.target.value})}>
+              {CATEGORIES_ALL.map((category) => <option key={category} value={category}>{category === "Toutes" ? "Toutes catégories" : category}</option>)}
+            </Choice>
+            <Choice aria-label={t("Jalon")} value={filterMilestone} onChange={(event) => update({phase:event.target.value==="all" ? null : event.target.value})}>
+              <option value="all">Tous jalons</option>
+              {Object.entries(MILESTONE_CONFIG).map(([key, milestone]) => <option key={key} value={key}>{t(milestone.fullLabel)}</option>)}
+            </Choice>
+            <Choice aria-label={t("Informations à compléter")} value={missing} onChange={e => update({missing:e.target.value})}>
+              <option value="">Toutes les fiches</option><option value="icon_name">Sans sprite</option>
+              <option value="pack_url">Sans lien de pack</option><option value="name_fr">Sans nom français</option>
+            </Choice>
+            <Choice aria-label={t("Langue du tri")} value={order} onChange={e => update({sort:e.target.value==="name_fr" ? null : e.target.value})}>
+              <option value="name_fr">Tri français</option><option value="name_en">Tri anglais</option>
+            </Choice>
+          </div>
+          {filteredView ? <div className="reset-filters">
+            {!expanded && filterMilestone!=="all" && <span>{t(MILESTONE_CONFIG[filterMilestone].fullLabel)}</span>}
+            <button type="button" className="clean" onClick={reset}>{t("Effacer les filtres")}</button>
+          </div> : null}
         </section>
 
         <section className="admin-list-stack">
@@ -460,7 +484,7 @@ export default function AssetManager() {
                     order={order}
                     key={asset.id}
                     asset={asset}
-                    onEdit={() => { setEditingAsset(asset); setShowForm(true); }}
+                    onEdit={() => update({item:asset.id})}
                     onDuplicate={duplicateAsset}
                     onDelete={() => setDeletingAsset(asset)}
                   />
@@ -476,19 +500,17 @@ export default function AssetManager() {
         </section>
       </div>
 
-      <AnimatePresence>
-        {showForm ? (
-          <AssetForm asset={editingAsset} onClose={() => { setShowForm(false); setEditingAsset(null); }} onSave={saveAsset} />
-        ) : null}
-        {deletingAsset ? (
-          <DeleteAssetDialog
-            asset={deletingAsset}
-            onCancel={() => setDeletingAsset(null)}
-            onConfirm={confirmDeleteAsset}
-            isDeleting={isDeleting}
-          />
-        ) : null}
-      </AnimatePresence>
+      {creating || editingAsset ? (
+        <AssetForm key={editingAsset?.id || "create"} asset={editingAsset} onClose={closeEditor} onSave={saveAsset} />
+      ) : null}
+      {deletingAsset ? (
+        <DeleteAssetDialog
+          asset={deletingAsset}
+          onCancel={() => setDeletingAsset(null)}
+          onConfirm={confirmDeleteAsset}
+          isDeleting={isDeleting}
+        />
+      ) : null}
     </main>
   );
 }

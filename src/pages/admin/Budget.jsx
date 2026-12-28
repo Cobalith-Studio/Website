@@ -1,8 +1,9 @@
 import { usePreferences } from "../../components/grappe/Preferences";
-import TeamDialog from "../../components/layout/TeamDialog";
+import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useToolView } from "../../components/layout/useToolView";
+import ToolSearch from "../../components/layout/ToolSearch";
 import {
   BarChart3,
   CheckCircle2,
@@ -173,7 +174,7 @@ function InvoicePreviewModal({ invoice, onClose, onOpenBrowser }) {
 
   return (
     <TeamDialog label={t("Aperçu de facture")} onDismiss={onClose}>
-      <motion.div className="budget-invoice-modal" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+      <div className="budget-invoice-modal">
         <div className="budget-modal-head">
           <div>
             <h2>{invoice.name || "Facture PDF"}</h2>
@@ -189,7 +190,7 @@ function InvoicePreviewModal({ invoice, onClose, onOpenBrowser }) {
           </div>
         </div>
         <iframe className="budget-invoice-frame" src={invoice.url} title={invoice.name || "Facture PDF"} />
-      </motion.div>
+      </div>
     </TeamDialog>
   );
 }
@@ -203,7 +204,7 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
 
   return (
     <div className={`budget-invoice-uploader ${isRequired && !hasInvoice ? "is-missing" : ""}`}>
-      <button className="budget-invoice-tile" type="button" onClick={() => inputRef.current?.click()} aria-label={hasInvoice ? "Remplacer la facture" : "Ajouter une facture"}>
+      <button className="budget-invoice-tile" aria-invalid={!!error} type="button" onClick={() => inputRef.current?.click()} aria-label={t(hasInvoice ? "Remplacer la facture" : "Ajouter une facture")}>
         {hasInvoice ? <FileText aria-hidden="true" /> : <Upload aria-hidden="true" />}
       </button>
       <div className="budget-invoice-copy">
@@ -215,20 +216,21 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
           {form.invoice_path ? <button type="button" onClick={onOpenBrowser}>{t("Ouvrir dans le navigateur")}</button> : null}
           {hasInvoice ? <button className="budget-invoice-remove" type="button" onClick={onRemove}>{t("Supprimer")}</button> : null}
         </span>
-        {error ? <small>{t(error)}</small> : null}
+        {error ? <small role="alert">{t(error)}</small> : null}
       </div>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={(event) => onFileChange(event.target.files?.[0] || null, event)} />
     </div>
   );
 }
 
-function EntryForm({ entry, entries, onClose, onSave }) {
+function EntryForm({ entry, entries, onClose:leave, onSave }) {
   const { t, lang, formatCurrency } = usePreferences();
   const [form, setForm] = useState(() => normalizeEntry(entry));
   const [invoiceFile, setInvoiceFile] = useState(null);
   const [previewInvoice, setPreviewInvoice] = useState(null);
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
+  const {onClose, confirmation} = useDraft(form, leave, isSaving, invoiceFile);
 
   const categories = getCategoriesForType(form.type);
   const isPersonalCapital = form.type === "income" && form.category === "personal_capital";
@@ -361,8 +363,8 @@ function EntryForm({ entry, entries, onClose, onSave }) {
   }
 
   return (
-    <TeamDialog label={t("Écriture du budget")} onDismiss={onClose} busy={isSaving}>
-      <motion.div className="budget-modal" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+    <TeamDialog label={t("Écriture du budget")} onDismiss={onClose} busy={isSaving} onSave={handleSave} errors={errors}>
+      <div className="budget-modal">
         <div className="budget-modal-head">
           <h2>{t(entry ? "Modifier l'entrée" : "Nouvelle entrée")}</h2>
           <button type="button" onClick={onClose} aria-label={t("Fermer")}>
@@ -384,13 +386,13 @@ function EntryForm({ entry, entries, onClose, onSave }) {
           <div className="budget-form-grid">
             <label className="budget-field">
               <span>{t("Intitulé *")}</span>
-              <input value={form.label} onChange={(event) => update({ label: event.target.value })} placeholder={t("ex: Pack POLYGON Farm")} autoFocus />
-              {errors.label ? <small role="alert">{t(errors.label)}</small> : null}
+              <input aria-invalid={!!errors.label} aria-describedby={errors.label ? "error-label" : undefined} value={form.label} onChange={(event) => update({ label: event.target.value })} placeholder={t("ex: Pack POLYGON Farm")} />
+              {errors.label ? <small role="alert" id="error-label">{t(errors.label)}</small> : null}
             </label>
             <label className="budget-field">
               <span>{t("Montant (€) *")}</span>
-              <input type="number" value={form.amount} onChange={(event) => update({ amount: event.target.value })} placeholder={t("0.00")} min="0" step="0.01" />
-              {errors.amount ? <small role="alert">{t(errors.amount)}</small> : null}
+              <input type="number" aria-invalid={!!errors.amount} aria-describedby={errors.amount ? "error-amount" : undefined} value={form.amount} onChange={(event) => update({ amount: event.target.value })} placeholder={t("0.00")} min="0" step="0.01" />
+              {errors.amount ? <small role="alert" id="error-amount">{t(errors.amount)}</small> : null}
             </label>
           </div>
 
@@ -467,27 +469,29 @@ function EntryForm({ entry, entries, onClose, onSave }) {
         </div>
 
         <div className="budget-modal-actions">
-          <button className="admin-button admin-button--primary" type="button" onClick={handleSave} disabled={isSaving}>
+          <button className="admin-button admin-button--primary" type="button" aria-keyshortcuts="Control+S Meta+S" onClick={handleSave} disabled={isSaving}>
             {isSaving ? <Upload aria-hidden="true" /> : <Save aria-hidden="true" />} {t(isSaving ? "Enregistrement..." : (entry ? "Enregistrer" : "Créer"))}
           </button>
           <button className="admin-button" type="button" onClick={onClose} disabled={isSaving}>{t("Annuler")}</button>
         </div>
-      </motion.div>
-      <AnimatePresence>
-        {previewInvoice ? (
-          <InvoicePreviewModal invoice={previewInvoice} onClose={closePreview} onOpenBrowser={openInvoiceInBrowser} />
-        ) : null}
-      </AnimatePresence>
+      </div>
+
+      {previewInvoice ? (
+        <InvoicePreviewModal invoice={previewInvoice} onClose={closePreview} onOpenBrowser={openInvoiceInBrowser} />
+      ) : null}
+      {confirmation}
     </TeamDialog>
   );
 }
 
-function BudgetStatCard({ label, value, sub, tone, icon: Icon }) {
+function BudgetStatCard({ label, value, sub, tone, icon: Icon, onFilter, active }) {
   const { t } = usePreferences();
   return (
     <article className="budget-stat-card">
       <div>
-        <span>{t(label)}</span>
+        {onFilter ? <button type="button" className="stat-filter" onClick={onFilter} aria-pressed={active}>
+          {t(label)}<span aria-hidden="true"> ↓</span>
+        </button> : <span>{t(label)}</span>}
         <Icon className={`budget-stat-icon budget-stat-icon--${tone}`} aria-hidden="true" />
       </div>
       <strong className={`budget-text--${tone}`}>{value}</strong>
@@ -527,7 +531,10 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
   }
 
   return (
-    <motion.article className={`budget-row ${isMissingInvoice ? "is-missing-invoice" : ""}`} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => onEdit(normalizedEntry)}>
+    <article className={`budget-row ${isMissingInvoice ? "is-missing-invoice" : ""}`} onClick={event => {
+      event.currentTarget.querySelector(".edit-name").focus({preventScroll:true});
+      onEdit(normalizedEntry);
+    }}>
       <span className="budget-row-dot" style={{ background: category.color }} aria-hidden="true" />
       <span className="budget-row-main">
         <span className="budget-row-title">
@@ -572,13 +579,13 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
           <Trash2 aria-hidden="true" />
         </button>
       </span>
-    </motion.article>
+    </article>
   );
 }
 
 function FilterButton({ active, onClick, children }) {
   return (
-    <button type="button" className={active ? "is-active" : ""} onClick={onClick}>
+    <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={onClick}>
       {children}
     </button>
   );
@@ -593,7 +600,7 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
 
   return (
     <TeamDialog label={t("Supprimer une entrée")} onDismiss={onCancel} busy={isDeleting}>
-      <motion.div className="admin-modal admin-modal--narrow" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+      <div className="admin-modal admin-modal--narrow">
         <div className="admin-modal-head">
           <div>
             <h2>{t("Supprimer l'entrée")}</h2>
@@ -625,25 +632,37 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
           </button>
           <button className="admin-button" type="button" onClick={onCancel} disabled={isDeleting}>{t("Annuler")}</button>
         </div>
-      </motion.div>
+      </div>
     </TeamDialog>
   );
 }
 
 export default function Budget() {
   const { t, quantity, lang, formatCurrency } = usePreferences();
-  const [params] = useSearchParams();
+  const {params, option, update, query, setQuery} = useToolView();
   const [entries, setEntries, sync] = useStoredBudgetEntries();
-  const [query, setQuery] = useState("");
   const deleteStoredBudgetEntry = useDeleteStoredBudgetEntry();
-  const [showForm, setShowForm] = useState(false);
-  const [editingEntry, setEditingEntry] = useState(null);
+  const [creating, setCreating] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState(null);
   const [isDeletingEntry, setIsDeletingEntry] = useState(false);
-  const [filterType, setFilterType] = useState(params.get("filter") || "all");
-  const [view, setView] = useState("list");
+  const filterType = option("filter", ["all", "expense", "income", "due", "invoice"]);
+  const view = option("view", ["list", "chart"]);
+  const setFilterType = filter => update({filter:filter==="all" ? null : filter});
+  const filters = useRef(null);
+  function openEntries(filter) {
+    update({filter}, "");
+    requestAnimationFrame(() => {
+      filters.current?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      filters.current?.scrollIntoView({block:"start",behavior:"instant"});
+    });
+  }
+  function closeEditor() {
+    setCreating(false);
+    if (params.has("item")) update({item:null});
+  }
 
   const normalizedEntries = useMemo(() => entries.map(normalizeEntry), [entries]);
+  const editingEntry = normalizedEntries.find(entry => String(entry.id) === params.get("item"));
   const totalExpenses = normalizedEntries.filter((entry) => entry.type === "expense" && entry.status !== "cancelled").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   const totalIncome = normalizedEntries.filter((entry) => entry.type === "income").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   const paidExpenses = normalizedEntries.filter((entry) => entry.type === "expense" && entry.status === "paid").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
@@ -681,8 +700,7 @@ export default function Budget() {
     } else {
       setEntries((current) => [{ ...form, id: form.id || createAdminId("budget") }, ...current]);
     }
-    setShowForm(false);
-    setEditingEntry(null);
+    closeEditor();
   }
 
   async function deleteEntry(id) {
@@ -712,24 +730,26 @@ export default function Budget() {
           <span className="admin-page-icon admin-tool-icon--green"><Wallet aria-hidden="true" /></span>
           <div>
             <h1>{t("Budget et dépenses")}</h1>
-            <p>{normalizedEntries.length} {quantity("entry", normalizedEntries.length)} · {t(sync.label)}</p>
+            <p role={sync.status === "error" ? "alert" : "status"}>{normalizedEntries.length} {quantity("entry", normalizedEntries.length)} · {t(sync.label)}</p>
           </div>
           <div className="admin-head-actions">
-            <button className={`budget-view-button ${view === "chart" ? "is-active" : ""}`} type="button" onClick={() => setView((current) => current === "list" ? "chart" : "list")} aria-label={t("Basculer la vue graphique")}>
-              <BarChart3 aria-hidden="true" />
+            <button className={`budget-view-button ${view === "chart" ? "is-active" : ""}`} type="button" onClick={() => update({view:view==="chart" ? null : "chart"})} aria-pressed={view==="chart"}>
+              <BarChart3 aria-hidden="true" /> {t("Graphique")}
             </button>
-            <button className="admin-button admin-button--primary" type="button" disabled={sync.status !== "synced"} onClick={() => { setEditingEntry(null); setShowForm(true); }}>
+            <button className="admin-button admin-button--primary" type="button" disabled={sync.status !== "synced"} onClick={() => setCreating(true)}>
               <Plus aria-hidden="true" /> {t("Nouvelle entrée")}
             </button>
           </div>
         </header>
 
+        {params.has("item") && !editingEntry && sync.status==="synced" &&
+          <p role="alert">{t("Fiche introuvable")} <button className="clean" onClick={closeEditor}>{t("Fermer")}</button></p>}
         <section className="budget-stats-grid">
           <BudgetStatCard label={t("Total dépenses")} value={formatCurrency(totalExpenses)} sub={`${t("dont")} ${formatCurrency(paidExpenses)} ${t("payés")}`} tone="red" icon={TrendingDown} />
           <BudgetStatCard label={t("Total recettes")} value={formatCurrency(totalIncome)} tone="green" icon={TrendingUp} />
           <BudgetStatCard label={t("Solde prévisionnel")} value={formatCurrency(balance)} tone={balance >= 0 ? "green" : "red"} icon={Wallet} />
-          <BudgetStatCard label={t("À payer")} value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} ${quantity("entry", normalizedEntries.filter(entry => entry.status === "planned").length)}`} tone="amber" icon={Clock} />
-          <BudgetStatCard label={t("Factures manquantes")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
+          <BudgetStatCard onFilter={() => openEntries("due")} active={filterType==="due"} label={t("À payer")} value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} ${quantity("entry", normalizedEntries.filter(entry => entry.status === "planned").length)}`} tone="amber" icon={Clock} />
+          <BudgetStatCard onFilter={() => openEntries("invoice")} active={filterType==="invoice"} label={t("Factures manquantes")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
           <BudgetStatCard label={t("Capital à rembourser")} value={formatCurrency(personalCapitalDue)} sub="Capital personnel non remboursé" tone="amber" icon={RotateCcw} />
         </section>
 
@@ -748,7 +768,7 @@ export default function Budget() {
                         <strong>{formatCurrency(amount)} <em>({percent}%)</em></strong>
                       </div>
                       <div className="budget-chart-track">
-                        <motion.span initial={{ width: 0 }} animate={{ width: `${percent}%` }} style={{ background: category.color }} />
+                        <span style={{width:percent+"%", background:category.color}} />
                       </div>
                     </div>
                   );
@@ -760,42 +780,37 @@ export default function Budget() {
           </section>
         ) : null}
 
-        <section className="budget-filter-row">
-          <input aria-label={t("Rechercher une écriture")} value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Libellé, fournisseur…")} />
+        <section ref={filters} className="budget-filter-row">
+          <ToolSearch label="Rechercher une écriture" placeholder="Libellé, fournisseur…" value={query} onChange={setQuery} />
           <FilterButton active={filterType === "all"} onClick={() => setFilterType("all")}>{t("Tout")}</FilterButton>
           <FilterButton active={filterType === "expense"} onClick={() => setFilterType("expense")}>{t("Dépenses")}</FilterButton>
           <FilterButton active={filterType === "income"} onClick={() => setFilterType("income")}>{t("Recettes")}</FilterButton>
           <FilterButton active={filterType === "due"} onClick={() => setFilterType("due")}>{t("À payer")}</FilterButton>
           <FilterButton active={filterType === "invoice"} onClick={() => setFilterType("invoice")}>{t("Sans facture")}</FilterButton>
-          <span>{filteredEntries.length} {quantity("result", filteredEntries.length)}</span>
+          <span role="status">{filteredEntries.length} {quantity("result", filteredEntries.length)}</span>
         </section>
 
         {filteredEntries.length ? (
           <section className="budget-list">
-            <AnimatePresence>
-              {filteredEntries.map((entry) => (
-                <EntryRow key={entry.id} entry={entry} entries={normalizedEntries} onEdit={(nextEntry) => { setEditingEntry(nextEntry); setShowForm(true); }} onDelete={setEntryToDelete} />
-              ))}
-            </AnimatePresence>
+            {filteredEntries.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} entries={normalizedEntries} onEdit={() => update({item:entry.id})} onDelete={setEntryToDelete} />
+            ))}
           </section>
         ) : (
           <div className="admin-empty-state">
             <Receipt aria-hidden="true" />
-            <p>{t("Aucune entrée trouvée")}</p>
+            <p>{t(sync.status==="error" || sync.status==="loading" ? sync.label : "Aucune entrée trouvée")}</p>
+            {(query || filterType!=="all") && <button className="clean" type="button" onClick={() => update({filter:null},"")}>{t("Effacer les filtres")}</button>}
           </div>
         )}
       </div>
 
-      <AnimatePresence>
-        {showForm ? (
-          <EntryForm entry={editingEntry} entries={normalizedEntries} onClose={() => { setShowForm(false); setEditingEntry(null); }} onSave={saveEntry} />
-        ) : null}
-      </AnimatePresence>
-      <AnimatePresence>
-        {entryToDelete ? (
-          <DeleteBudgetEntryDialog entry={entryToDelete} onCancel={() => setEntryToDelete(null)} onConfirm={confirmDeleteEntry} isDeleting={isDeletingEntry} />
-        ) : null}
-      </AnimatePresence>
+      {creating || editingEntry ? (
+        <EntryForm key={editingEntry?.id || "create"} entry={editingEntry} entries={normalizedEntries} onClose={closeEditor} onSave={saveEntry} />
+      ) : null}
+      {entryToDelete ? (
+        <DeleteBudgetEntryDialog entry={entryToDelete} onCancel={() => setEntryToDelete(null)} onConfirm={confirmDeleteEntry} isDeleting={isDeletingEntry} />
+      ) : null}
     </main>
   );
 }

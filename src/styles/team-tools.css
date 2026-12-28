@@ -1,0 +1,144 @@
+/* Repeated Tab presses should never wait for page scrolling to finish. */
+html:has(.office) {scroll-behavior:auto}
+
+/* Navigation shared by the five tools. Keep the desktop arrangement and paper surface. */
+.office .workbar nav :is(.tool-icon,.short-label),.office .leave-office svg {display:none}
+.office .workbar nav .external-mark {height:13px;width:13px;vertical-align:1px;color:var(--brass);min-width:0;min-height:0}
+.office .workbar nav a {display:flex;align-items:center;gap:3px}
+.office .workbar .leave-office {display:inline-flex;align-items:center;justify-content:center;min-height:42px}
+.office .workbar .team-prefs button.mode {min-width:38px;min-height:42px}
+.office .workbar .team-prefs button.lang {min-height:42px}
+.office .workbar nav a.active {box-shadow:inset 0 -1px var(--brass)}
+.office .workbar nav a:focus-visible {outline-offset:1px}
+.office .missing-links {display:flex;gap:4px 24px;flex-wrap:wrap}
+.office .missing-links a {display:inline-flex;align-items:center;gap:8px;min-height:38px;color:var(--brass);font-size:15px;overflow-wrap:anywhere}
+.office .missing-links a:hover {text-decoration:underline;text-underline-offset:4px}
+.office .missing-links svg {width:15px;transition:transform .18s ease-out}
+.office .missing-links a:hover svg {transform:translateX(3px)}
+.office .to-find {padding-bottom:0}
+@media(min-width:781px) and (min-height:620px) {
+  .office .workbar {position:sticky;top:0;z-index:10;margin-left:var(--edge);padding-left:calc(var(--side) - var(--edge));background:color-mix(in srgb,var(--book) 96%,transparent)}
+  .office main :is(button,input,a,summary,[tabindex]),.office .report-tabs {scroll-margin-top:145px}
+}
+
+/* Make counts and status filters a single group. */
+.office .admin-progress-card {padding-bottom:0;margin-bottom:18px}
+.office .admin-progress-track {margin:12px 0 6px}
+.office .state-filters {display:flex;align-items:stretch;gap:0 clamp(16px,2.1vw,38px);flex-wrap:wrap}
+.office .state-filters button,.office .toggle-filters {
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0;
+  border:none;background:transparent;font-size:14px;cursor:pointer;min-height:44px
+}
+.office .state-filters button {position:relative;color:var(--muted)}
+.office .state-filters button:is([aria-pressed=true],:hover) {color:var(--brass)}
+.office .state-filters button[aria-pressed=true] {box-shadow:inset 0 -2px var(--brass);font-weight:700}
+.office .state-filters i {display:block;width:8px;height:8px;border-radius:50%;flex:none}
+.office .state-filters strong {font-variant-numeric:tabular-nums;color:var(--ink)}
+.office .admin-filter-row {gap:10px 12px}
+.office .admin-filter-row .asset-details {display:contents}
+.office .toggle-filters,.office .reset-filters span {display:none}
+.office .reset-filters {display:flex;align-items:center;justify-content:space-between}
+.office .reset-filters .clean {padding-block:9px}
+.office .admin-filter-row .choice {max-width:none;min-height:42px}
+.office .tool-search {
+  display:flex;align-items:center;gap:10px;min-width:0;flex:1.55 1 232px;border:1px solid var(--line);border-radius:4px;
+  padding-inline:12px 7px;background:var(--wash);color:var(--muted)
+}
+.office .tool-search:focus-within {border-color:var(--brass);box-shadow:inset 0 -1px var(--brass)}
+.office .tool-search svg {width:17px;height:17px;flex:none;color:var(--muted)}
+.office .tool-search input:not([type=checkbox],[type=radio]),.office .tool-search input:not([type=checkbox],[type=radio]):focus {
+  min-width:0;width:100%;height:40px;padding:0;background:transparent;box-shadow:none;border:0;outline:none;
+  font-size:14px;line-height:1.4;color:var(--ink)
+}
+.office .tool-search kbd {padding:2px 7px;line-height:1;border:1px solid var(--line);border-radius:3px;font-size:13px}
+.office .tool-search button {background:none;border:none;padding:0;display:grid;place-items:center;min-width:32px;min-height:38px;cursor:pointer}
+.office .tool-search button:hover svg {color:var(--brass)}
+.office .budget-chart-track {background:var(--wash)}
+.office .budget-stat-card .stat-filter {text-wrap:balance}
+.office .admin-page-head .budget-view-button {width:auto;gap:8px;min-height:42px}
+.office .admin-page-head .budget-view-button svg {color:inherit;flex:none}
+.office .budget-filter-row>.tool-search {max-width:400px}
+.office .budget-filter-row {scroll-margin-top:145px}
+.office .budget-stat-card .stat-filter {cursor:pointer;border:none;background:none;text-align:left;font:inherit;color:var(--brass);padding:4px 0;margin:-4px 0}
+.office .budget-stat-card .stat-filter span {color:inherit;white-space:nowrap}
+.office .budget-stat-card .stat-filter:is(:hover,[aria-pressed=true]) {text-decoration:underline;text-underline-offset:4px}
+.office .budget-filter-row>button {cursor:pointer;min-height:42px}
+.office .budget-filter-row>button:hover:not(.is-active),.office .budget-view-button:hover:not(.is-active) {border-color:var(--brass);color:var(--brass);background:var(--wash)}
+.office .admin-row-actions button,.office .budget-row-side button,.office .admin-modal-head button,
+.office .budget-modal-head button {min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.office .admin-row-actions button:hover,.office .budget-row-side button:hover {background:var(--wash);border-radius:4px}
+.office .admin-modal-backdrop [aria-invalid=true] {border-color:var(--danger);scroll-margin-block:50px 110px}
+.office .admin-modal-backdrop .discard .admin-modal-actions {justify-content:flex-start;padding:20px;gap:12px}
+.office .admin-modal-backdrop .discard .admin-button {flex:auto}
+.office .admin-modal-backdrop :is(.admin-modal,.budget-modal,.budget-invoice-modal) {animation:office-enter .16s ease-out}
+.office .admin-progress-track span,.office .budget-chart-track span {transition:width .24s ease}
+@keyframes office-enter {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:1120px) {
+  .office .admin-filter-row {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .office .admin-filter-row .tool-search {grid-column:1/-1}
+  .office .admin-filter-row:has(.reset-filters) .tool-search {grid-column:1/4}
+  .office .admin-filter-row .asset-details {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .office .asset-details button.choice {min-width:0;width:100%;max-width:none}
+  .office .reset-filters {grid-row:1;grid-column:4;justify-content:end}
+}
+@media(max-width:780px) {
+  .office .volume {padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .office .workbar {display:flex;flex-wrap:nowrap;gap:4px;min-height:64px;padding:7px var(--side)}
+  .office .workbar .team-prefs {margin-left:auto;gap:1px}
+  .office .workbar .studio-mark {font-size:clamp(16px,5vw,25px);gap:6px;white-space:nowrap;flex-wrap:nowrap}
+  .office .workbar .leave-office {min-width:34px}
+  .office .leave-office span,.office .workbar nav .full-label {display:none}
+  .office .leave-office svg,.office .workbar nav :is(.short-label,.tool-icon) {display:block}
+  .office .leave-office svg {width:18px;height:18px}
+  .office .workbar nav {
+    position:fixed;z-index:20;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
+    background:var(--paper);border-top:1px solid var(--line);padding:0 3px env(safe-area-inset-bottom);font-size:clamp(10px,2.9vw,13px)
+  }
+  .office .workbar nav a {
+    flex-direction:column;justify-content:center;text-align:center;gap:4px;padding:9px 0 7px;
+    min-height:62px;border:0;position:relative;font-weight:600;line-height:1.3
+  }
+  .office .workbar nav a.active {border:none;box-shadow:inset 0 2px var(--brass);background:var(--wash)}
+  .office .workbar nav a:focus-visible {outline-offset:-3px}
+  .office .workbar nav .tool-icon {width:21px;height:21px;stroke-width:1.6}
+  .office .workbar nav .external-mark {position:absolute;top:8px;left:calc(50% + 10px);width:12px;height:12px}
+  .office main :is(button,a,input,summary,[tabindex]) {scroll-margin-bottom:90px}
+  .office .workbar .team-prefs button.lang b {padding-right:21px}
+  .office .admin-row-actions button,.office .budget-row-side button {min-width:42px;min-height:42px}
+  .office .state-filters {gap:0 18px}
+  .office .state-filters button {font-size:13px;gap:6px}
+  .office .admin-filter-row {grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .office .admin-filter-row .tool-search,.office .admin-filter-row:has(.reset-filters) .tool-search {grid-column:1}
+  .office .admin-filter-row .asset-details {display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .office .asset-details[data-open=true] {display:grid}
+  .office .toggle-filters {display:flex;border:1px solid var(--line);border-radius:4px;padding:6px 12px;font-size:13px}
+  .office .toggle-filters svg {width:16px;height:16px}
+  .office .toggle-filters[aria-expanded=true] {color:var(--brass);border-color:currentColor}
+  .office .reset-filters {grid-column:1/-1;grid-row:auto;justify-content:space-between;gap:12px;font-size:13px}
+  .office .reset-filters span {display:block}
+  .office .reset-filters .clean {margin-left:auto}
+  .office .budget-filter-row>.tool-search {flex-basis:100%;max-width:none}
+  .office .budget-filter-row {scroll-margin-top:16px}
+  .office .admin-head-actions {display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;width:100%}
+  .office .admin-head-actions .admin-button {flex:1;width:auto}
+  .office .budget-stat-card {padding-block:12px}
+  .office .admin-head-actions {gap:8px}
+  .office .admin-page-head .admin-head-actions .admin-button {min-height:42px}
+  .office .budget-stat-card .stat-filter {min-height:34px;margin:-6px 0}
+  .office .budget-stat-card:has(.stat-filter) {position:relative}
+  .office .budget-stat-card .stat-filter:after {content:"";position:absolute;inset:0}
+  .office .budget-stats-grid {margin-bottom:20px}
+  .office .tool-search kbd {display:none}
+  .office .tool-search input:not([type=checkbox],[type=radio]),.office .tool-search input:not([type=checkbox],[type=radio]):focus {font-size:16px}
+  .office .budget-filter-row>button {padding-inline:10px}
+  .office .admin-page-head .budget-view-button {padding-inline:10px;height:auto}
+  .office .admin-head-actions>button {font-size:13px;min-width:0;line-height:1.3}
+}
+@media(max-width:380px) {
+  .office .workbar {padding-inline:16px 10px}
+  .office .workbar .team-prefs button.mode {min-width:32px}
+  .office .state-filters {gap:0 13px}
+}
+@media(pointer:coarse) {
+  .office .tool-search kbd {display:none}
+}

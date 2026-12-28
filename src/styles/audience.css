@@ -97,7 +97,7 @@
 .office .audience .rank-meter i {display:block;height:100%;border-radius:0;background:var(--series0)}
 .office .audience .band {display:flex;height:12px;margin:17px 0;gap:2px}
 .office .audience .readout,.office .audience .scale {font-size:13px;color:var(--muted)}
-.office .audience .activity-map table {border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:7px -4px 0;width:calc(100% + 8px)}
+.office .audience .activity-map table {border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:7px 0 0;width:100%}
 .office .audience .activity-map :is(th,td) {text-align:center;padding:4px 0;font-size:12px}
 .office .audience .activity-map tr>:first-child {width:45px;text-align:left}
 .office .audience .activity-map tbody td {

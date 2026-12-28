@@ -1,12 +1,11 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useToolView } from "../../components/layout/useToolView";
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
 import { useAudience } from "../../analytics/useAudience";
 import { Connections, Screens, Systems, Activity, Devices, Distribution, Histogram, Trend } from "./AudienceCharts";
 import "../../styles/audience.css";
 
-const groups = ["Parcours", "Provenance", "Appareils"];
+const groups = {path:"Parcours", sources:"Provenance", devices:"Appareils"};
 const periods = [7, 30, 90];
 
 function Figures({ stats, previous }) {
@@ -69,17 +68,17 @@ function Details({ group, stats }) {
 
 export default function AudienceAnalytics() {
   const { t, lang } = usePreferences();
-  const [params, setParams] = useSearchParams();
+  const {params, option, update} = useToolView();
   const selected = Number(params.get("days"));
   const days = periods.includes(selected) ? selected : 30;
-  const [group, setGroup] = useState("Parcours");
+  const group = groups[option("report", Object.keys(groups))];
   const { stats, previous, loading, error, unavailable, truncated, refresh } = useAudience(days, true);
   const { totals, vitals, counts } = stats;
   return <main className="work-page audience">
     <div className="work-title">
       <div><h1>{t("Audience du site")}</h1><p>{t("Visites avec consentement · Équipe exclue des nouvelles mesures")}</p></div>
       <div className="work-actions">
-        <Choice aria-label={t("Période")} value={days} onChange={event => setParams({days:event.target.value}, {replace:true})}>
+        <Choice aria-label={t("Période")} value={days} onChange={event => update({days:event.target.value})}>
           {periods.map(n => <option key={n} value={n}>{n} derniers jours</option>)}
         </Choice>
         <button className="clean" onClick={refresh}>{t("Actualiser")}</button>
@@ -90,11 +89,12 @@ export default function AudienceAnalytics() {
       <Figures stats={stats} previous={previous} />
       {totals.views ? <>
         <div className="chart-pair">
-          <Trend key={days} rows={stats.daily} previous={previous?.daily} />
+          <Trend key={days} rows={stats.daily} previous={previous?.daily} compare={params.get("compare")==="1"}
+            setCompare={enabled => update({compare:enabled ? "1" : null})} />
           <Devices rows={stats.devices}/>
         </div>
         <div className="work-actions report-tabs">
-          {groups.map(name => <button key={name} onClick={() => setGroup(name)} aria-pressed={group===name}>{t(name)}</button>)}
+          {Object.entries(groups).map(([key,name]) => <button key={key} onClick={() => update({report:key==="path" ? null : key})} aria-pressed={group===name}>{t(name)}</button>)}
         </div>
         <Details key={group} group={group} stats={stats}/>
       </> : <p>{t("Aucune visite enregistrée sur cette période.")}</p>}

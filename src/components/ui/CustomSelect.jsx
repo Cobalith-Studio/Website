@@ -13,7 +13,7 @@ export function Choice({ children, value, onChange, ...props }) {
 }
 
 export default function CustomSelect({ value, onChange, options, placeholder, label, disabled = false,
-  className = "", centered = false, compact, id, "aria-label": accessibleName, "data-field": field }) {
+  className = "", centered = false, compact, id, "aria-label": accessibleName, "aria-invalid": invalid, "data-field": field }) {
   const { t, lang } = usePreferences();
   const button = useRef(null), list = useRef(null), search = useRef({ text:"", at:0 });
   const uid = useId();
@@ -99,7 +99,7 @@ export default function CustomSelect({ value, onChange, options, placeholder, la
   const host=button.current?.closest("dialog[open],.grappe,.office");
   return <>
     <button id={id} type="button" className={"choice "+className} data-field={field} disabled={disabled || !options.length}
-      ref={button} role="combobox" aria-label={name?t(name):undefined} aria-expanded={open}
+      ref={button} role="combobox" aria-invalid={invalid} aria-label={name?t(name):undefined} aria-expanded={open}
       aria-haspopup="listbox" aria-controls={open?uid:undefined} aria-activedescendant={open?uid+"-"+active:undefined}
       onKeyDown={keydown} onClick={()=>open?setActive(-1):show()}>
       <b>{options[selected]?.dot && <i aria-hidden="true" className="choice-dot" style={{background:options[selected].dot}}/>}{compact || text(selected)}</b><Icon name="chev" />
