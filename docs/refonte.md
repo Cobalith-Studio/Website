@@ -55,3 +55,10 @@ L’accord porte sur la révision de l’audience, les deux langues supplémenta
 - Barre de navigation en bas sur mobile, accès direct aux fiches manquantes, états filtrables, recherche clavier, raccourcis du budget, persistance du rapport d’audience. L’ouverture d’une fiche par son URL conserve les paramètres après connexion. Confirmation de fermeture sur saisie modifiée, focus rétabli, défilement clavier immédiat.
 - Démo `Cobalith-Equipe-Passe-2.html` et comparatif `Equipe-Passe-2-Comparatif.html` avec 36 paires. Planches `Equipe-Passe-2-PC.jpg` et `Equipe-Passe-2-Mobile.jpg`. Les données restent fictives. Compilation et 26 tests réussis, contrôle de navigation reproductible dans `scripts/check-team-preview.cjs`. Ni publication ni migration.
 - Proposition à valider avant la passe 3, garder les états cliquables et la barre mobile. Étape suivante sur accord, revoir la densité et la hiérarchie des longues listes et des fiches avec Taste Skill.
+
+## Équipe · Passe 3 · Composition et densité
+
+- Départ au commit `f83740a`, avec Taste Skill 2.6. Conservation des deux thèmes de la vitrine. Regroupement des assets, aperçu des sprites et des notes dans la liste, édition à côté de l’image sur PC, synthèse des sept jours et accès direct aux alertes du budget.
+- Les dépenses du graphique suivent les lignes actives de la sélection. Les indicateurs du projet gardent leur périmètre. Sur la démo, le filtre « À payer » affiche 57,90 € sur 150,90 €.
+- Avant défilement, l’inventaire passe de 4 à 8 lignes complètes sur PC et de 1 à 4 sur téléphone. Comparaison des deux versions dans `Equipe-Passe-3-Comparatif.html` avec 48 paires. Démo privée `Cobalith-Equipe-Passe-3.html`, planches PC et mobile, [mesures, limites et reproduction](equipe-passe-3.md).
+- Compilation et 28 tests réussis, parcours de démonstration vérifiable dans `scripts/check-team-preview.cjs`. Aucun import Sillage, aucune modification des données distantes ni publication. Validation attendue sur la densité et l’aperçu avant la passe 4 avec Impeccable.

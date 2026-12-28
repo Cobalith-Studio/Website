@@ -8,6 +8,7 @@ import Switches from "../grappe/Switches";
 import { usePreferences } from "../grappe/Preferences";
 import "../../styles/workshop.css";
 import "../../styles/team-tools.css";
+import "../../styles/team-density.css";
 
 const sections = [
   ["/equipe", "Vue d’ensemble", House, "Suivi"],

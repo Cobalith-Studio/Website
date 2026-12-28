@@ -9,8 +9,20 @@ import { normalizeEntry } from "./Budget";
 import { Icon } from "../../components/grappe/Artwork";
 
 
+function Week({ days }) {
+  const { t, lang } = usePreferences();
+  const peak = Math.max(1, ...days.map(day => day.views));
+  const date = new Intl.DateTimeFormat(lang, { weekday:"short", day:"numeric" });
+  const series = days.map(day => date.format(day.date) + " · " + day.views.toLocaleString(lang));
+  return <span className="week-views" role="img" aria-label={t("Pages vues") + " · " + series.join(", ")}>
+    {days.map((day,index) => <span key={index} title={series[index]}>
+      <i style={{height:day.views/peak*100+"%"}} />
+    </span>)}
+  </span>;
+}
+
 export default function AdminDashboard() {
-  const { t, quantity, formatCurrency } = usePreferences();
+  const { t, lang, quantity, formatCurrency } = usePreferences();
   const amount = entries => formatCurrency(entries.reduce((sum, item) => sum + Number(item.amount || 0), 0));
   const [assets, , sync] = useStoredAssets();
   const [settings, saveSettings, prefs] = useStoredAdminPreferences();
@@ -21,6 +33,7 @@ export default function AdminDashboard() {
   const count = status => selection.filter(item => item.status === status).length;
   const expenses = entries.map(normalizeEntry).filter(row => row.type === "expense" && row.status !== "cancelled");
   const pending = expenses.filter(row => row.status === "planned");
+  const noInvoice = expenses.filter(row => !row.invoice_path);
   const missing = selection.filter(item => item.status === "missing");
   const progress = selection.length ? Math.round(count("done") * 100 / selection.length) : 0;
   const inventory = "/equipe/assets?phase=" + phase.value;
@@ -37,7 +50,7 @@ export default function AdminDashboard() {
     {prefs.status === "error" && <p role="alert">{t(prefs.label)}</p>}
     <div className="overview-grid">
       <section>
-        <h2>{t(phase.label)}</h2>
+        <h2>{t("Production des assets")}</h2>
         {sync.status === "synced" ? <>
           <div className="completion">
             <strong>{count("done")} / {selection.length}</strong><span>{t("assets terminés")}</span>
@@ -69,16 +82,17 @@ export default function AdminDashboard() {
         <section>
           <h2>{t("Budget du projet")}</h2>
           {budget.status === "synced" ? <div className="status-list">
-            <Link to="/equipe/budget?filter=due">{t("À payer")}<strong>{amount(pending)}</strong><Icon name="go" /></Link>
-            <Link to="/equipe/budget?filter=invoice">{t("Dépenses sans facture")}<strong>{expenses.filter(row => !row.invoice_path).length}</strong><Icon name="go" /></Link>
+            <Link to="/equipe/budget?filter=due"><span>{t("À payer")}<small>{pending.length} {quantity("entry",pending.length)}</small></span><strong>{amount(pending)}</strong><Icon name="go" /></Link>
+            <Link to="/equipe/budget?filter=invoice"><span>{t("Dépenses sans facture")}<small>{amount(noInvoice)}</small></span><strong>{noInvoice.length}</strong><Icon name="go" /></Link>
           </div> : <p role="status">{t(budget.label)}</p>}
         </section>
         <section>
           <h2>{t("Audience sur sept jours")}</h2>
           {audience.loading ? <p>{t("Chargement…")}</p> : audience.error || audience.unavailable ? <p>{t("Audience indisponible")}</p> :
           <Link className="aud-summary" to="/equipe/audience?days=7">
-            <span><strong>{audience.stats.totals.visitors}</strong> {quantity("visitor", audience.stats.totals.visitors)}</span>
-            <span><strong>{audience.stats.totals.views}</strong> {quantity("view", audience.stats.totals.views)}</span><Icon name="go"/>
+            <span><strong>{audience.stats.totals.visitors.toLocaleString(lang)}</strong> {quantity("visitor", audience.stats.totals.visitors)}</span>
+            <span><strong>{audience.stats.totals.views.toLocaleString(lang)}</strong> {quantity("view", audience.stats.totals.views)}</span>
+            {audience.stats.totals.views>0 && <Week days={audience.stats.daily}/>}<Icon name="go"/>
           </Link>}
           {audience.truncated && <p>{t("Résultats partiels")}</p>}
         </section>

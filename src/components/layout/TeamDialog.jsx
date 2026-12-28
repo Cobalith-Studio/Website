@@ -7,6 +7,7 @@ export default function TeamDialog({ children, label, onDismiss, busy = false, o
   useLayoutEffect(() => {
     const dialog = ref.current;
     const opener = document.activeElement;
+    const list = dialog.closest(".admin-shell");
     dialog.showModal();
     return () => {
       dialog.close();
@@ -14,6 +15,9 @@ export default function TeamDialog({ children, label, onDismiss, busy = false, o
       queueMicrotask(() => {
         if (opener?.isConnected && !dialog.open && !opener.closest("dialog:not([open])")) {
           opener.focus({preventScroll:true});
+        } else if (list?.isConnected && !document.querySelector("dialog[open]") && document.activeElement === document.body) {
+          // A saved edit can remove the last matching row from the filtered list.
+          list.querySelector(".tool-search input")?.focus();
         }
       });
     };

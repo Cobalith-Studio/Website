@@ -1,0 +1,306 @@
+/* Compact working pages, using the existing book and theme variables. */
+.office .work-page,.office .admin-container {padding-block:clamp(22px,2.4vw,36px) 40px}
+.office .work-page h1,.office .admin-page-head h1 {font-size:clamp(34px,3vw,49px)}
+.office .work-title,.office .admin-page-head {margin-bottom:20px}
+.office .admin-page-head p {margin:3px 0 0;font-size:13px}
+.office .work-page h2 {font-size:clamp(27px,2.1vw,36px)}
+.office .overview-grid {gap:clamp(32px,5vw,86px)}
+.office .overview-grid section {padding-block:22px 24px}
+.office .overview-grid h2 {margin:0 0 14px}
+.office .overview .completion strong {font-variant-numeric:lining-nums;font-size:clamp(46px,4.4vw,68px)}
+.office .overview .status-list a {padding-block:10px;min-height:44px}
+.office .overview .status-list a:hover strong {color:var(--brass)}
+.office .overview .status-list small {display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.office .overview-grid>div .status-list strong {font-size:20px;font-variant-numeric:tabular-nums}
+.office .overview .to-find {padding-top:18px}
+.office .overview .to-find h3 {margin-bottom:3px;font-size:15px}
+.office .aud-summary {display:grid;grid-template-columns:auto auto minmax(60px,1fr) 19px;gap:12px 24px}
+.office .aud-summary>span {color:var(--muted);font-size:14px}
+.office .aud-summary strong {display:block;font:650 clamp(23px,2vw,32px)/1.3 GrappeManrope,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.office .week-views {display:flex;align-items:end;gap:5%;height:42px;width:min(100%,150px);margin-left:auto;border-bottom:1px solid var(--line)}
+.office .week-views>span {flex:1;display:flex;align-items:end;height:100%}
+.office .week-views i {display:block;width:100%;background:var(--brass);opacity:.66}
+.office .week-views>span:last-child i,.office .week-views>span:hover i {opacity:1}
+.office .overview .action {margin-top:5px}
+.office .overview .board-links .action {margin:0}
+.office .overview-grid>div>section>p[role=status] {min-height:141px}
+.office .overview-grid>div>section:nth-child(2)>p {min-height:60px}
+.office .overview-grid>section>p[role=status] {min-height:315px}
+
+/* Inventory. Fixed tracks keep names, milestones and states aligned across groups. */
+.office .inventory {
+  --tracks:64px minmax(0,1.3fr) minmax(0,1fr) minmax(125px,.78fr) minmax(115px,.66fr) 84px;
+  --gutter:clamp(10px,1.2vw,22px)
+}
+.office .inventory .admin-progress-card {padding:10px 0 0;margin-bottom:14px;display:grid;grid-template-columns:minmax(230px,1fr) auto;gap:2px 6%;align-items:center}
+.office .inventory .admin-progress-head,.office .inventory .admin-progress-head>* {font-size:13px;gap:4px 12px;flex-wrap:wrap}
+.office .inventory .admin-progress-track {margin:2px 0 11px;height:5px}
+.office .inventory .state-filters {grid-column:2;grid-row:1/3;align-self:stretch}
+.office .inventory .state-filters button {padding-top:0}
+.office .inventory .admin-filter-row {margin-bottom:14px}
+.office .inventory .admin-list-stack {grid-template-columns:minmax(0,1fr)}
+.office .inventory :is(.asset-columns,.asset-line) {
+  display:grid;grid-template-columns:var(--tracks);align-items:center;gap:0 var(--gutter);padding-inline:3px
+}
+.office .asset-columns {font-size:13px;color:var(--muted);padding-block:5px 9px;border-bottom:1px solid var(--line)}
+.office .asset-columns span:first-child {grid-column:2}
+.office .asset-section {min-width:0}
+.office .asset-section [hidden] {display:none}
+.office .asset-section .admin-group-title {margin:0;font:600 24px/1.1 var(--serif);letter-spacing:-.025em}
+.office .asset-section .admin-group-title button {display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px;padding:7px 8px;cursor:pointer;background:var(--wash);border:none;overflow-wrap:anywhere;text-align:left;color:var(--ink)}
+.office .asset-section .admin-group-title button:hover {color:var(--brass)}
+.office .asset-section .admin-group-title button svg {width:15px;height:15px;flex:none;color:var(--brass);transform:rotate(-90deg);transition:transform .16s ease}
+.office .asset-section .admin-group-title button[aria-expanded=true] svg {transform:rotate(0)}
+.office .asset-section .admin-group-title button span {font:600 13px GrappeManrope,sans-serif;letter-spacing:0}
+.office .asset-section .admin-row {scroll-margin-block:144px 10px;display:block;min-height:0;padding:0;cursor:auto}
+.office .asset-section .admin-row:hover {background:none}
+.office .asset-line {cursor:pointer;min-height:52px;padding-block:4px;font-size:14px;overflow-wrap:anywhere;line-height:1.4}
+.office .asset-line:hover,.office .admin-row[data-expanded=true] .asset-line {background:var(--wash)}
+.office .asset-line .edit-name {font-size:14px;line-height:1.4;min-height:34px}
+.office .asset-line .asset-translation,.office .asset-phase {font-size:13px;color:var(--muted)}
+.office .asset-line .admin-row-actions {margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.office .asset-line .admin-row-tool {min-width:0;width:100%;padding:0}
+.office .asset-line .admin-row-tool svg {width:16px;height:16px}
+.office .asset-line .asset-facts {display:contents}
+.office .asset-state[data-state=done] {color:var(--success)}
+.office .asset-state[data-state=missing] {color:var(--danger)}
+.office .asset-state[data-state=found_pack] {color:var(--brass)}
+.office .asset-state[data-state=temporary] {color:var(--muted)}
+.office .asset-state {display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:650}
+.office .asset-state i {flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;align-self:center}
+.office .asset-line .inspect {border:none;background:none;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 2px;min-height:44px;cursor:pointer;color:var(--muted)}
+.office .asset-line .inspect svg:first-child {width:15px;height:15px;transform:rotate(-90deg);transition:transform .16s ease}
+.office .asset-line .inspect[aria-expanded=true] svg:first-child {transform:none}
+.office .asset-line .inspect svg:last-child {width:20px;height:20px;margin-inline:8px;stroke-width:1.5}
+.office .asset-line .inspect:is(:hover,[aria-expanded=true]) {color:var(--brass)}
+.office .asset-line .inspect img {width:38px;height:44px;object-fit:contain}
+.office .asset-reference {grid-column:2/-2;display:flex;flex-wrap:wrap;gap:3px 15px;color:var(--muted);font-size:13px;margin:0 0 6px}
+.office .asset-reference .asset-summary {text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:100%}
+.office .asset-preview {position:relative;display:flex;gap:clamp(16px,3vw,54px);align-items:center;padding:16px 54px 16px 32px;background:var(--wash);border-left:2px solid var(--brass)}
+.office .asset-preview>img {width:clamp(120px,16vw,216px);height:196px;object-fit:contain;flex:none}
+.office .asset-preview>div {flex:1;min-width:0;overflow-wrap:anywhere}
+.office .asset-preview h3 {margin:0 0 10px;color:var(--ink);font:580 27px/1.1 var(--serif);letter-spacing:-.02em}
+.office .asset-preview dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;margin:0;font-size:14px;line-height:1.5}
+.office .asset-preview dt {color:var(--muted)}
+.office .asset-preview dd {margin:0;white-space:pre-line;min-width:0}
+.office .asset-preview button {display:flex;align-items:center;gap:7px;padding:0;min-height:42px;cursor:pointer;border:none;background:none;color:var(--brass);font-size:14px;font-weight:650}
+.office .asset-preview button:hover {color:var(--ink)}
+.office .asset-preview .preview-close {position:absolute;top:3px;right:4px;width:42px;justify-content:center}
+.office .asset-preview svg,.office .asset-reference svg {width:16px;height:16px}
+.office .asset-preview .preview-edit {margin-top:4px;text-decoration:underline;text-underline-offset:4px}
+.office .asset-editor .sprite-field {grid-column:1/-1;min-width:0}
+.office .asset-editor .sprite-field>span {font-size:14px}
+.office .asset-editor .admin-sprite-uploader {margin-top:5px}
+.office .asset-editor .admin-sprite-copy {min-width:0}
+.office .asset-editor .admin-sprite-copy p {font-size:12px;overflow-wrap:anywhere}
+.office .asset-editor .admin-sprite-button {flex:none}
+@media(min-width:900px) {
+  .office .asset-editor {width:min(930px,95vw)}
+  .office .asset-editor .admin-form-grid {grid-template-columns:minmax(162px,.88fr) repeat(2,minmax(0,1.2fr));gap:13px 20px}
+  .office .asset-editor .sprite-field {grid-column:1;grid-row:1/6}
+  .office .asset-editor .admin-form-wide {grid-column:2/-1}
+  .office .asset-editor .admin-sprite-uploader {flex-direction:column;align-items:stretch}
+  .office .asset-editor .admin-sprite-button {width:100%;height:clamp(158px,28vh,245px);padding:6px;border-width:1px}
+  .office .asset-editor .admin-sprite-button:has(img) {border-style:solid}
+  .office .asset-editor .admin-sprite-copy button {display:block;padding:7px 0}
+  .office .asset-editor textarea {min-height:72px}
+}
+
+/* Project-wide totals stay above the filters. Subtotals and the chart describe only the visible rows. */
+.office .budget-pending {height:118px}
+.office .budget-stats-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:stretch;margin-bottom:17px;border-block:1px solid var(--line);padding-block:14px}
+.office .budget-stats-grid .budget-stat-card {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:0 clamp(10px,1.3vw,24px);border:0;border-left:1px solid var(--line);overflow-wrap:anywhere;position:relative;line-height:1.35}
+.office .budget-stats-grid .budget-stat-card:first-child {border-left:0;padding-left:0}
+.office .budget-stat-card .budget-stat-icon {display:none}
+.office .budget-stats-grid .budget-stat-card:nth-child(n+5) small {display:none}
+.office .budget-stats-grid .budget-stat-card div {display:block;font-size:13px;font-weight:600}
+.office .budget-stats-grid .budget-stat-card strong {font-size:clamp(21px,1.7vw,29px);font-weight:650;letter-spacing:-.03em}
+.office .budget-stats-grid .budget-stat-card small {font-size:12px}
+.office .budget-stat-card .stat-filter {padding:2px 0;margin:-2px 0;min-height:0}
+.office .budget-stat-card .stat-filter:after {content:"";position:absolute;inset:0}
+.office .budget-filter-row {margin-bottom:13px;gap:8px}
+.office .ledger-totals {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 14px;padding-block:9px 10px;border-top:1px solid var(--line)}
+.office .ledger-totals h2 {margin:0;color:var(--ink);font:580 23px/1.2 var(--serif);letter-spacing:-.015em}
+.office .ledger-totals h2 small {display:inline-block;font:500 13px GrappeManrope,sans-serif;letter-spacing:0;margin-inline-start:12px}
+.office .ledger-totals strong {font-size:20px;line-height:1.2}
+.office .budget-chart-card {padding:6px 0 15px;border:none;margin:0}
+.office .budget-chart-list {margin:0;gap:7px}
+.office .budget-chart-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) 75px minmax(110px,auto);align-items:center;gap:6px 16px;font-size:14px}
+.office .budget-chart-row>span {overflow-wrap:anywhere}
+.office .budget-chart-row :is(em,strong) {font-size:14px;font-style:normal;text-align:right}
+.office .budget-chart-row .budget-chart-track {height:7px;border-radius:1px}
+.office .budget-list {grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.office .budget-list .budget-row,.office .budget-list .budget-row.is-missing-invoice {
+  padding:10px 0;display:grid;align-items:center;min-height:60px;
+  grid-template-columns:10px minmax(0,1.15fr) minmax(0,.92fr) minmax(90px,.5fr) minmax(0,.8fr) minmax(112px,.65fr) minmax(115px,.66fr) 38px;
+  gap:4px clamp(8px,1.12vw,18px);font-size:14px;line-height:1.45;overflow-wrap:anywhere;box-shadow:none;border:0;border-bottom:1px solid var(--line)
+}
+.office .budget-list .budget-row:hover {background:var(--wash);border-color:var(--line)}
+.office .budget-list .budget-row :is(.budget-row-main,.budget-row-meta,.budget-row-side) {display:contents}
+.office .budget-list .budget-row-title {display:flex;flex-direction:column;align-items:start;gap:2px;min-width:0}
+.office .budget-list .budget-row-title em {font-size:13px;font-style:normal}
+.office .budget-list .budget-row .edit-name {font-size:14px}
+.office .budget-row .budget-row-dot {width:8px;height:8px}
+.office .budget-row .entry-category {grid-column:3;grid-row:1}
+.office .budget-row .entry-date {grid-column:4;grid-row:1}
+.office .budget-row :is(.budget-missing-invoice-label,.budget-invoice-link) {grid-column:5;grid-row:1;display:flex;align-items:center;gap:6px;padding:0;background:none;border:0;font:600 13px/1.4 GrappeManrope,sans-serif}
+.office .budget-row .budget-missing-invoice-label {color:var(--danger)}
+.office .budget-row .budget-missing-invoice-label svg {width:15px;height:15px;flex:none}
+.office .budget-row .budget-invoice-link {color:var(--brass);min-height:36px}
+.office .budget-row :is(.entry-notes,.budget-financed-summary,.budget-row-error) {grid-column:2/-2;white-space:pre-line}
+.office .budget-list .budget-row .budget-status {grid-column:6;grid-row:1;display:flex;align-items:center;gap:6px;white-space:normal;padding:0;border:none;background:none;line-height:1.35;font-size:13px}
+.office .budget-row .budget-status svg {flex:none}
+.office .budget-row .budget-status--cancelled {color:var(--muted)}
+.office .budget-row .budget-status--refunded {color:var(--success)}
+.office .budget-row .budget-row-side strong {grid-column:7;grid-row:1;text-align:right;line-height:1.4;font-variant-numeric:tabular-nums}
+.office .budget-list .budget-row .budget-amount--income {color:var(--success)}
+.office .budget-list .budget-row strong[data-cancelled=true] {text-decoration:line-through;color:var(--muted)}
+.office .budget-row .budget-row-side button {grid-column:8;grid-row:1;color:var(--muted);justify-self:end}
+.office .budget-row .budget-row-side button:hover {color:var(--danger)}
+.office .budget-row .budget-row-side button svg {width:16px;height:16px}
+.office .audience {--gap:clamp(22px,2.5vw,46px)}
+.office .audience .reports {row-gap:26px;margin-block:18px}
+.office .audience .technical {margin-top:20px}
+@media(min-width:1051px) {
+  .office .audience .figures {padding-block:13px}
+  .office .audience .work-title {margin-bottom:18px}
+  .office .audience .chart-pair {margin-block:21px 12px}
+  .office .audience .daily-graph {height:clamp(155px,19vh,208px)}
+  .office .audience .device-ring {width:min(38%,161px)}
+}
+@media(max-width:1119px) {
+  .office .inventory .admin-progress-card {display:block}
+  .office .inventory .admin-progress-track {margin-top:8px;margin-bottom:0}
+  .office .inventory .state-filters button {padding-top:8px}
+  .office .budget-pending {height:180px}
+  .office .budget-stats-grid {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+  .office .budget-stats-grid .budget-stat-card:nth-child(3n+1) {border-left:0;padding-left:0}
+  .office .budget-list .budget-row,.office .budget-list .budget-row.is-missing-invoice {grid-template-columns:8px minmax(0,1.3fr) minmax(0,1fr) minmax(90px,.7fr) minmax(100px,.7fr) 40px;gap:4px 10px}
+  .office .budget-row .entry-date {grid-column:3;grid-row:2}
+  .office .budget-row .budget-row-dot {grid-row:1;grid-column:1}
+  .office .budget-row .budget-row-title {grid-column:2;grid-row:1}
+  .office .budget-row :is(.budget-missing-invoice-label,.budget-invoice-link) {grid-column:2;grid-row:2}
+  .office .budget-list .budget-row .budget-status {grid-column:4;grid-row:1/3}
+  .office .budget-row .budget-row-side strong {grid-column:5;grid-row:1/3}
+  .office .budget-row .budget-row-side button {grid-column:6;grid-row:1/3}
+  .office .aud-summary {gap:10px 14px}
+}
+
+@media(max-width:900px) {
+  .office .inventory {--tracks:60px minmax(0,1.35fr) minmax(100px,.8fr) minmax(130px,.8fr) 84px}
+  .office .inventory .asset-line {row-gap:2px;min-height:60px}
+  .office .inventory .asset-columns span:nth-child(2) {display:none}
+  .office .asset-line .inspect {grid-column:1;grid-row:1/3}
+  .office .asset-line .edit-name {grid-column:2;grid-row:1;align-self:end;min-height:0}
+  .office .asset-line .asset-translation {grid-column:2;grid-row:2;align-self:start}
+  .office .asset-line .asset-phase {grid-column:3;grid-row:1/3}
+  .office .asset-line .asset-state {grid-column:4;grid-row:1/3}
+  .office .asset-line .admin-row-actions {grid-column:5;grid-row:1/3}
+  .office .asset-line .asset-reference {grid-row:3}
+  .office .asset-editor .sprite-field {grid-column:1/-1}
+}
+@media(min-width:730px) and (max-width:780px) {
+  .office .overview-grid {grid-template-columns:1.04fr 1fr}
+}
+@media(max-width:780px) {
+  .office .work-title,.office .admin-page-head {gap:10px;margin-bottom:15px}
+  .office .work-page h1,.office .admin-page-head h1 {font-size:clamp(29px,7.8vw,36px);line-height:1.08;overflow-wrap:anywhere}
+  .office .work-page,.office .admin-container {padding-block:20px 26px}
+  .office .overview-grid {gap:0 28px}
+  .office .overview-grid section {padding-block:15px 19px}
+  .office .overview-grid h2 {margin-bottom:10px}
+  .office .overview .completion {gap:6px 12px;margin:6px 0 11px;font-size:14px}
+  .office .overview .completion strong {font-size:40px}
+  .office .overview .completion-bar {margin-bottom:9px}
+  .office .overview .status-list a {padding-block:8px;gap:10px}
+  .office .overview .to-find {padding-top:12px}
+  .office .overview .missing-links a {min-height:42px}
+  .office .overview .action {margin-top:0}
+  .office .overview .board-links {gap:10px 24px}
+  .office .aud-summary {gap:10px}
+  .office .aud-summary>span {font-size:13px}
+  .office .inventory .admin-filter-row {margin-bottom:12px}
+  .office .inventory .admin-progress-card {margin-bottom:12px}
+  .office .inventory .asset-line {padding-inline:0}
+  .office .asset-section .admin-row {scroll-margin-block:10px 78px}
+  .office .admin-head-actions .admin-button,.office .admin-page-head .admin-head-action {min-height:42px}
+  .office .budget-filter-row {gap:7px;margin-bottom:12px}
+  .office .budget-filter-row>button {font-size:13px;min-height:40px;padding-inline:9px}
+  .office .budget-filter-row>span {font-size:13px}
+  .office .budget-chart-row {grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;font-size:13px}
+  .office .budget-chart-row .budget-chart-track {grid-column:1/-1;grid-row:2}
+  .office .budget-chart-list {gap:12px}
+  .office .ledger-totals h2 {font-size:21px}
+  .office .ledger-totals strong {font-size:17px}
+  .office .audience .figures {padding-block:11px;gap:12px 0}
+  .office .audience .chart-pair {margin-block:18px 12px}
+  .office .audience .reports {margin-block:14px;row-gap:23px}
+}
+@media(max-width:700px) {
+  .office .admin-page-head {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .office .budget-shell .admin-page-head {grid-template-columns:minmax(0,1fr)}
+  .office .admin-page-head .admin-head-action {padding-inline:10px;width:auto;font-size:13px}
+  .office .admin-page-head .admin-head-actions {grid-column:1/-1;display:grid;grid-template-columns:auto 1fr}
+  .office .admin-page-head p {font-size:12px;line-height:1.6}
+  .office .budget-pending {height:218px}
+  .office .budget-stats-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;padding-block:12px;margin-bottom:14px}
+  .office .budget-stats-grid .budget-stat-card:nth-child(n) {border:0;padding:0;gap:2px}
+  .office .budget-stats-grid .budget-stat-card div {font-size:13px;line-height:1.35}
+  .office .budget-stats-grid .budget-stat-card strong {font-size:20px}
+  .office .budget-list .budget-row,.office .budget-list .budget-row.is-missing-invoice {grid-template-columns:minmax(0,1fr) minmax(60px,auto) 36px;gap:2px 6px;padding:6px 0}
+  .office .budget-row .budget-row-dot {display:none}
+  .office .budget-row .budget-row-title {grid-column:1;grid-row:1}
+  .office .budget-row .budget-row-side strong {grid-column:2/4;grid-row:1;text-align:right;font-size:15px;max-width:36vw}
+  .office .budget-row .entry-category {grid-column:1;grid-row:2}
+  .office .budget-row .entry-date {grid-column:1;grid-row:3}
+  .office .budget-row :is(.budget-missing-invoice-label,.budget-invoice-link) {max-width:34vw}
+  .office .budget-list .budget-row .budget-status {overflow-wrap:anywhere}
+  .office .budget-list .budget-row .budget-status {grid-column:2/4;grid-row:2;justify-self:end;text-align:right;max-width:120px}
+  .office .budget-row :is(.budget-missing-invoice-label,.budget-invoice-link) {grid-column:2;grid-row:3;justify-self:end;text-align:right;min-height:36px}
+  .office .budget-row .budget-row-side button {grid-column:3;grid-row:3;min-height:40px;min-width:40px}
+  .office .budget-row :is(.entry-notes,.budget-financed-summary,.budget-row-error) {grid-column:1/-1}
+  .office .budget-row .entry-category,.office .budget-row .entry-date {font-size:13px}
+  .office .inventory .asset-columns {display:none}
+  .office .inventory .asset-line {grid-template-columns:52px minmax(0,1fr) 82px;gap:2px 9px;padding-block:6px}
+  .office .asset-line .inspect {gap:0;justify-content:space-between;padding:0}
+  .office .asset-line .inspect img {width:35px;height:42px}
+  .office .asset-line .asset-facts {display:flex;grid-column:2/-1;grid-row:3;justify-content:space-between;align-items:baseline;gap:3px 8px;flex-wrap:wrap}
+  .office .asset-line .asset-state {gap:5px;line-height:1.55}
+  .office .asset-line .admin-row-actions {grid-column:3;grid-row:1/3}
+  .office .asset-line .asset-reference {grid-row:4;grid-column:2/-1;margin:0}
+  .office .asset-line .asset-translation,.office .asset-line .asset-phase,.office .asset-line .asset-state {font-size:12px}
+  .office .asset-section .admin-group-title button {padding:6px 3px}
+  .office .asset-preview {padding:15px 40px 10px 14px;gap:12px;flex-direction:column;align-items:start}
+  .office .asset-preview>img {width:100%;height:166px}
+  .office .asset-preview h3 {font-size:24px}
+  .office .asset-preview dl {font-size:13px;gap:6px 9px;grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+  .office .asset-preview>div {width:100%}
+}
+@media(max-width:470px) {
+  .office .admin-page-head {grid-template-columns:minmax(0,1fr)}
+  .office .admin-page-head .admin-head-action {width:100%}
+  .office .budget-filter-row>button {font-size:12px;padding-inline:7px}
+  .office .admin-head-actions .admin-button {white-space:normal}
+  .office .budget-stats-grid {gap:10px 8px;padding-block:10px}
+  .office .budget-stats-grid .budget-stat-card div {line-height:1.25}
+  .office .budget-filter-row {gap:6px}
+  .office .budget-shell .budget-filter-row>button {min-height:38px}
+  .office .budget-row .budget-row-side strong {min-width:0}
+  .office .inventory .state-filters {gap:0 14px}
+  .office .audience .report-tabs {font-size:14px}
+}
+@media(max-width:355px) {
+  .office .inventory .state-filters {gap:0 10px}
+  .office .budget-shell .admin-page-head {margin-bottom:8px}
+  .office .budget-stats-grid {row-gap:7px;padding-block:7px;margin-bottom:9px}
+  .office .budget-filter-row {margin-bottom:9px}
+  .office .budget-stats-grid .budget-stat-card strong {font-size:18px}
+  .office .budget-stats-grid .budget-stat-card small {font-size:11px}
+  .office .inventory .asset-line {grid-template-columns:45px minmax(0,1fr) 76px;column-gap:6px}
+  .office .asset-line .inspect img {width:30px}
+  .office .asset-line .inspect svg:last-child {margin-inline:4px}
+  .office .aud-summary {grid-template-columns:1fr 1fr 16px}
+  .office .aud-summary .week-views {display:none}
+  .office .overview .completion {gap:5px 8px;font-size:13px}
+  .office .overview .completion strong {font-size:34px}
+}

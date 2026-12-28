@@ -1,3 +1,4 @@
+import { budgetBreakdown } from "../../admin/budgetBreakdown";
 import { usePreferences } from "../../components/grappe/Preferences";
 import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -538,19 +539,18 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
       <span className="budget-row-dot" style={{ background: category.color }} aria-hidden="true" />
       <span className="budget-row-main">
         <span className="budget-row-title">
-          {isMissingInvoice ? <AlertTriangle className="budget-row-alert" aria-label={t("Facture manquante")} /> : null}
           <button type="button" className="edit-name" onClick={event => {event.stopPropagation();onEdit(normalizedEntry);}}>{normalizedEntry.label}</button>
           {normalizedEntry.vendor ? <em>{normalizedEntry.vendor}</em> : null}
         </span>
         <span className="budget-row-meta">
-          <span>{t(category.label)}</span>
-          {normalizedEntry.date ? <span>{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString(lang)}</span> : null}
+          <span className="entry-category">{t(category.label)}</span>
+          {normalizedEntry.date ? <span className="entry-date">{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString(lang)}</span> : null}
           {normalizedEntry.invoice_path ? (
             <button className="budget-invoice-link" type="button" onClick={openInvoice}>
               {t("Facture")} <Download aria-hidden="true" />
             </button>
           ) : isMissingInvoice ? (
-            <span className="budget-missing-invoice-label">{t("Facture manquante")}</span>
+            <span className="budget-missing-invoice-label"><AlertTriangle aria-hidden="true"/>{t("Sans facture")}</span>
           ) : null}
           {financedExpenses.length ? (
             <span className="budget-financed-summary">
@@ -558,15 +558,15 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
             </span>
           ) : null}
           {invoiceError ? <span className="budget-row-error">{invoiceError}</span> : null}
-          {normalizedEntry.notes ? <span>{normalizedEntry.notes}</span> : null}
+          {normalizedEntry.notes ? <span className="entry-notes">{normalizedEntry.notes}</span> : null}
         </span>
       </span>
       <span className="budget-row-side">
         <span className={`budget-status ${status.className}`}>
           <StatusIcon aria-hidden="true" /> {t(status.label)}
         </span>
-        <strong className={normalizedEntry.type === "income" ? "budget-amount--income" : ""}>
-          {normalizedEntry.type === "income" ? "+" : "-"}{formatCurrency(normalizedEntry.amount)}
+        <strong data-cancelled={normalizedEntry.status==="cancelled"} className={normalizedEntry.type === "income" ? "budget-amount--income" : ""}>
+          {normalizedEntry.type === "income" ? "+" : "−"}{formatCurrency(normalizedEntry.amount)}
         </strong>
         <button
           type="button"
@@ -673,23 +673,18 @@ export default function Budget() {
     .reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
   const balance = totalIncome - totalExpenses;
 
-  const byCategory = useMemo(() => {
-    const categoryMap = {};
-    normalizedEntries
-      .filter((entry) => entry.type === "expense" && entry.status !== "cancelled")
-      .forEach((entry) => {
-        categoryMap[entry.category] = (categoryMap[entry.category] || 0) + Number(entry.amount || 0);
-      });
-    return Object.entries(categoryMap).sort((a, b) => b[1] - a[1]);
-  }, [normalizedEntries]);
-
   const filteredEntries = normalizedEntries.filter((entry) => {
-    if (![entry.label, entry.vendor, entry.notes, ALL_CATEGORIES[entry.category]?.label].join(" ").toLowerCase().includes(query.trim().toLowerCase())) return false;
+    const category = ALL_CATEGORIES[entry.category]?.label;
+    if (query.trim() && ![entry.label, entry.vendor, entry.notes, category, t(category)].join(" ").toLowerCase().includes(query.trim().toLowerCase())) return false;
     if (filterType === "due") return entry.type === "expense" && entry.status === "planned";
     if (filterType === "invoice") return entry.type === "expense" && entry.status !== "cancelled" && !entry.invoice_path;
     if (filterType !== "all" && entry.type !== filterType) return false;
     return true;
   });
+
+  const plot = budgetBreakdown(filteredEntries, filterType);
+  const showingSubset = filterType !== "all" || Boolean(query.trim());
+  const ready = sync.status !== "loading" && (sync.status !== "error" || normalizedEntries.length > 0);
 
   function saveEntry(form) {
     if (editingEntry) {
@@ -744,41 +739,15 @@ export default function Budget() {
 
         {params.has("item") && !editingEntry && sync.status==="synced" &&
           <p role="alert">{t("Fiche introuvable")} <button className="clean" onClick={closeEditor}>{t("Fermer")}</button></p>}
-        <section className="budget-stats-grid">
+        {sync.status==="loading" && <div className="budget-pending" aria-hidden="true" />}
+        {ready && <section className="budget-stats-grid" aria-label={t("Budget du projet")}>
           <BudgetStatCard label={t("Total dépenses")} value={formatCurrency(totalExpenses)} sub={`${t("dont")} ${formatCurrency(paidExpenses)} ${t("payés")}`} tone="red" icon={TrendingDown} />
           <BudgetStatCard label={t("Total recettes")} value={formatCurrency(totalIncome)} tone="green" icon={TrendingUp} />
           <BudgetStatCard label={t("Solde prévisionnel")} value={formatCurrency(balance)} tone={balance >= 0 ? "green" : "red"} icon={Wallet} />
           <BudgetStatCard onFilter={() => openEntries("due")} active={filterType==="due"} label={t("À payer")} value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} ${quantity("entry", normalizedEntries.filter(entry => entry.status === "planned").length)}`} tone="amber" icon={Clock} />
           <BudgetStatCard onFilter={() => openEntries("invoice")} active={filterType==="invoice"} label={t("Factures manquantes")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
           <BudgetStatCard label={t("Capital à rembourser")} value={formatCurrency(personalCapitalDue)} sub="Capital personnel non remboursé" tone="amber" icon={RotateCcw} />
-        </section>
-
-        {view === "chart" ? (
-          <section className="budget-chart-card">
-            <h2>{t("Répartition des dépenses par catégorie")}</h2>
-            {byCategory.length ? (
-              <div className="budget-chart-list">
-                {byCategory.map(([categoryKey, amount]) => {
-                  const category = ALL_CATEGORIES[categoryKey] || EXPENSE_CATEGORIES.assets_graphics;
-                  const percent = totalExpenses ? Math.round((amount / totalExpenses) * 100) : 0;
-                  return (
-                    <div className="budget-chart-row" key={categoryKey}>
-                      <div>
-                        <span>{t(category.label)}</span>
-                        <strong>{formatCurrency(amount)} <em>({percent}%)</em></strong>
-                      </div>
-                      <div className="budget-chart-track">
-                        <span style={{width:percent+"%", background:category.color}} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p>{t("Aucune dépense enregistrée.")}</p>
-            )}
-          </section>
-        ) : null}
+        </section>}
 
         <section ref={filters} className="budget-filter-row">
           <ToolSearch label="Rechercher une écriture" placeholder="Libellé, fournisseur…" value={query} onChange={setQuery} />
@@ -789,6 +758,31 @@ export default function Budget() {
           <FilterButton active={filterType === "invoice"} onClick={() => setFilterType("invoice")}>{t("Sans facture")}</FilterButton>
           <span role="status">{filteredEntries.length} {quantity("result", filteredEntries.length)}</span>
         </section>
+
+        {ready && (showingSubset || view === "chart") && <section className="ledger-totals" aria-live="polite">
+          <h2>{t(plot.income ? "Recettes affichées" : "Dépenses affichées")}
+            {!plot.income && filteredEntries.some(row => row.status==="cancelled") && <small>{t("Hors annulations")}</small>}
+          </h2>
+          <strong>{formatCurrency(plot.total)}</strong>
+        </section>}
+
+        {ready && view === "chart" && plot.byCategory.length > 0 && (
+          <section className="budget-chart-card" aria-label={t("Répartition par catégorie")}>
+            <div className="budget-chart-list">
+              {plot.byCategory.map(({category:key, amount, share}) => {
+                const category = ALL_CATEGORIES[key];
+                return <div className="budget-chart-row" key={key}>
+                  <span>{t(category.label)}</span>
+                  <div className="budget-chart-track" aria-hidden="true">
+                    <span style={{width:100*share+"%", background:category.color}} />
+                  </div>
+                  <em>{plot.total ? share.toLocaleString(lang,{style:"percent",maximumFractionDigits:1}) : "—"}</em>
+                  <strong>{formatCurrency(amount)}</strong>
+                </div>;
+              })}
+            </div>
+          </section>
+        )}
 
         {filteredEntries.length ? (
           <section className="budget-list">

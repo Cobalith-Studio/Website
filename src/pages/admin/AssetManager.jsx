@@ -1,13 +1,19 @@
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
 import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
-import { useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToolView } from "../../components/layout/useToolView";
 import ToolSearch from "../../components/layout/ToolSearch";
 import {
   ChevronLeft,
+  ChevronDown,
   Copy,
+  Barrel,
+  Trees,
+  Wrench,
+  Boxes,
+  Pencil,
   ExternalLink,
   ImageIcon,
   Package,
@@ -148,7 +154,7 @@ function AssetForm({ asset, onClose:leave, onSave }) {
 
   return (
     <TeamDialog label={t("Fiche de l’asset")} onDismiss={onClose} onSave={handleSave} errors={errors} busy={uploading}>
-      <div className="admin-modal">
+      <div className="admin-modal asset-editor">
         <div className="admin-modal-head">
           <h2>{t(asset ? "Modifier l'asset" : "Nouvel asset")}</h2>
           <button type="button" onClick={onClose} aria-label={t("Fermer")}>
@@ -189,7 +195,7 @@ function AssetForm({ asset, onClose:leave, onSave }) {
             </Choice>
             {errors.milestone ? <small role="alert">{t(errors.milestone)}</small> : null}
           </label>
-          <label className="admin-form-wide">
+          <div className="sprite-field">
             <span>{t("Image / Sprite")}</span>
             <SpriteUploader isLoading={uploading} setIsLoading={setUploading}
               value={form.icon_name}
@@ -203,7 +209,7 @@ function AssetForm({ asset, onClose:leave, onSave }) {
                 updateFields({ icon_name: upload.url, icon_path: upload.path ?? "" });
               }}
             />
-          </label>
+          </div>
           <label>
             <span>{t("Nom du pack")}</span>
             <input value={form.pack_name} onChange={(event) => updateField("pack_name", event.target.value)} placeholder={t("ex: Synty POLYGON Farm")} />
@@ -231,49 +237,91 @@ function AssetForm({ asset, onClose:leave, onSave }) {
   );
 }
 
+const categoryIcons = { "Tools & Equipment":Wrench, Environment:Trees, "Wine Stations":Barrel, "Storage & Logistics":Boxes };
+
 function AssetRow({ asset, order, onEdit, onDuplicate, onDelete }) {
   const { t } = usePreferences();
   const status = STATUS_CONFIG[asset.status] ?? STATUS_CONFIG.missing;
-  const StatusIcon = status.icon;
-  const milestone = asset.milestone ? MILESTONE_CONFIG[asset.milestone] : null;
-
-  return (
-    <article className="admin-row" onClick={event => {
+  const milestone = MILESTONE_CONFIG[asset.milestone];
+  const [expanded, setExpanded] = useState(false);
+  const [unavailable, setUnavailable] = useState(null);
+  const image = asset.icon_name && unavailable !== asset.icon_name ? asset.icon_name : null;
+  const Glyph = categoryIcons[asset.category] || Package;
+  const name = asset[order] || asset.name_en || asset.name_fr;
+  const secondary = order === "name_fr" ? asset.name_en : asset.name_fr;
+  const hasPack = /^https?:\/\//i.test(asset.pack_url || "");
+  const trigger = useRef(null);
+  const panel = useId();
+  const row = useRef(null);
+  useLayoutEffect(() => {
+    if (expanded) row.current.scrollIntoView({block:"nearest",behavior:"instant"});
+  }, [expanded]);
+  function collapse() {
+    setExpanded(false);
+    trigger.current?.focus({preventScroll:true});
+    trigger.current?.scrollIntoView({block:"nearest",behavior:"instant"});
+  }
+  const link = hasPack ? <a className="admin-pack-link" href={asset.pack_url} target="_blank" rel="noopener noreferrer"
+    onClick={event => event.stopPropagation()}>{asset.pack_name || "Pack"} <ExternalLink aria-hidden="true" /></a> : asset.pack_name;
+  return <article ref={row} className="admin-row" data-expanded={expanded} onKeyDown={event => {
+    if (expanded && event.key === "Escape") collapse();
+  }}>
+    <div className="asset-line" onClick={event => {
       event.currentTarget.querySelector(".edit-name").focus({preventScroll:true});
       onEdit();
     }}>
-      <span className="admin-row-thumb">
-        {asset.icon_name ? <img src={asset.icon_name} alt={t("")} /> : <ImageIcon aria-hidden="true" />}
-      </span>
-      <span className="admin-row-main">
-        <span className="admin-row-title-line">
-          <button className="edit-name" type="button" onClick={event => {event.stopPropagation(); onEdit();}}>{asset[order] || asset.name_en}</button>
-          {asset.name_fr ? <em>({order === "name_fr" ? asset.name_en : asset.name_fr})</em> : null}
-        </span>
-        <span className="admin-row-subline">
-          <span>{asset.subcategory || t(asset.category)}</span>
-          {milestone ? <span className={`admin-badge admin-badge--compact ${milestone.className}`}>{t(milestone.fullLabel)}</span> : null}
-          {/^https?:\/\//i.test(asset.pack_url || "") ? (
-            <a className="admin-pack-link" href={asset.pack_url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
-              {asset.pack_name || "Pack"} <ExternalLink aria-hidden="true" />
-            </a>
-          ) : null}
-          {asset.notes ? <span className="admin-row-note">{asset.notes}</span> : null}
-        </span>
+      <button className="inspect" type="button" ref={trigger} aria-expanded={expanded}
+        aria-label={t("Aperçu") + " · " + name} title={t("Aperçu")} aria-controls={expanded ? panel : undefined}
+        onClick={event => {event.stopPropagation();setExpanded(!expanded);}}>
+        <ChevronDown aria-hidden="true" />
+        {image ? <img src={image} alt="" loading="lazy" onError={() => setUnavailable(image)} /> : <Glyph aria-hidden="true" />}
+      </button>
+      <button className="edit-name" type="button" onClick={event => {event.stopPropagation();onEdit();}}>{name}</button>
+      <span className="asset-translation" lang={order==="name_fr" ? "en" : "fr"}>{secondary && secondary !== name ? secondary : ""}</span>
+      <span className="asset-facts">
+        <span className="asset-phase">{milestone ? t(milestone.fullLabel) : "—"}</span>
+        <span className="asset-state" data-state={asset.status}><i aria-hidden="true"/>{t(status.label)}</span>
       </span>
       <span className="admin-row-actions">
-        <span className={`admin-badge ${status.className}`}>
-          <StatusIcon aria-hidden="true" /> {t(status.label)}
-        </span>
-        <button className="admin-row-tool" type="button" onClick={(event) => { event.stopPropagation(); onDuplicate(asset); }} aria-label={t("Dupliquer")}>
-          <Copy aria-hidden="true" />
-        </button>
-        <button className="admin-row-tool admin-row-tool--danger" type="button" onClick={(event) => { event.stopPropagation(); onDelete(asset.id); }} aria-label={t("Supprimer")}>
-          <Trash2 aria-hidden="true" />
-        </button>
+        <button className="admin-row-tool" type="button" onClick={event => { event.stopPropagation(); onDuplicate(asset); }}
+          title={t("Dupliquer")} aria-label={t("Dupliquer") + " · " + name}><Copy aria-hidden="true"/></button>
+        <button className="admin-row-tool admin-row-tool--danger" type="button" onClick={event => { event.stopPropagation(); onDelete(asset.id); }}
+          title={t("Supprimer")} aria-label={t("Supprimer") + " · " + name}><Trash2 aria-hidden="true"/></button>
       </span>
-    </article>
-  );
+      {!expanded && Boolean(link || asset.notes) && <div className="asset-reference">
+        {link && <span>{link}</span>}
+        {asset.notes && <span className="asset-summary">{asset.notes}</span>}
+      </div>}
+    </div>
+    {expanded && <div className="asset-preview" id={panel}>
+      {image && <img src={image} alt={name} onError={() => setUnavailable(image)} />}
+      <div>
+        <h3>{name}</h3>
+        <dl>
+          <dt>{t("Catégorie")}</dt><dd>{t(asset.category)}</dd>
+          <dt>{t("Nom du pack")}</dt><dd>{link || "—"}</dd>
+          {!image && <><dt>{t("Image / Sprite")}</dt><dd>{asset.icon_name ? t("Image indisponible") : t("Sans sprite")}</dd></>}
+          {asset.notes && <><dt>{t("Notes")}</dt><dd>{asset.notes}</dd></>}
+        </dl>
+        <button type="button" className="preview-edit" onClick={onEdit}><Pencil aria-hidden="true"/>{t("Modifier la fiche")}</button>
+      </div>
+      <button type="button" className="preview-close" aria-label={t("Fermer")} onClick={collapse}><X aria-hidden="true"/></button>
+    </div>}
+  </article>;
+}
+
+function AssetGroup({ group, items, children }) {
+  const { t } = usePreferences();
+  const [open, setOpen] = useState(true);
+  const id = useId();
+  return <section className="asset-section">
+    <h2 className="admin-group-title">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <ChevronDown aria-hidden="true" />{t(group)} <span>{items.length}</span>
+      </button>
+    </h2>
+    <div hidden={!open} id={id}>{children}</div>
+  </section>;
 }
 
 function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
@@ -333,6 +381,7 @@ export default function AssetManager() {
   const [expanded, setExpanded] = useState(false);
   const detailsCount = [filterCat!=="Toutes", filterMilestone!=="all", !!missing, order!=="name_fr"].filter(Boolean).length;
   const filteredView = detailsCount || filterStatus !== "Tous" || search;
+  const groupingKey = [filterCat,filterStatus,filterMilestone,missing,search].join("|");
   const editingAsset = assets.find(asset => String(asset.id) === params.get("item"));
   const [deletingAsset, setDeletingAsset] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -406,7 +455,7 @@ export default function AssetManager() {
   }
 
   return (
-    <main className="admin-shell">
+    <main className="admin-shell inventory">
       <div className="admin-container">
         <header className="admin-page-head">
           <Link to="/equipe" className="admin-back-link" aria-label={t("Retour")}>
@@ -415,7 +464,7 @@ export default function AssetManager() {
           <span className="admin-page-icon admin-tool-icon--blue"><Package aria-hidden="true" /></span>
           <div>
             <h1>{t("Inventaire des assets")}</h1>
-            <p role="status">{filtered.length} {t("sur")} {assets.length} {t("assets ·")} {t(sync.label)}</p>
+            <p role={sync.status === "error" ? "alert" : "status"}>{filtered.length} {t("sur")} {assets.length} {t("assets ·")} {t(sync.label)}</p>
           </div>
           <button className="admin-button admin-button--primary admin-head-action" type="button" disabled={sync.status !== "synced"} onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" /> {t("Nouvel asset")}
@@ -427,7 +476,7 @@ export default function AssetManager() {
         <section className="admin-progress-card">
           <div className="admin-progress-head">
             <span>{t("Progression")}</span>
-            <strong>{done}/{scope.length} {t("terminés ·")} {progress} %</strong>
+            <strong>{scope.length ? <>{done}/{scope.length} {t("terminés ·")} {progress} %</> : "—"}</strong>
           </div>
           <div className="admin-progress-track">
             <span style={{width:progress+"%"}} />
@@ -474,11 +523,14 @@ export default function AssetManager() {
           </div> : null}
         </section>
 
+        {filtered.length>0 && <div className="asset-columns" aria-hidden="true">
+          <span>{order==="name_fr" ? t("Nom français") : t("Nom anglais")}</span>
+          <span>{order==="name_fr" ? t("Nom anglais") : t("Nom français")}</span>
+          <span>{t("Jalon")}</span><span>{t("Statut")}</span>
+        </div>}
         <section className="admin-list-stack">
           {Object.keys(grouped).length ? Object.entries(grouped).map(([group, items]) => (
-            <div key={group}>
-              <h2 className="admin-group-title">{t(group)} <span>({items.length})</span></h2>
-              <div className="admin-list-stack">
+            <AssetGroup key={groupingKey+"|"+group} group={group} items={items}>
                 {items.map((asset) => (
                   <AssetRow
                     order={order}
@@ -489,8 +541,7 @@ export default function AssetManager() {
                     onDelete={() => setDeletingAsset(asset)}
                   />
                 ))}
-              </div>
-            </div>
+            </AssetGroup>
           )) : (
             <div className="admin-empty-state">
               <Package aria-hidden="true" />

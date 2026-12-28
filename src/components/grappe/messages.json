@@ -974,5 +974,14 @@
   "Abandonner": ["Discard changes","Отменить изменения","放弃更改",null,"Verwerfen","Descartar cambios"],
   "Ajouter une facture": ["Add invoice","Добавить счёт","添加发票",null,"Rechnung hinzufügen","Añadir factura"],
   "Remplacer la facture": ["Replace invoice","Заменить счёт","替换发票",null,"Rechnung ersetzen","Sustituir factura"],
-  "PNG, JPG, WebP · compressé avant sauvegarde": ["PNG, JPG, WebP · compressed before saving","PNG, JPG, WebP · сжатие перед сохранением","PNG、JPG、WebP · 保存前压缩",null,"PNG, JPG, WebP · Komprimierung vor dem Speichern","PNG, JPG, WebP · compresión antes de guardar"]
+  "PNG, JPG, WebP · compressé avant sauvegarde": ["PNG, JPG, WebP · compressed before saving","PNG, JPG, WebP · сжатие перед сохранением","PNG、JPG、WebP · 保存前压缩",null,"PNG, JPG, WebP · Komprimierung vor dem Speichern","PNG, JPG, WebP · compresión antes de guardar"],
+  "Nom anglais": ["English name","Название на английском","英文名称",null,"Englischer Name","Nombre en inglés"],
+  "Production des assets": ["Asset progress","Подготовка ресурсов","素材制作进度",null,"Asset-Fortschritt","Producción de recursos"],
+  "Aperçu": ["Preview","Просмотр","预览",null,"Vorschau","Vista previa"],
+  "Image indisponible": ["Image unavailable","Изображение недоступно","图片不可用",null,"Bild nicht verfügbar","Imagen no disponible"],
+  "Modifier la fiche": ["Edit record","Редактировать","编辑记录",null,"Eintrag bearbeiten","Editar ficha"],
+  "Recettes affichées": ["Income shown","Доходы в выборке","所选收入",null,"Angezeigte Einnahmen","Ingresos visibles"],
+  "Dépenses affichées": ["Expenses shown","Расходы в выборке","所选支出",null,"Angezeigte Ausgaben","Gastos visibles"],
+  "Hors annulations": ["Excluding cancellations","Без отменённых операций","不含已取消项目",null,"Ohne Stornierungen","Sin cancelaciones"],
+  "Répartition par catégorie": ["Breakdown by category","По категориям","按类别分布",null,"Aufschlüsselung nach Kategorie","Distribución por categoría"]
 }

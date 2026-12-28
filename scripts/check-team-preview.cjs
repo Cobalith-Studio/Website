@@ -42,6 +42,14 @@ async function check(browser, url, width, height) {
     await tool("budget");
     await find(".stat-filter").first().click();
     assert.equal(await find(".budget-row").count(), 2);
+    await find(".budget-view-button").click();
+    const total = find(".ledger-totals strong");
+    await total.waitFor();
+    assert.match(await total.textContent(), /57,90/);
+    await find(".tool-search input").fill("textures");
+    assert.equal(await find(".budget-chart-row").count(), 1);
+    assert.match(await total.textContent(), /39,90/);
+    await find(".tool-search input").fill("");
     await tool("assets");
     await find(".edit-name").first().click();
     const name = find("dialog input").first();
@@ -67,6 +75,23 @@ async function check(browser, url, width, height) {
     await find(".screen-bars").waitFor();
     assert.equal(await find(".compare-series").getAttribute("aria-pressed"), "true");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.goto(url + "#/equipe/assets");
+    const group = find(".asset-section").first();
+    await group.locator("h2 button").press("Enter");
+    assert.equal(await group.locator(".admin-row:visible").count(), 0);
+    await key("Enter");
+    assert.ok(await group.locator(".admin-row:visible").count());
+    const press = find(".admin-row").filter({hasText:"Presse à panier"}).locator(".inspect");
+    if (mobile) await press.tap();
+    else await press.press("Enter");
+    const image = find(".asset-preview img");
+    await image.waitFor();
+    await image.evaluate(img => img.decode());
+    assert.ok(await image.evaluate(img => img.naturalHeight > img.naturalWidth && getComputedStyle(img).objectFit === "contain"));
+    if (mobile) await find(".preview-close").tap();
+    else await key("Escape");
+    assert.equal(await press.getAttribute("aria-expanded"), "false");
+    assert.ok(await press.evaluate(el => document.activeElement === el));
     assert.deepEqual(errors, []);
     console.log("OK", width, height);
   } finally {
