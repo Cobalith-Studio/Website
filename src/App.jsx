@@ -1,5 +1,5 @@
 import { PreferencesProvider } from "./components/grappe/Preferences";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useMatch } from "react-router-dom";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import TeamLayout from "./components/layout/TeamLayout";
 import SiteLayout from "./components/layout/SiteLayout";
@@ -23,6 +23,15 @@ import WineRecipeFinderPage from "./pages/WineRecipeFinderPage";
 import WineSimulatorPage from "./pages/WineSimulatorPage";
 
 export default function App() {
+  const team = Boolean(useMatch("/equipe/*"));
+  return (
+    <PreferencesProvider team={team}>
+      <AppRoutes />
+    </PreferencesProvider>
+  );
+}
+
+function AppRoutes() {
   return (
     <Routes>
       <Route element={<SiteLayout />}>
@@ -44,7 +53,7 @@ export default function App() {
         <Route path="/index.html" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route element={<PreferencesProvider team><ProtectedRoute allowedRoles={["admin"]}><TeamLayout /></ProtectedRoute></PreferencesProvider>}>
+      <Route element={<ProtectedRoute allowedRoles={["admin"]}><TeamLayout /></ProtectedRoute>}>
         <Route path="/equipe" element={<AdminDashboard />} />
         <Route path="/equipe/kanban" element={<KanbanBoard />} />
         <Route path="/equipe/assets" element={<AssetManager />} />

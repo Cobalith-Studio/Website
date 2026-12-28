@@ -34,10 +34,10 @@ function Workspace() {
     document.title = t(sections.find(([to]) => to === pathname)?.[1] || "Équipe") + " | Cobalith Studio";
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname, lang]);
-  return <div lang={lang}>
+  return <div className="volume" lang={lang}>
     <Symbols />
     <header className="workbar">
-      <Link to="/" className="studio-mark"><Icon name="cristal" />Cobalith Studio</Link>
+      <Link to="/" className="studio-mark" aria-label={t("Cobalith Studio, accueil")}><Icon name="cristal" />Cobalith Studio</Link>
       <nav aria-label={t("Outils du studio")}>
         {sections.map(([to, label]) => sillage && label === "Kanban" ?
           <a key={to} href={sillage} target="_blank" rel="noopener noreferrer" title={external}

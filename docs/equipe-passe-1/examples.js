@@ -28,7 +28,8 @@ budget_entries:[['Hébergement',24,'infrastructure','paid'],['Textures de la cav
 kanban_cards:['Régler la hauteur des rangs','Ajouter le son de la presse','Relire les noms de cépages','Tester le pressurage direct','Contrôler le coût des fûts','Modéliser le panier'].map((title,i)=>({id:'task-'+i,title,column:['todo','todo','in_progress','review','review','done'][i],priority:['important','normal','normal','urgent','low','normal'][i],tag:'ui',order:i,checklist:[],description:['Vérifier la hauteur du fil sur la parcelle en pente.','Synchroniser le son avec la descente du plateau.','Comparer les deux langues.','Contrôler la robe du pinot noir.','Recouper le prix unitaire avec le devis.','Tester le panier dans la main du personnage.'][i],updated_at:'2026-12-19'})),
 notes:[],kanban_settings:[{id:'default'}]}
 // Deterministic simulated visits. Both interfaces are fed the same rows.
-const events = [], now = Date.now();
+export const events = [];
+const now = Date.now();
 let seed = 375;
 function sample() { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296 }
 const take = list => list[Math.floor(sample()*list.length)];

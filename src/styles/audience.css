@@ -185,7 +185,7 @@
 .office .audience .screen-bars>div>div {border-bottom:1px solid var(--line);display:flex;align-items:end;justify-content:center}
 .office .audience .screen-bars i {position:relative;background:var(--series1);width:72%;max-width:62px;font-style:normal}
 .office .audience .screen-bars .most i {background:var(--series0)}
-.office .audience .screen-bars b {position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%)}
+.office .audience .screen-bars b {position:absolute;white-space:nowrap;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%)}
 .office .audience .connection-body {display:flex;align-items:center;gap:clamp(14px,4vw,70px)}
 .office .audience .tiles {width:min(38%,170px);display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(2px,.3vw,4px)}
 .office .audience .tiles i {aspect-ratio:1;border-radius:2px}

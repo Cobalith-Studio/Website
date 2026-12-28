@@ -2,16 +2,13 @@
   --side:clamp(22px,5vw,105px);
   --paper:color-mix(in srgb,var(--book) 96%,var(--ink));
   --success:#a6cba3; --danger:#f1988c; --accent:var(--brass); --text:var(--ink);
-  --line:color-mix(in srgb,var(--ink) 18%,transparent);
   min-height:100svh; font-size:15px; font-variant-numeric:tabular-nums;
-  border-left:5px solid #783744;
 }
-.office[data-skin=light] {--paper:#fbf5e8;--success:#335b41;--danger:#8e2c32;}
+.office[data-skin=light] {--paper:color-mix(in srgb,var(--book) 60%,var(--btnink));--success:#335b41;--danger:#8e2c32;}
 .office a:hover,.office button:hover {color:var(--brass)}
 .office :focus-visible {outline:2px solid var(--brass);outline-offset:3px}
 .office :is(button,input,select,textarea) {font:inherit;color:var(--ink)}
 .office :is(input:not([type=checkbox],[type=radio]),select,textarea) {background:var(--wash);border:1px solid var(--line);border-radius:4px;padding:8px 11px;min-width:0;max-width:100%;font-size:14px;color:var(--ink);}
-.office input::placeholder,.office textarea::placeholder {color:var(--muted)}
 .office option {background:var(--book);color:var(--ink)}
 .office .workbar,.office .workbar nav,.office .studio-mark,.office .action,.office .work-actions,.office .work-title,.office .work-title label,.office .aud-summary {
   display:flex;align-items:center;gap:15px;flex-wrap:wrap
@@ -118,8 +115,6 @@
 .office :is(.admin-modal,.budget-modal,.budget-invoice-modal,.kanban-modal) :is(label,span,h2,h3) {color:var(--ink)}
 .office :is(.admin-modal-head,.budget-modal-head,.budget-modal-actions,.admin-modal-actions,.kanban-modal-head) {background:var(--book);border-color:var(--line);color:var(--ink)}
 .office :is(.budget-segment-row,.admin-sprite-uploader,.budget-invoice-uploader,.budget-linked-expenses,.admin-sprite-button,.kanban-select-trigger,.kanban-select-option) {background:var(--wash);border-color:var(--line);color:var(--ink)}
-.office .budget-segment-row button {color:var(--muted)}
-.office .budget-segment-row button.is-active {background:var(--button);color:var(--btnink)}
 .office :is(.admin-modal-backdrop,.kanban-modal-backdrop){background:#100b09aa}
 .office .kanban-topbar {padding:25px var(--side);flex-wrap:wrap;gap:16px}
 .office .kanban-title h1 {font-size:38px}
@@ -177,7 +172,15 @@
 .office .kanban-column-head b {color:var(--muted)}
 .office .kanban-select-trigger,.office .kanban-select-option,.office .kanban-column-stats span {background:var(--wash);color:var(--ink);border-color:var(--line)}
 .office .kanban-column-stats span {background:var(--paper)}
-.office .kanban-card :is(.kanban-tag,.kanban-priority) {color:var(--ink)!important}
+.office .kanban-card .kanban-tag {color:var(--ink)!important}
+.office .kanban-card .kanban-priority {
+  background:color-mix(in srgb,var(--priority-color) 13%,transparent);
+  border-color:color-mix(in srgb,var(--priority-color) 34%,transparent);
+  color:var(--ink)
+}
+.office .kanban-inline-menu {background:var(--paper);border-color:var(--line);box-shadow:0 6px 24px #170e0a26}
+.office .kanban-inline-menu button {color:var(--ink)}
+.office .kanban-inline-menu button:is(:hover,.is-selected) {color:var(--brass);background:var(--wash)}
 .office .budget-row-side button {background:none;border:none}
 .office .workbar .studio-mark:hover {color:var(--brass)}
 .office .kanban-board {min-width:0;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px}
@@ -235,7 +238,19 @@ body:has(.office dialog[open]) {overflow:hidden}
 .office .budget-segment-row button,.office .budget-invoice-tile,.office .admin-sprite-button {
   background:var(--paper);color:var(--ink);border-color:var(--line)
 }
-.office .budget-segment-row button.is-active {background:var(--button);color:var(--btnink)}
+.office .budget-segment-row button:hover,.office .admin-sprite-button:hover {border-color:var(--brass);color:var(--brass)}
+.office .budget-segment-row button.is-active {border-color:var(--button);background:var(--button);color:var(--btnink)}
+.office .admin-sprite-loader {border-color:var(--line);border-top-color:var(--brass)}
+.office .budget-stat-card div {color:var(--muted)}
+.office .budget-status--planned {background:var(--wash);border-color:var(--line)}
+.office :is(.admin-modal-head,.budget-modal-head,.kanban-modal-head) button {color:var(--muted)}
+.office :is(.admin-modal-head,.budget-modal-head,.kanban-modal-head) button:hover {color:var(--ink)}
+.office .kanban-modal-actions,.office .kanban-settings-body section+section {border-color:var(--line)}
+.office .kanban-resize-handle {border-color:var(--muted)}
+.office .kanban-card-head > button {color:var(--muted)}
+.office .kanban-card-head > button:hover {color:var(--danger)}
+.office :is(.admin-modal,.budget-modal,.kanban-modal,.kanban-board-scroll,.kanban-column-body) {scrollbar-color:var(--brass) var(--wash)}
+.office :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
 .office :is(.admin-sprite-copy,.budget-invoice-actions) button {color:var(--brass)}
 .office .admin-modal-backdrop :is(small,.admin-sprite-remove,.budget-invoice-remove) {color:var(--danger)}
 .office .admin-modal-backdrop :is(.admin-modal-actions,.budget-modal-actions,.kanban-modal-actions) {
@@ -269,10 +284,12 @@ body:has(.office dialog[open]) {overflow:hidden}
 .office .overview-grid p[role=status] {margin:0;color:var(--muted)}
 
 .office .workbar .team-prefs{display:flex;gap:7px;align-items:center}
-.office .workbar .team-prefs button.mode{display:flex;align-items:center;justify-content:center;min-height:38px;min-width:30px}
+.office .workbar .team-prefs button.mode{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:32px}
+.office .workbar .team-prefs button.mode:hover {color:var(--brass)}
+.office .workbar .team-prefs :is(button.mode,button.lang){transition:color .18s}
 .office .workbar .team-prefs button.lang{width:auto;background:none;border-color:transparent}
 .office .workbar .team-prefs button.lang b{padding:7px 21px 7px 3px}
-.office .workbar .team-prefs .mode svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55}
+.office .workbar .team-prefs .mode svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .office .work-title button.choice {width:auto;min-width:140px;}
 .office .admin-filter-row button.choice {padding:0;min-width:118px}
 .office .admin-filter-row button.choice b{padding-inline:10px 24px;font-size:13px}

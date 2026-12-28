@@ -1,4 +1,6 @@
-# Passe 1 · Espace équipe
+# Archives · Essais graphiques écartés
+
+La passe 1 reprend « Suivi de production » avec les deux modes de la vitrine. L’aperçu actuel se construit avec `preview.mjs`. Ces deux essais sont conservés pour référence.
 
 Le jeu, le jalon et les états des objets donnent le rythme de chaque proposition. L’asset du panier, les deux manquants, la caisse temporaire et les deux dépenses à payer sont les mêmes exemples que dans l’essai. Les textes de travail restent alignés à gauche, les montants à droite. Les vignettes du panier, de la presse et du fût viennent des gravures de Millésime. Les pictogrammes des autres lignes indiquent un objet sans image.
 

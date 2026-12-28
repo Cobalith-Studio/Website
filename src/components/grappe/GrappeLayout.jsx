@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { contactDetails } from "../../data/siteContent";
 import { Symbols } from "./Artwork";
-import { PreferencesProvider, usePreferences } from "./Preferences";
+import { usePreferences } from "./Preferences";
 import { pages } from "../../data/book";
 import CookieChoices from "./CookieChoices";
 import "./grappe.css";
@@ -67,5 +67,5 @@ function Book() {
 }
 
 export default function GrappeLayout() {
-  return <PreferencesProvider><VisitProvider><Book /></VisitProvider></PreferencesProvider>;
+  return <VisitProvider><Book /></VisitProvider>;
 }

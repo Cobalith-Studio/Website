@@ -1,4 +1,4 @@
-.grappe .volume {
+:is(.grappe,.office) .volume {
   background-size: 100% 100svh;
   background-repeat: no-repeat;
 }

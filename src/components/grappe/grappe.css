@@ -12,10 +12,10 @@
 .grappe a:hover,.grappe button:hover{color:var(--brass)}
 .grappe h1,.grappe h2,.grappe .brand{font-family:var(--serif);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
 .grappe .icon{display:inline-block;width:21px;height:21px;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;vertical-align:middle}
-.grappe .volume{min-height:100svh;isolation:isolate;position:relative;background:radial-gradient(ellipse at 50% 34%,#9963481c,transparent 71%),var(--book)}
-.grappe .volume:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:url("papier.webp") repeat;background-size:550px;mix-blend-mode:overlay;opacity:.29}
-.grappe[data-skin=light] .volume:after{mix-blend-mode:multiply;opacity:.15}
-.grappe .volume:before{content:'';position:absolute;top:0;bottom:0;left:0;width:var(--edge);background:linear-gradient(90deg,#250e16,#492029 17%,#7c3540 39%,#77303c 57%,#522229 85%,#220d11 100%);box-shadow:2px 0 5px #140b0780,6px 0 11px #1a090637;z-index:4;pointer-events:none}
+:is(.grappe,.office) .volume{min-height:100svh;isolation:isolate;position:relative;background:radial-gradient(ellipse at 50% 34%,#9963481c,transparent 71%),var(--book)}
+:is(.grappe,.office) .volume:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:url("papier.webp") repeat;background-size:550px;mix-blend-mode:overlay;opacity:.29}
+:is(.grappe,.office)[data-skin=light] .volume:after{mix-blend-mode:multiply;opacity:.15}
+:is(.grappe,.office) .volume:before{content:'';position:absolute;top:0;bottom:0;left:0;width:var(--edge);background:linear-gradient(90deg,#250e16,#492029 17%,#7c3540 39%,#77303c 57%,#522229 85%,#220d11 100%);box-shadow:2px 0 5px #140b0780,6px 0 11px #1a090637;z-index:4;pointer-events:none}
 .grappe .book-header{height:var(--head);display:flex;align-items:center;padding:0 var(--pad);justify-content:space-between;font-size:clamp(14px,1vw,17px);position:relative;z-index:6;font-weight:600;gap:14px}
 .grappe .book-header .brand{display:flex;align-items:center;gap:12px;font-size:clamp(25px,2.1vw,39px);font-weight:620;letter-spacing:-.04em;white-space:nowrap}
 .grappe .cristal{width:31px;height:40px;color:var(--brass)}
@@ -124,7 +124,7 @@
 .grappe #varietal{font-size:4.7vw}.grappe .opening h1{font-size:17vw}.grappe .bunch{width:144px}
 }
 @media(max-width:730px){
-.grappe{--head:68px;--edge:6px;--pad:6vw}
+.grappe,.office{--head:68px;--edge:6px;--pad:6vw}
 .grappe .book-header{padding-left:6.5vw;padding-right:4.7vw;gap:13px;font-size:13px}
 .grappe .book-header .brand{gap:7px;font-size:clamp(20px,5.7vw,27px)}.grappe .cristal{width:22px;height:31px}
 .grappe .preferences{gap:7px}.grappe .preferences .icon:not(.chev){width:18px}

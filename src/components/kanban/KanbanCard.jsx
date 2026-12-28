@@ -66,6 +66,13 @@ function InlineSelect({ value, options, onSave, renderTrigger, onOpenChange }) {
   );
 }
 
+// Only adapt the built-in swatches for display. Keep the saved settings intact.
+function priorityColor(item) {
+  if (!item || (item.id === "low" && item.color === "#64748b")) return "var(--muted)";
+  if (item.id === "normal" && item.color === "#3b82f6") return "var(--brass)";
+  return item.color;
+}
+
 function withAlpha(hexColor, alphaHex) {
   if (!hexColor || !hexColor.startsWith("#") || hexColor.length !== 7) return `#64748b${alphaHex}`;
   return `${hexColor}${alphaHex}`;
@@ -74,10 +81,9 @@ function withAlpha(hexColor, alphaHex) {
 export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, onQuickUpdate, onDragStart, onDragEnd, onQuickEditOpenChange }) {
   const { t } = usePreferences();
   const [quickEditOpen, setQuickEditOpen] = useState(false);
-  const original = priorities.find((item) => item.id === card.priority) || priorities[2];
+  const priority = priorities.find((item) => item.id === card.priority) || priorities[2];
   const tag = tags.find((item) => item.id === card.tag);
-  const priority = original?.color === "#3b82f6" ? { ...original, color:"#b8945f" } : original;
-  const priorityOptions = priorities.map((item) => ({ value: item.id, label: item.label, dot: item.color === "#3b82f6" ? "#b8945f" : item.color }));
+  const priorityOptions = priorities.map((item) => ({ value: item.id, label: item.label, dot: priorityColor(item) }));
   const tagOptions = [{ value: "", label: "- Aucun -" }, ...tags.map((item) => ({ value: item.id, label: item.label, dot: item.color }))];
   const tagColor = tag?.color || "#334155";
   const today = new Date();
@@ -93,9 +99,9 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
       className={`kanban-card ${tag ? "kanban-card--tagged" : "kanban-card--neutral"} ${isOverdue ? "is-overdue" : ""} ${quickEditOpen ? "is-quick-edit-open" : ""}`}
       style={{
         "--kanban-card-tag": tagColor,
-        "--kanban-card-bg": tag ? withAlpha(tagColor, "15") : "hsl(222 47% 9%)",
-        "--kanban-card-border": tag ? withAlpha(tagColor, "60") : "hsl(222 47% 16%)",
-        "--kanban-card-hover-shadow": tag ? withAlpha(tagColor, "32") : "#3b82f620"
+        "--kanban-card-bg": tag ? withAlpha(tagColor, "15") : "var(--paper)",
+        "--kanban-card-border": tag ? withAlpha(tagColor, "60") : "var(--line)",
+        "--kanban-card-hover-shadow": tag ? withAlpha(tagColor, "32") : "var(--wash)"
       }}
       draggable
       onDragStart={(event) => onDragStart(event, card.id)}
@@ -151,11 +157,7 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
           renderTrigger={() => (
             <span
               className="kanban-priority"
-              style={{
-                background: `${priority?.color || "#64748b"}22`,
-                borderColor: `${priority?.color || "#64748b"}55`,
-                color: priority?.color || "#94a3b8"
-              }}
+              style={{ "--priority-color": priorityColor(priority) }}
             >
               {t(priority?.label || "Normal")}
             </span>
