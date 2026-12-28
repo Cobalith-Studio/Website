@@ -1,14 +1,38 @@
+import { usePreferences } from "../components/grappe/Preferences";
+import { editions } from "./legal-reading";
 import { Link } from "react-router-dom";
 import CookiePreferences from "../components/editorial/CookiePreferences";
 
 const contact = <a href="mailto:contact@cobalithstudio.fr">contact@cobalithstudio.fr</a>;
 const Placeholder = ({ children }) => <span className="ce-legal-placeholder">{children}</span>;
 function LegalPage({ number, title, intro, children }) {
-  return <section className="ce-policy ce-wrap">
+  const { lang } = usePreferences();
+  const copy = editions[lang];
+  const index = Number(number.slice(0, 2)) - 1;
+  if (copy) return <section lang={lang} className="ce-policy ce-wrap">
+    <header className="ce-policy-heading">
+      <p className="ce-label">COBALITH STUDIO / {number.slice(0,2)}</p>
+      <h1>{copy.titles[index]}</h1><p className="ce-policy-meta">{copy.date}</p>
+    </header>
+    <div className="ce-policy-layout">
+      <nav aria-label={copy.titles[index]}>
+        {["/mentions-legales", "/conditions-utilisation", "/confidentialite"].map((url,i)=>
+          <Link to={url} key={url}>0{i+1} / {copy.titles[i]}</Link>)}
+      </nav>
+      <div className="ce-policy-copy">
+        <aside role="note" className="ce-policy-draft"><strong>{copy.draft}</strong><p>{copy.notice}</p></aside>
+        {copy.sections[index].map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}
+        <p>{contact}{index===2 && <> · <a href="https://www.cnil.fr/fr/adresser-une-plainte" target="_blank" rel="noopener noreferrer">CNIL</a></>}</p>
+        {index===2 && <CookiePreferences />}
+        <details><summary>{copy.source}</summary><div lang="fr">{children}</div></details>
+      </div>
+    </div>
+  </section>;
+  return <section lang="fr" className="ce-policy ce-wrap">
     <header className="ce-policy-heading"><p className="ce-label">COBALITH STUDIO / {number}</p><h1>{title}</h1><p>{intro}</p><p className="ce-policy-meta">Version du 26 septembre 2026.</p></header>
     <div className="ce-policy-layout">
       <nav aria-label="Documents du site"><Link to="/mentions-legales">01 / Mentions légales</Link><Link to="/conditions-utilisation">02 / Conditions d’utilisation</Link><Link to="/confidentialite">03 / Confidentialité & cookies</Link></nav>
-      <div className="ce-policy-copy"><aside className="ce-policy-draft" role="note" aria-label="Document en cours de finalisation"><strong>Attention — document de travail</strong><p>Cobalith Studio est en cours de création. Les champs signalés en rouge sont des données provisoires à remplacer dès l’immatriculation de la micro-entreprise et la finalisation de sa domiciliation parisienne. Le reste du document décrit le fonctionnement prévu du site et du jeu.</p></aside>{children}</div>
+      <div className="ce-policy-copy"><aside className="ce-policy-draft" role="note" aria-label="Document en cours de finalisation"><strong>Attention — document de travail</strong><p>Cobalith Studio est en cours de création. Les champs surlignés sont des données provisoires à remplacer dès l’immatriculation de la micro-entreprise et la finalisation de sa domiciliation parisienne. Le reste du document décrit le fonctionnement prévu du site et du jeu.</p></aside>{children}</div>
     </div>
   </section>;
 }

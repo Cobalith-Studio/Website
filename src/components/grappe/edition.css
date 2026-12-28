@@ -1,0 +1,110 @@
+.grappe {--title:clamp(38px,3.8vw,73px);--subtitle:clamp(26px,2.4vw,47px);--reading:clamp(15px,1vw,17px)}
+.grappe .volume{display:flex;flex-direction:column}
+.grappe .book-content{flex:1}
+.grappe .book-header{font-size:clamp(14px,.95vw,16px)}
+.grappe .book-header,.grappe .book-content,.grappe .colophon{min-width:0}
+.grappe .book-header .brand{font-size:clamp(21px,1.9vw,34px)}
+.grappe .book-header .preferences,.office .team-prefs{display:flex;gap:12px;align-items:center}
+:is(.grappe,.office) button.mode{display:flex;justify-content:center;align-items:center;width:34px;min-height:40px;border:none;background:none;cursor:pointer;color:var(--ink)}
+:is(.grappe,.office) .mode svg{width:21px;height:21px;animation:dial .32s ease-out}
+@keyframes dial{from{transform:rotate(-60deg) scale(.7)}to{transform:rotate(0) scale(1)}}
+:is(.grappe,.office) button.choice.lang,.grappe .lab-nav button.choice{width:auto;background:none;border-color:transparent;gap:5px;min-height:41px;padding:0}
+:is(.grappe,.office) button.choice.lang b,.grappe .lab-nav button.choice b{padding:0}
+:is(.grappe,.office) button.choice.lang>.chev,.grappe .lab-nav button.choice>.chev{position:static;transform:none;width:13px}
+:is(.grappe,.office) button.choice.lang[aria-expanded=true]>.chev,.grappe .lab-nav button.choice[aria-expanded=true]>.chev{transform:rotate(180deg)}
+.grappe footer.colophon {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:clamp(12px,.85vw,14px);gap:0 clamp(14px,1.7vw,34px);color:var(--muted);padding:9px 0;position:relative}
+.grappe footer.colophon .imprint{margin-right:auto;white-space:nowrap}
+.grappe .colophon a,.grappe .colophon .preferences-panel>button{min-height:38px;white-space:nowrap}
+.grappe .colophon .preferences-panel section{position:absolute;bottom:calc(100% + 6px);right:0;background:var(--book);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 24px #100a0626;max-height:80svh;overflow:auto;max-width:min(100%,560px);padding:22px;z-index:9;font-size:14px}
+.grappe .preferences-panel h2{margin-top:0;font-size:26px}
+.grappe .colophon a:hover,.grappe .colophon button:hover{color:var(--brass)}
+.grappe .chapter,.grappe .leaf:not(.lost,.contact-leaf){width:calc(100% - var(--pad)*2);max-width:none;text-align:left;align-items:stretch}
+.grappe .chapter,.grappe .story-intro,.grappe .story section{display:grid;grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(28px,6vw,124px);padding:clamp(42px,6svh,87px) 0}
+.grappe .chapter h2,.grappe .chapter.studio-copy h2{font-size:var(--title);line-height:1.04}
+.grappe .chapter .steps,.grappe .story .steps{justify-content:flex-start;flex-wrap:wrap;gap:0 clamp(12px,2.1vw,36px);margin-top:0}
+.grappe .chapter .step,.grappe .story .step{font-size:14px}
+.grappe .chapter p:not(.sub),.grappe .story p:not(.baseline),.grappe .leaf .intro{margin:0;max-width:60ch;font-size:var(--reading);line-height:1.65;text-wrap:pretty}
+.grappe .chapter .under,.grappe .story .under{font-size:14px;margin:17px 0 0;width:fit-content}
+.grappe .story.leaf{padding-block:0}
+.grappe .story-intro{align-items:center;grid-template-rows:auto auto;row-gap:0}
+.grappe .story-intro h1{font-size:clamp(62px,5.8vw,116px);line-height:.98}
+.grappe .story-intro .baseline{font-size:clamp(24px,1.98vw,36px);justify-content:flex-start}
+.grappe .story-intro .baseline:before,.grappe .story-intro .baseline:after{display:none}
+.grappe .story-intro .intro{grid-column:2;grid-row:1/3}
+.grappe .story section{margin:0;align-items:center}
+.grappe .story .steps{margin-top:15px}
+@keyframes pour{from{opacity:.48;transform:translateY(7px)}}
+.grappe .tasting-note h3{font-size:var(--subtitle)}
+.grappe .leaf .intro{margin-top:13px}
+.grappe .leaf.contact-leaf .intro,.grappe .lost .intro{margin-inline:auto}
+.grappe .catalogue{padding-block:clamp(40px,6svh,88px)}
+.families{display:grid;grid-template-columns:1.16fr 1fr 1fr;margin-top:clamp(32px,5vh,65px);gap:4.2vw}
+.grappe .families h2{display:flex;gap:18px;align-items:center;font-size:clamp(32px,2.9vw,56px);padding-bottom:22px}
+.families .nib{width:clamp(54px,5.5vw,99px);color:var(--brass)}
+.families section:hover .nib path{stroke-dasharray:1;animation:drawn .74s ease}
+.grappe .families h3{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:clamp(21px,1.75vw,32px);font-weight:550;letter-spacing:-.02em}
+.grappe .families a{display:block;padding:18px 0;border-top:1px solid var(--line)}
+.grappe .families a:hover{color:var(--brass);border-color:var(--brass)}
+.families .icon{width:19px;color:var(--brass);transition:transform .23s;flex:none}
+.families a:hover .icon{transform:translateX(4px)}
+.grappe .catalogue .families p{font-size:clamp(14px,1vw,16px);line-height:1.58;margin-top:7px;max-width:44ch}
+.grappe .volume .lab-nav{gap:0 clamp(14px,1.6vw,34px);flex-wrap:wrap;line-height:1.22}
+.grappe .lab-nav .all-labs{display:inline-flex;font-size:14px}
+.grappe .lab-nav .all-labs:after{content:"/";margin-left:clamp(14px,1.6vw,34px);opacity:.55}
+.grappe .lab-nav button.family-choice{color:var(--brass);min-height:40px}
+.grappe .wine-tools{display:flex;gap:clamp(14px,1.9vw,40px);margin-left:12px;align-items:center}
+.grappe .wine-tools:before{content:"";height:17px;width:1px;background:var(--line)}
+.grappe .wine-tools a{font-size:14px}
+.grappe .cellar .fields .field-control{background:none;border:none}
+.grappe .cellar .fields .field-control button.choice{height:100%;font-size:var(--field);font-weight:600;line-height:1.35}
+.grappe .field-control button.choice b{width:100%;text-align:left}
+.grappe .volume .lab-worksheet{width:calc(100% - var(--pad)*2);margin:clamp(20px,3.3vh,39px) auto clamp(35px,5vh,74px)}
+.grappe .volume .lab-worksheet h1{font-size:clamp(34px,3.1vw,54px);margin-bottom:20px}
+.grappe .lab-workspace button.choice{min-height:38px}
+.grappe .lab-workspace button.choice b{font-size:14px;line-height:1.3}
+@media(min-width:1000px){.grappe .volume .inner.cellar {width:calc(100% - var(--pad)*2)}}
+@media(max-width:940px){
+  .grappe .chapter,.grappe .story-intro,.grappe .story section{grid-template-columns:minmax(0,1fr);gap:19px;padding-block:36px}
+  .grappe .story-intro .intro{grid-column:1;grid-row:auto}
+  .grappe .story-intro .baseline{margin-top:-14px}
+  .families{grid-template-columns:1fr;gap:23px}
+  .grappe .families h2{padding-bottom:13px}
+  .grappe .families a{padding:13px 0}
+  .grappe footer.colophon{justify-content:flex-start}
+  .grappe footer.colophon .imprint{flex-basis:100%}
+}
+@media(max-width:760px){
+  .grappe .wine-tools{margin:0;width:100%;justify-content:space-between;gap:5px;align-items:stretch}
+  .grappe .wine-tools:before{display:none}
+  .grappe .wine-tools a{font-size:12px;padding:7px 0 9px;max-width:33%;display:flex;align-items:center}
+  .grappe .book-header .preferences{gap:5px}
+  .grappe .book-header button.mode{width:27px}
+  .grappe .book-header button.lang{font-size:12px;gap:2px}
+  .grappe .book-header .brand{font-size:clamp(17px,4.7vw,23px)}
+  .grappe .book-header{gap:6px}
+  .grappe .volume .lab-worksheet h1{font-size:clamp(29px,7vw,39px)}
+  .grappe .colophon a{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .grappe *, .office *, .grappe *::after,.office *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .opening .bunch > g path { stroke-dasharray:1; animation:engrave 1.15s cubic-bezier(.36,.1,.24,1) both; }
+  .opening .bunch use { animation:fruit .52s ease-out backwards; }
+  .opening h1 {animation:title-arrival .86s cubic-bezier(.19,.7,.21,1) both}
+  .opening .baseline::before,.opening .baseline::after {animation:extend .86s .13s ease-out backwards}
+  .grappe .route-map li p:not([hidden]),.grappe .cuvees tbody {animation:pour .32s ease-out}
+  @supports (animation-timeline:view()) {
+    .grappe .chapter > div {
+      animation:read-in linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 55%;
+    }
+  }
+}
+@keyframes engrave {from {stroke-dashoffset:.99} to {stroke-dashoffset:0}}
+@keyframes fruit {from {opacity:0} to {opacity:1}}
+@keyframes title-arrival {from {opacity:.68;transform:translateY(12px)} to {opacity:1;transform:none}}
+@keyframes extend {from {scale:0 1} to {scale:1 1}}
+@keyframes read-in {from {opacity:.55;transform:translateY(20px)} to {opacity:1;transform:none}}

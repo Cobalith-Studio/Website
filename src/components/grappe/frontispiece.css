@@ -1,0 +1,55 @@
+.grappe .engraving {
+  display:block;flex:none;overflow:visible;
+  color:#e7c68c;--gleam:#fff1c4;
+  --plum0:#2b1d1b;--plum1:#3b2024;--plum2:#522936;--plum3:#723847;--plum4:#94525a;--plum5:#b57874;
+  --stalk0:#302618;--stalk1:#45361d;--stalk2:#564528;--stalk3:#725d38;--stalk4:#8e7547;--stalk5:#ac915d;
+}
+.grappe[data-skin=light] .engraving {
+  color:#5f3b2b;--gleam:#fff3d4;
+  --plum0:#61313a;--plum1:#834555;--plum2:#aa6467;--plum3:#c98885;--plum4:#e3b2a1;--plum5:#f5d6bb;
+  --stalk0:#886533;--stalk1:#95814b;--stalk2:#ae9258;--stalk3:#bcaa78;--stalk4:#d4be85;--stalk5:#f1ddac;
+}
+.grappe .volume .opening {position:relative;isolation:isolate;padding:2.5svh 3vw 5svh;min-height:calc(100svh - var(--head))}
+.grappe .opening:before,.grappe .game-mark:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--brass) 7%,transparent),transparent 64%);
+}
+.grappe .opening .engraving{height:clamp(142px,min(22vw,26svh),330px);margin:0 auto -.6svh}
+.grappe .volume .opening h1{
+  font-size:clamp(86px,min(19.2vw,27.1svh),360px);line-height:.91;letter-spacing:-.064em;
+}
+.grappe .volume .opening .baseline{font-size:clamp(38px,min(5.2vw,7.6svh),110px);margin-top:.6svh}
+.grappe .volume .opening .pitch{margin:clamp(14px,2.4svh,32px) auto clamp(16px,3.2svh,45px);line-height:1.55}
+.grappe .volume .story-intro {display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:left;gap:clamp(28px,4.4svh,60px);padding:clamp(50px,7svh,105px) 0}
+.grappe .game-mark{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;gap:0}
+.grappe .game-mark:before{inset:-15% -3%}
+.grappe .game-mark .engraving{height:clamp(180px,min(23vw,35svh),455px);margin:-1.3vw -2vw 0 -3vw}
+.grappe .volume .story .game-mark h1{font-size:clamp(90px,min(14.5vw,24svh),295px);line-height:.96;letter-spacing:-.064em}
+.grappe .volume .story .game-mark .baseline {display:flex;justify-content:center;gap:.45em;font-size:clamp(32px,min(4.5vw,6.6svh),88px);margin-top:.8svh}
+.grappe .game-mark .baseline:before,.grappe .game-mark .baseline:after{display:block;width:1.25em}
+.grappe .story .story-intro p.intro{max-width:65ch;text-wrap:pretty;line-height:1.65}
+@media (max-width:820px) {
+  .grappe .volume .opening h1 {font-size:min(25.1vw,22svh)}
+  .grappe .volume .opening .baseline {font-size:min(9vw,7.3svh);margin-top:12px}
+  .grappe .opening .engraving{height:clamp(133px,min(45vw,27svh),260px);margin-bottom:2.6svh}
+  .grappe .volume .opening .pitch{margin:4.7svh auto 4.2svh}
+  .grappe .game-mark{flex-direction:row;gap:2vw}
+  .grappe .volume .story-intro{padding:24px 0;gap:16px}
+  .grappe .story .story-intro p.intro{font-size:15px;line-height:1.55}
+  .grappe .story .trial{padding-top:24px}
+  .grappe .game-mark .engraving{height:clamp(84px,24vw,136px);margin:0 -1.5vw 0 -3vw}
+  .grappe .volume .story .game-mark h1{font-size:min(15vw,86px);letter-spacing:-.04em}
+  .grappe .volume .story .game-mark .baseline{font-size:min(5.5vw,32px);margin-top:4px}
+}
+@media (max-height:620px) and (min-width:660px){
+  .grappe .opening .engraving{height:21svh;margin:0}
+  .grappe .volume .opening h1{font-size:22svh}
+  .grappe .volume .opening .pitch {margin:2svh auto}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .grappe .engraving .tendrils path{stroke-dasharray:1;animation:engrave 1.65s ease-out both}
+  .grappe .engraving .bead{animation:ink-in .9s ease-out backwards}
+  .grappe .engraving .bead:nth-child(3n){animation-delay:.06s}
+  .grappe .engraving .bead:nth-child(3n+1){animation-delay:.14s}
+}
+@keyframes ink-in{from{opacity:.13}to{opacity:1}}

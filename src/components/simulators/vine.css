@@ -1,0 +1,129 @@
+.vinery {font-size:14px}
+.vine-context {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:14px}
+.vine-context label {display:grid;gap:6px;min-width:0;font-size:13px;font-weight:600;color:var(--muted)}
+.swatch {width:11px;height:11px;display:inline-block;border:1px solid #aa866d80;border-radius:50%;background:#dfbf69;flex:none}
+.swatch.rose{background:#e49881}.swatch.vin-orange{background:#d77d37}.swatch.rouge{background:#a03943}.swatch.blanc-de-noirs{background:#ffe3b5}.swatch.liquoreux{background:#c78d36}.swatch.effervescent{border:3px double var(--book);background:#a8b589}
+.wait-vine{min-height:max(510px,62svh);padding-top:min(18vh,148px);display:flex;align-items:flex-start;justify-content:center;gap:16px;color:var(--brass)}
+.grappe .lab-workspace .wine-finder-results-panel > .panel-heading h2 { font-size:clamp(23px,2vw,34px) }
+.grappe .volume .lab-worksheet:has(.vinery){width:calc(100% - clamp(40px,7vw,138px));margin-top:14px}
+.grappe .volume .lab-worksheet:has(.vinery) h1{font-size:clamp(32px,2.7vw,49px);margin-bottom:13px}
+.wine-tree {margin-top:16px;--stem:color-mix(in srgb,var(--brass) 58%,var(--book))}
+.vine-tools,.wine-key,.map-options,.grappe .vine-tools button,.move-path{display:flex;align-items:center}
+.vine-tools{gap:10px 24px;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px;padding:7px 0;border-block:1px solid var(--line)}
+.wine-key,.map-options{flex-wrap:wrap;gap:1px clamp(14px,1.6vw,32px)}
+.map-options{gap:3px;margin-left:auto}
+.grappe .vine-tools button,.grappe .move-path button{font:600 13px/1.3 GrappeManrope,sans-serif;gap:7px;min-height:36px;color:var(--muted);justify-content:center}
+.grappe .vine-tools button:hover,.grappe .vine-tools button[aria-pressed=true]{color:var(--brass)}
+.grappe .wine-key button[aria-pressed=true]{box-shadow:inset 0 -1px var(--brass)}
+.grappe .map-options button,.grappe .move-path button{min-width:36px;padding:0 6px;font-variant-numeric:tabular-nums;background:var(--wash);font-size:15px}
+.grappe .map-options button[title],.grappe .map-options .switch-map{font-size:13px;padding:0 12px}
+.grappe .map-options .toggle-map{margin-left:7px;font-size:20px}
+.grappe .wine-tree button:disabled{opacity:.42;cursor:default}
+.trellis-scroll{overflow:auto;scrollbar-color:var(--stem) transparent;overscroll-behavior-x:contain;min-width:0;cursor:grab}
+.trellis-scroll:active{cursor:grabbing}
+.trellis:lang(ru) .knot[data-stage=press] strong{font-size:12px;letter-spacing:-.03em}
+.trellis:lang(ru) .knot[data-stage=age] strong{font-size:12px;letter-spacing:-.04em}
+.trellis:lang(ru) .knot[data-stage=age]{padding-inline:4px}
+.trellis{
+  position:relative;display:grid;isolation:isolate;width:1294px;margin:auto;
+  grid-template-columns:132px 117px 98px 112px 105px 118px 114px 86px 246px;
+  padding:11px 6px;column-gap:19px;row-gap:10px;align-items:center;
+  grid-template-rows:repeat(var(--count),auto);
+}
+.shoots{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--stem);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;z-index:-1}
+.shoots .lit{stroke-width:2;stroke:var(--brass)}
+.wine-tree .knot{--tint:#c6a575}
+.wine-tree [data-stage=harvest]{--tint:#cdae62}
+.wine-tree [data-stage=crush]{--tint:#d58d58}
+.wine-tree [data-stage=macerate]{--tint:#c77d87}
+.wine-tree [data-stage=press]{--tint:#ae8da9}
+.wine-tree [data-stage=ferment]{--tint:#aab672}
+.wine-tree [data-stage=malo]{--tint:#85af98}
+.wine-tree [data-stage=age]{--tint:#c99360}
+.wine-tree .input{--tint:#98ab74}
+.wine-tree .composite{--tint:#c8968b}
+.wine-tree .blanc{--tint:#e2c36d}
+.wine-tree .blanc-de-noirs{--tint:#f5dcad}
+.wine-tree .effervescent{--tint:#adbd88}
+.wine-tree .vin-orange{--tint:#de8639}
+.wine-tree .rose{--tint:#ec9b89}
+.wine-tree .rouge{--tint:#d26373}
+.wine-tree .liquoreux{--tint:#c28a2f}
+.grappe .wine-tree .knot{
+  display:block;position:relative;text-align:left;width:100%;padding:11px 9px;border-radius:6px;
+  background:color-mix(in srgb,var(--tint) 11%,var(--book));
+  border:1px solid color-mix(in srgb,var(--tint) 42%,var(--book));
+  font:500 13px/1.4 GrappeManrope,sans-serif;overflow-wrap:anywhere;hyphens:manual;
+  color:var(--ink);box-shadow:0 2px 6px #160c050c;
+  transition:border-color .15s,background-color .15s;
+}
+.grappe .wine-tree .knot[data-stage]:not(.bottle){border-top:2px solid color-mix(in srgb,var(--tint) 86%,var(--book))}
+.wine-tree .knot strong{font-size:13.6px;font-weight:710;color:color-mix(in srgb,var(--tint) 58%,var(--ink));display:block;line-height:1.3}
+.grappe[data-skin=light] .wine-tree .knot strong{color:color-mix(in srgb,var(--tint) 22%,var(--ink))}
+.grappe[data-skin=light] .wine-tree .knot {background-color:color-mix(in srgb,var(--tint) 15%,var(--book))}
+.wine-tree .knot>span,.wine-tree .roots span {display:block;margin-top:4px}
+.wine-tree .knot .roots {font-size:12.5px;line-height:1.4;margin-top:9px}
+.grappe .wine-tree .bottle{padding:0;background:color-mix(in srgb,var(--tint) 18%,var(--book));border-color:color-mix(in srgb,var(--tint) 69%,var(--book))}
+.grappe[data-skin=light] .wine-tree .knot.bottle{background:color-mix(in srgb,var(--tint) 29%,var(--book))}
+.grappe .wine-tree .knot.lit{border-color:var(--tint);background-color:color-mix(in srgb,var(--tint) 22%,var(--book))}
+.grappe .wine-tree .knot[aria-pressed=true]{box-shadow:inset 0 -3px var(--tint)}
+.grappe .wine-tree button:focus-visible {outline:2px solid var(--brass);outline-offset:2px}
+.grappe .wine-tree .wine-outcome{width:100%;text-align:left;padding:8px 11px;color:var(--ink)}
+.outcome-title{display:flex;gap:7px;align-items:center}
+.grappe .outcome-title strong{font-size:14px}
+.outcome-title small{margin-left:auto;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.82}
+.outcome-title .chev{width:13px;transition:transform .25s}
+.wine-outcome[aria-expanded=true] .chev{transform:rotate(180deg)}
+.outcome-stats{display:grid;grid-template-columns:1.04fr 1fr;gap:3px 6px;margin:6px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.outcome-stats>span{display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline;line-height:1.3}
+.outcome-stats b{font-weight:680;white-space:nowrap}
+.outcome-stats span span{font-size:11.5px}
+.aroma-line{display:block;border-top:1px solid var(--line);padding-top:4px;font-size:11.8px}
+.wine-tree .example{padding:0 11px 12px;font-size:12.5px;animation:pour .26s ease-out}
+.grappe .wine-tree .example p{line-height:1.43;margin-bottom:7px;font-size:inherit;color:var(--ink)}
+.grappe .wine-tree .example b{font-weight:700}
+.grappe .wine-tree .example .under{font-size:13px;color:var(--ink);width:fit-content;gap:8px;min-height:28px}
+.grappe .wine-tree dialog{width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;background:var(--book);color:var(--ink);padding:10px 1.5vw 0;border:none;margin:0}
+.grappe .wine-tree dialog[open]{display:flex;flex-direction:column}
+body:has(.wine-tree dialog[open]){overflow:hidden}
+.wine-tree dialog .trellis-scroll{flex:1;min-height:0}
+.single-path .move-path{justify-content:space-between;gap:12px;font-size:14px;margin:12px 0}
+.grappe .single-path .knot{position:relative;margin:0 0 15px;padding:8px 13px}
+.grappe .single-path .knot[data-stage]{display:grid;align-items:center;gap:10px;grid-template-columns:1fr 1.3fr}
+.single-path .knot[data-stage]>span{margin:0}
+.single-path .knot:not(:last-child)::after{content:"";position:absolute;left:23px;top:100%;border-left:1.5px solid var(--stem);height:15px}
+.grappe .single-path .bottle{padding:0}
+.single-path .outcome-stats{font-size:14px;gap:6px 14px}
+.single-path .aroma-line,.single-path .example,.single-path .outcome-stats span span {font-size:13px}
+@media(max-width:1050px){
+  .grappe .wine-tree .vine-tools{gap:7px}
+  .grappe .wine-tree .wine-key{width:100%}
+  .grappe .wine-tree .map-options{width:100%;margin-left:0}
+  .grappe .wine-tree .map-options .switch-map{margin-right:auto}
+  .trellis-scroll{max-height:72svh}
+  .wine-tree dialog .trellis-scroll{max-height:none}
+}
+@media(max-width:650px){
+  .vine-context{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .wine-key{gap:2px 14px}
+  .grappe .wine-tree .vine-tools .wine-key button{font-size:12px}
+  .grappe .vine-tools button,.grappe .move-path button{min-height:40px}
+  .grappe .volume .lab-worksheet:has(.vinery) h1{font-size:29px}
+}
+
+.map-guide { display:flex; align-items:center; gap:8px 18px; margin:9px 0 12px; flex-wrap:wrap }
+.map-preview {
+  width:min(340px,100%); height:54px; position:relative; cursor:grab; overflow:hidden;
+  background:var(--wash); touch-action:none; user-select:none;
+}
+.map-preview:active { cursor:grabbing }
+.map-preview svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.map-preview span {
+  position:absolute; box-sizing:border-box; border:1.5px solid var(--brass); pointer-events:none;
+  box-shadow:0 0 0 400px color-mix(in srgb,var(--book) 55%,transparent);
+}
+.grappe .wine-tree .map-guide p { color:var(--muted); font-size:13px; margin:0; max-width:42ch; line-height:1.4 }
+@media(max-width:640px) {
+  .map-preview { width:100% }
+  .grappe .wine-tree .map-guide p { font-size:12px; max-width:none }
+}

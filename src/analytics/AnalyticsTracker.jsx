@@ -6,8 +6,10 @@ import { mayMeasureAudience } from "../privacy/consent";
 export default function AnalyticsTracker({ choice }) {
   const location = useLocation();
   const current = useRef(null);
+  const internal = /^\/(?:equipe|admin)(?:\/|$)/i.test(location.pathname);
   useEffect(() => {
     if (!mayMeasureAudience(choice)) { clearAudienceIdentity(); return; }
+    if (internal) { current.current = null; return; }
     const identity = getAudienceIdentity(); identity.session.pages += 1;
     try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(identity.session)); } catch { /* ignored */ }
     const page = { path: location.pathname, active: 0, last: performance.now(), maxScroll: 0, sent: false, identity }; current.current = page;
@@ -21,7 +23,7 @@ export default function AnalyticsTracker({ choice }) {
   }, [location.pathname, choice]);
 
   useEffect(() => {
-    if (!mayMeasureAudience(choice) || !("PerformanceObserver" in window) || !current.current) return;
+    if (internal || !mayMeasureAudience(choice) || !("PerformanceObserver" in window) || !current.current) return;
     const observers = [], identity = current.current.identity;
     const observe = (type, handler) => { try { const observer = new PerformanceObserver(list => handler(list.getEntries())); observer.observe({ type, buffered: true }); observers.push(observer); } catch { /* unavailable metric */ } };
     observe("largest-contentful-paint", entries => { const value = entries.at(-1)?.startTime; if (value) sendEvent(buildEvent("web_vital", location.pathname, identity, { metric_name: "LCP", metric_value: Math.round(value) }), choice); });

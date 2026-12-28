@@ -1,0 +1,121 @@
+.grappe .volume:has(.lab-nav) { --head:clamp(62px,8.1svh,85px); }
+.grappe .lab-nav {
+  display:flex; gap:clamp(18px,2.7vw,56px); align-items:center;
+  width:calc(100% - 2 * var(--pad)); margin-inline:auto;
+  font-size:clamp(13px,1vw,16px); color:var(--muted);
+}
+.grappe .lab-nav a { padding-block:12px 9px; border-bottom:1px solid transparent; }
+.grappe .lab-nav a.active { color:var(--brass); border-color:currentColor; font-weight:700; }
+.grappe .inner.cellar {
+  width:min(1470px,100% - 2 * var(--pad)); min-height:0;
+  display:grid; grid-template-columns:minmax(0, .96fr) minmax(0,1.04fr);
+  align-items:start; gap:3.3vw; margin-inline:auto;
+  padding:clamp(22px,3.8svh,56px) 0 clamp(44px,6svh,90px);
+  --space:clamp(12px,2svh,26px);
+  --label:clamp(13px, .99vw,16px);
+  --field:clamp(14px,1.08vw,17px);
+}
+.grappe .cellar .controls { padding:0; align-items:stretch; }
+.grappe .cellar .controls .titlebar { display:flex; gap:5px 12px; }
+.grappe .cellar .titlebar h1 { font-size:clamp(37px,3.65vw,68px); }
+.grappe .cellar #reset { margin:0; }
+.grappe .cellar .choices { gap:3px clamp(13px,1.3vw,26px); margin:var(--space) 0; }
+.grappe .cellar .recipe { font-size:var(--label); min-height:34px; }
+.grappe .cellar .fields { gap:calc(.74 * var(--space)) 12px; grid-template-columns:repeat(6,minmax(0,1fr)); }
+.grappe .cellar .fields label { gap:4px; font-size:var(--label); line-height:1.35; }
+.grappe .cellar .fields :is(.cepage,.process) { grid-column:span 3; }
+.grappe .cellar .fields span b { padding:clamp(8px,1svh,13px) 24px clamp(8px,1svh,13px) 11px; font-size:var(--field); line-height:1.36; }
+.grappe .cellar .fields .chev {right:7px;}
+.grappe .cellar .hint { text-wrap:balance; margin:var(--space) 0 0; max-width:100%; font-size:var(--label); line-height:1.48; }
+.grappe .cellar .fold {margin:var(--space) 0 0;}
+.grappe .cellar .fold summary { padding:calc(var(--space)*.72) 0; font-size:var(--field); }
+.grappe .cellar .advanced :is(.harvest,.foulage,.maceration,.elevageType,.elevageDuration,.elevageChauffe) {grid-column:span 2}
+.grappe .cellar .advanced .pressuragePre {grid-column:span 3}
+.grappe .cellar .advanced:has(.pressuragePost) .pressuragePost {grid-row:2;grid-column:4/-1}
+.grappe .cellar .advanced:has(.pressuragePost) .pressuragePre {grid-row:2;grid-column:1/4}
+.grappe .cellar .advanced:not(:has(.pressuragePost)) .pressuragePre {grid-column:1/-1}
+.grappe .cellar .result {
+  position:sticky;top:1.5svh; border-left:1px solid var(--line); padding:0 0 0 3.2vw;
+  font-variant-numeric:tabular-nums; align-self:start;
+}
+.grappe .cellar .variety { display:flex;flex-direction:row;gap:6%;text-align:left; }
+.grappe .cellar #stemware { flex:0 0 auto; width:clamp(76px,min(7.5vw,12svh),128px); margin:0; }
+.grappe .cellar #varietal {font-size:clamp(35px,min(3.7vw,6.1svh),62px);margin:4px 0 8px;line-height:1.03;}
+.grappe .cellar #type { font-size:var(--field); }
+.grappe .character { font-size:var(--field); color:var(--muted); line-height:1.35; }
+.grappe .cellar .stats { gap:0; margin:var(--space) 0; font-size:var(--field); }
+.grappe .cellar .stats>div {
+  display:grid; grid-template-columns:4.7em minmax(34px,1fr) 6.35em 7.7em;
+  align-items:center; gap:0 12px; padding-block:clamp(6px,.94svh,13px);
+}
+.grappe .cellar .stats .rule { grid-column:2;grid-row:1;height:4px; }
+.grappe .cellar .stats dd { text-align:right; line-height:1.25; }
+.grappe .cellar .stats #strength {font-size:inherit;}
+.grappe .cellar .reading { color:var(--muted);font-size:var(--label);font-weight:500; }
+.grappe .cellar .tasting {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  padding-top:var(--space); gap:5%; font-size:var(--label);
+}
+.grappe .cellar .tasting h3 { margin:0 0 .58em; font-size:clamp(23px,1.94vw,36px); letter-spacing:-.02em; }
+.grappe .cellar .radar-card { min-width:0; text-align:center; }
+.grappe .cellar .radar-chart { width:min(100%,26svh); max-width:285px; }
+.grappe .cellar .radar-label { font-size:13px; }
+.grappe .cellar .aromas>div { padding:clamp(6px,1svh,14px) 0; line-height:1.36; }
+.grappe .cellar .aromas>div:last-child {border-bottom:none;padding-bottom:0}
+.grappe .cellar .aromas dd { margin-top:3px; font-size:var(--field); }
+.grappe .cellar .aromas dt { color:var(--brass); }
+.grappe .cellar .aromas strong { margin-left:6px; }
+.grappe .cellar .aromas dt:after {content:"";display:block;clear:both;}
+.grappe .cellar .notes { min-width:0; }
+@media(min-width:1000px) and (max-height:820px) {
+  .grappe .inner.cellar { --space:12px; --field:14px; --label:13px; padding-top:19px; gap:2.7vw; }
+  .grappe .cellar .controls .titlebar h1 {font-size:clamp(35px,3.15vw,46px)}
+  .grappe .cellar .fields span b { padding-block:6px; }
+  .grappe .cellar .fields label { gap:3px; }
+  .grappe .cellar .controls .fold summary { padding:8px 0; }
+  .grappe .cellar .choices {margin:7px 0 11px}
+  .grappe .cellar .hint {margin-top:9px}
+  .grappe .cellar #stemware { width:clamp(70px,10.6svh,88px); }
+  .grappe .cellar .tasting h3 { font-size:24px; }
+  .grappe .cellar .stats>div { padding-block:5px; }
+}
+@media(min-width:1000px) and (max-width:1180px) {
+  .grappe .volume:has(.lab-nav) { --pad:3.9vw; }
+  .grappe .cellar .stats>div { gap:0 7px; }
+  .grappe .cellar .choices {gap:3px 11px}
+}
+@media(max-width:999px) {
+  .grappe .lab-nav {flex-wrap:wrap;gap:0 18px;font-size:13px;line-height:1.2}
+  .grappe .lab-nav a {padding-block:11px 8px;}
+  .grappe .inner.cellar {display:block; width:min(670px,100% - 2 * var(--pad)); padding:25px 0 38px; --space:15px; --field:15px;}
+  .grappe .cellar .result {position:static;border:0;border-top:1px solid var(--line);padding:20px 0 0;margin-top:8px}
+  .grappe .cellar .fields span b{padding-block:11px}
+  .grappe .cellar .fields :is(.soil,.sun,.rain) {grid-column:span 2}
+  .grappe .cellar .fold summary {padding-block:14px}
+  .grappe .cellar .stats>div {grid-template-columns:4.2em minmax(24px,1fr) 5.7em 7em;gap:8px;}
+  .grappe .cellar .radar-chart {width:100%}
+}
+@media(max-width:580px) {
+  .grappe .cellar .titlebar h1 {font-size:clamp(28px,8.35vw,41px)}
+  .grappe .cellar .fields {gap:10px 7px}
+  .grappe .cellar .fields .cepage,.grappe .cellar .fields .process {grid-column:1/-1; grid-template-columns:29% 1fr}
+  .grappe .cellar .fields span b {font-size:14px;padding:10px 17px 10px 7px}
+  .grappe .cellar .fields span .chev {right:4px}
+  .grappe .cellar .choices {margin:8px 0 14px;gap:4px 6px;}
+  .grappe .cellar .recipe {font-size:clamp(12px,3.2vw,14px)}
+  .grappe .cellar .stats>div {grid-template-columns:4.2em 1fr auto;grid-template-rows:auto auto;gap:5px 10px; padding-block:7px}
+  .grappe .cellar .stats .rule {grid-row:2;grid-column:1/-1; height:3px;}
+  .grappe .cellar .stats .reading {min-width:6.5em}
+  .grappe .cellar .tasting {grid-template-columns:1fr;gap:22px;}
+  .grappe .cellar .radar-chart {width:min(78%,260px)}
+  .grappe .cellar #varietal {font-size:clamp(27px,8.7vw,42px)}
+  .grappe .cellar #stemware {width:71px}
+  .grappe .cellar .advanced :is(.harvest,.foulage,.maceration,.elevageType,.elevageDuration,.elevageChauffe) {grid-column:span 3}
+  .grappe .cellar .advanced:has(.pressuragePost) :is(.pressuragePost,.pressuragePre) {grid-row:auto;grid-column:span 3}
+  .grappe .cellar .advanced .pressuragePost {order:0;}
+}
+@media(max-width:365px) {
+  .grappe .cellar .fields .soil {grid-column:span 6;}
+  .grappe .cellar .fields :is(.rain,.sun) {grid-column:span 3;}
+  .grappe .cellar .fields :is(.cepage,.process,.soil) {grid-template-columns:34% 1fr}
+}

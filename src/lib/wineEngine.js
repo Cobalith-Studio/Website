@@ -3,7 +3,7 @@
   CONTEXT_FIELDS,
   DEFAULT_CONTEXT,
   VARIABLES
-} from "../data/wineGraphData";
+} from "../data/wineGraphData.js";
 
 const blancEffervescents = [
   "Chardonnay",
@@ -1574,7 +1574,7 @@ function expandSearchContexts(context) {
   return contexts;
 }
 
-export function findClosestWineRecipes(context, criteria) {
+export function findClosestWineRecipes(context, criteria, onProgress) {
   const results = [];
   const candidateCepages = getCandidateCepages(criteria)
     .map((cepage) => ({ cepage, ...getCepageSearchLowerBound(criteria, cepage) }))
@@ -1641,6 +1641,7 @@ export function findClosestWineRecipes(context, criteria) {
 
         const recipe = simulateWineRecipe(cepage.id, entry, ranked.descriptor.assignment);
         evaluatedRecipes += 1;
+        if (onProgress && evaluatedRecipes % 4096 === 0) onProgress(evaluatedRecipes);
         pushTopRecipe(results, { ...recipe, ...getRecipeScore(recipe, criteria) }, criteria, 24);
       }
     }
@@ -1648,7 +1649,3 @@ export function findClosestWineRecipes(context, criteria) {
 
   return getDistinctScoreRecipes(results, distinctTarget);
 }
-
-
-
-

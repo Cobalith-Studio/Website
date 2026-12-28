@@ -1,251 +1,113 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { useVisitState } from "../grappe/visits";
+import { LabNav } from "../grappe/LabNav";
+import "../grappe/cellar.css";
+import { hasAnyPressurage, simulateWineRecipe } from "../../lib/wineEngine";
+import { Icon } from "../grappe/Artwork";
 import CustomSelect from "../ui/CustomSelect";
-import RadarChart from "../ui/RadarChart";
+import { usePreferences } from "../grappe/Preferences";
+import WineProfile from "../grappe/WineProfile";
 import {
-  createDefaultAssignment,
-  createDefaultContext,
-  getCepageOptions,
-  getContextFields,
-  getOrderedWineSteps,
-  simulateWineRecipe,
-  wineOutputPalette
-} from "../../lib/wineEngine";
+  advice, changeVariety, examples, methods, linkedRecipe, readRecipe, recipe, recipePath, rememberRecipe,
+  terroir, varieties, wineSteps
+} from "../grappe/recipe";
 
-const elevageTypeOptions = [
-  { value: "inox", label: "Cuve inox" },
-  { value: "french_oak", label: "Fût français" },
-  { value: "american_oak", label: "Fût américain" }
-];
-
-const elevageDurationOptions = [
-  { value: "short", label: "Courte" },
-  { value: "long", label: "Longue" }
-];
-
-const elevageChauffeOptions = [
-  { value: "light", label: "Légère" },
-  { value: "medium", label: "Moyenne" },
-  { value: "strong", label: "Forte" }
-];
-
-function Gauge({ label, value, suffix, percent, helper, toneClass }) {
+function Field({ id, label, options, value, onChange }) {
+  const { t } = usePreferences();
+  const text = option => {
+    if (id.startsWith("pressurage") && option.value !== "skip") {
+      const key = option.value === "soft" ? "Pressurage doux" : "Pressurage fort";
+      if (t(key) !== key) return t(key);
+    }
+    return option.label.split(" / ").map(t).join(" / ");
+  };
+  const current = options.find(option => option.value === value) ?? options[0];
   return (
-    <div className="metric-gauge">
-      <div className="metric-gauge-head">
-        <span>{label}</span>
-        <strong>
-          {value}
-          {suffix}
-        </strong>
-      </div>
-      <div className="metric-gauge-track">
-        <div className={`metric-gauge-fill ${toneClass}`} style={{ width: `${percent}%` }} />
-      </div>
-      <small>{helper}</small>
-    </div>
+    <label className={id}>
+      {t(label)}
+      <span className="field-control"><CustomSelect data-field={id} label={label} value={current.value}
+        onChange={onChange} options={options.map(option => ({ value:option.value, label:text(option) }))} /></span>
+    </label>
   );
 }
 
 export default function WineDesignSimulator() {
-  const [context, setContext] = useState(createDefaultContext);
-  const [cepageId, setCepageId] = useState("chardonnay");
-  const [assignment, setAssignment] = useState(createDefaultAssignment);
+  const { t } = usePreferences();
+  const { search } = useLocation();
+  const shared = useMemo(() => linkedRecipe(search), [search]);
+  const [state, setState] = useVisitState("recipe", () => shared ?? readRecipe());
+  const { cepage, context, method, assignment } = state;
+  const original = useRef(state);
+  const advanced = useRef(null);
+  const result = useMemo(() => simulateWineRecipe(cepage, context, assignment), [cepage, context, assignment]);
+  const ready = hasAnyPressurage(result.assignment);
+  const url = recipePath(state);
+  useEffect(() => {
+    rememberRecipe(state);
+    // Keep HashRouter's history key, source and scroll position. A route change
+    // here would remount the form and reset the focused field on every edit.
+    if (state !== original.current && location.hash !== "#" + url) {
+      history.replaceState(history.state, "", "#" + url);
+    }
+  }, [state, url]);
 
-  const steps = useMemo(() => getOrderedWineSteps(assignment), [assignment]);
-  const result = useMemo(() => simulateWineRecipe(cepageId, context, assignment), [assignment, cepageId, context]);
-
-  function updateContext(key, value) {
-    setContext((current) => ({ ...current, [key]: value }));
-  }
-
-  function updateStep(key, value) {
-    setAssignment((current) => ({ ...current, [key]: value }));
+  function selectMethod(value) {
+    if (value !== "custom") {
+      setState(recipe(cepage, value, context));
+      return;
+    }
+    setState({ ...state, method: "custom" });
+    advanced.current.open = true;
+    advanced.current.querySelector(".choice").focus();
   }
 
   return (
-    <div className="beer-simulator-grid wine-design-grid">
-      <section className="panel beer-panel beer-panel--input">
-        <div className="panel-heading">
-          <p className="panel-kicker">Concevoir un vin</p>
-          <h2>Parcours direct d&apos;une recette unique</h2>
-          <p>On suit un seul chemin de vinification du terroir jusqu&apos;à l&apos;élevage, avec un résultat final unique et complet.</p>
-        </div>
+    <>
+      <LabNav recipeUrl={url} />
+      {shared === null && state === original.current && <p className="invalid-link" role="status">{t("Lien de recette invalide. Votre cuvée reste inchangée.")}</p>}
+      <div className="cellar inner">
+        <section className="controls">
+          <div className="titlebar">
+            <h1>{t("Concevoir un vin")}</h1>
+            <button id="reset" title={t("Réinitialiser")} onClick={() => setState(recipe())}>
+              <Icon name="rewind" />{t("Réinitialiser")}
+            </button>
+          </div>
+          <div title={t("Une méthode ou une cuvée type remplace ces réglages. Votre parcelle reste inchangée.")} className="choices" role="group" aria-label={t("Exemples de cuvées")}>
+            {examples.map(([label, variety, process]) => (
+              <button key={label} className="recipe" aria-pressed={variety === cepage && method === process}
+                onClick={() => setState(recipe(variety, process, context))}>
+                <i aria-hidden="true" />{t(label)}
+              </button>
+            ))}
+          </div>
+          <div className="fields">
+            <Field id="cepage" label="Cépage" options={varieties} value={cepage}
+              onChange={value => setState(changeVariety(state, value))} />
+            <Field id="process" label="Vinification" options={methods} value={method} onChange={selectMethod} />
+            {terroir.map(({ key, label, options }) => (
+              <Field key={key} id={key} label={label} options={options} value={context[key]}
+                onChange={value => setState({ ...state, context: { ...context, [key]: value } })} />
+            ))}
+          </div>
+          {ready && method !== "custom" && <p className="hint">{t(advice[result.type])}</p>}
+          <details className="fold" ref={advanced} open={matchMedia("(min-width: 1000px)").matches || method === "custom"}>
+            <summary>{t("Réglages de vinification")} <Icon name="chev" /></summary>
 
-        <div className="beer-section-grid">
-          <div className="beer-subpanel">
-            <h3>Base et terroir</h3>
-            <div className="field-grid">
-              <label className="field">
-                <span>Cépage</span>
-                <CustomSelect value={cepageId} onChange={setCepageId} options={getCepageOptions()} />
-              </label>
-              {getContextFields().map((field) => (
-                <label className="field" key={field.key}>
-                  <span>{field.label}</span>
-                  <CustomSelect
-                    value={context[field.key]}
-                    onChange={(value) => updateContext(field.key, value)}
-                    options={field.options}
-                  />
-                </label>
+            <div className="fields advanced">
+              {wineSteps(assignment).map(({ id, label, options }) => (
+                <Field key={id} id={id} label={label} options={options} value={assignment[id]}
+                  onChange={value => setState({ ...state, method: "custom", assignment: { ...assignment, [id]: value } })} />
               ))}
             </div>
-          </div>
+          </details>
+        </section>
+        {ready ? <WineProfile result={result} /> : (
+          <p role="status" className="hint">{t("Choisissez un pressurage avant ou après fermentation pour obtenir un vin.")}</p>
+        )}
+      </div>
 
-          <div className="beer-subpanel">
-            <h3>Processus de vinification</h3>
-            <div className="field-grid">
-              {steps.map((step) => (
-                <label className="field" key={step.id}>
-                  <span>{step.label}</span>
-                  <CustomSelect
-                    value={step.value}
-                    onChange={(value) => updateStep(step.id, value)}
-                    options={step.options}
-                  />
-                </label>
-              ))}
-              {assignment.elevage === "yes" ? (
-                <>
-                  <label className="field">
-                    <span>Type d&apos;élevage</span>
-                    <CustomSelect
-                      value={assignment.elevageType}
-                      onChange={(value) => updateStep("elevageType", value)}
-                      options={elevageTypeOptions}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>Durée d&apos;élevage</span>
-                    <CustomSelect
-                      value={assignment.elevageDuration}
-                      onChange={(value) => updateStep("elevageDuration", value)}
-                      options={elevageDurationOptions}
-                    />
-                  </label>
-                  {assignment.elevageType !== "inox" ? (
-                    <label className="field">
-                      <span>Chauffe</span>
-                      <CustomSelect
-                        value={assignment.elevageChauffe}
-                        onChange={(value) => updateStep("elevageChauffe", value)}
-                        options={elevageChauffeOptions}
-                      />
-                    </label>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel beer-panel beer-panel--result">
-        <div className="panel-heading">
-          <p className="panel-kicker">Résultat</p>
-          <p>Données déterminées à partir de votre recette.</p>
-        </div>
-
-        <div className="beer-result-grid wine-result-grid">
-          <div className="result-card beer-result-card wine-profile-result-card">
-            <div className="wine-profile-head">
-              <div>
-                <p className="panel-kicker">Profil final</p>
-                <h3>{result.cepage.name}</h3>
-              </div>
-              <div className="wine-color-chip" style={{ background: wineOutputPalette[result.type] ?? result.color }} />
-            </div>
-            <div className="wine-profile-stack">
-              <div className="wine-profile-block">
-                <span>Type</span>
-                <strong>{result.type}</strong>
-              </div>
-              <div className="wine-profile-block">
-                <span>Arômes primaires</span>
-                <strong>{result.aromaProfile.primary.join(", ") || "Aucun marqueur dominant"}</strong>
-              </div>
-              <div className="wine-profile-block">
-                <span>Arômes secondaires</span>
-                <strong>{result.aromaProfile.secondary.join(", ") || "Discrets"}</strong>
-              </div>
-              <div className="wine-profile-block">
-                <span>Arômes tertiaires</span>
-                <strong>{result.aromaProfile.tertiary.join(", ") || "Absents"}</strong>
-              </div>
-              {result.distinctiveStyles.length ? (
-                <div className="wine-profile-block">
-                  <span>Styles distinctifs</span>
-                  <strong>{result.distinctiveStyles.join(", ")}</strong>
-                </div>
-              ) : null}
-              <div className="wine-aroma-balance">
-                <span className="wine-aroma-balance-title">Équilibre aromatique</span>
-                <div className="wine-aroma-balance-bar">
-                  {result.aromaRatios.primary > 0 ? (
-                    <i className="wine-aroma-balance-segment wine-aroma-balance-segment--primary" style={{ width: `${result.aromaRatios.primary * 100}%` }} />
-                  ) : null}
-                  {result.aromaRatios.secondary > 0 ? (
-                    <i className="wine-aroma-balance-segment wine-aroma-balance-segment--secondary" style={{ width: `${result.aromaRatios.secondary * 100}%` }} />
-                  ) : null}
-                  {result.aromaRatios.tertiary > 0 ? (
-                    <i className="wine-aroma-balance-segment wine-aroma-balance-segment--tertiary" style={{ width: `${result.aromaRatios.tertiary * 100}%` }} />
-                  ) : null}
-                </div>
-                <div className="wine-aroma-balance-legend">
-                  <span><i className="wine-aroma-balance-dot wine-aroma-balance-dot--primary" /> Primaire <strong>{Math.round(result.aromaRatios.primary * 100)}%</strong></span>
-                  <span><i className="wine-aroma-balance-dot wine-aroma-balance-dot--secondary" /> Secondaire <strong>{Math.round(result.aromaRatios.secondary * 100)}%</strong></span>
-                  <span><i className="wine-aroma-balance-dot wine-aroma-balance-dot--tertiary" /> Tertiaire <strong>{Math.round(result.aromaRatios.tertiary * 100)}%</strong></span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="result-card beer-result-card wine-properties-card">
-            <div className="wine-properties-stack">
-              <div className="wine-properties-head">
-                <div>
-                  <p className="panel-kicker">Propriétés</p>
-                </div>
-              </div>
-              <Gauge
-                label="Alcool"
-                value={result.alcohol.toFixed(1)}
-                suffix="% vol"
-                percent={result.gauges.alcohol.percent}
-                helper={result.gauges.alcohol.label}
-                toneClass="metric-gauge-fill--alcohol"
-              />
-              <Gauge
-                label="Sucre"
-                value={result.sugar.toFixed(1)}
-                suffix=" g/L"
-                percent={result.gauges.sugar.percent}
-                helper={result.gauges.sugar.label}
-                toneClass="metric-gauge-fill--wine-sugar"
-              />
-              <Gauge
-                label="Tanins"
-                value={result.tannins.toFixed(1)}
-                suffix=""
-                percent={result.gauges.tannins.percent}
-                helper={result.gauges.tannins.label}
-                toneClass="metric-gauge-fill--wine-tannins"
-              />
-              <Gauge
-                label="Acidité"
-                value={result.acidity.toFixed(1)}
-                suffix=""
-                percent={result.gauges.acidity.percent}
-                helper={result.gauges.acidity.label}
-                toneClass="metric-gauge-fill--wine-acidity"
-              />
-            </div>
-            <div className="wine-sensory-panel">
-              <RadarChart title="Profil sensoriel" items={result.radar} accentClass="radar-card--wine" fill={false} />
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,104 @@
+.grappe {
+  --title:clamp(50px,5.9vw,100px);
+  --subtitle:clamp(31px,2.7vw,52px);
+  --reading:clamp(16px,1.18vw,21px);
+  --gap:clamp(18px,2.2vw,40px);
+  --sheet-width:min(1120px,100% - var(--pad) * 2);
+}
+.grappe .leaf,.grappe .sign-in {
+  width:var(--sheet-width);margin:auto;text-align:center;padding:clamp(50px,8svh,115px) 0;
+  display:flex;flex-direction:column;align-items:center;font-size:var(--reading);
+}
+.grappe .leaf h1,.grappe .sign-in h1,.grappe .ce-policy h1 {font-size:var(--title);line-height:1.04}
+.grappe .leaf h2 {font-size:var(--subtitle);line-height:1.1}
+.grappe .leaf h3 {font:500 clamp(26px,2.05vw,38px)/1.12 var(--serif);letter-spacing:-.02em}
+.grappe .leaf p:not(.baseline) {color:var(--muted);max-width:60ch;text-wrap:pretty;line-height:1.72}
+.grappe .leaf .intro {max-width:62ch;margin:18px auto 0;text-wrap:balance;font-size:clamp(17px,1.29vw,22px)}
+.grappe .leaf>.cristal {width:46px;height:60px;margin-bottom:25px}
+.grappe .catalogue {width:min(1210px,100% - var(--pad) * 2);padding-block:clamp(38px,6svh,96px)}
+.grappe .directory {margin-top:clamp(34px,5svh,78px);width:100%;text-align:left}
+.grappe .directory a {display:grid;grid-template-columns:58px 1fr 1.18fr 28px;gap:var(--gap);align-items:center;border-top:1px solid var(--line);padding:clamp(19px,2.8svh,40px) 0}
+.grappe .directory a:hover .go {transform:translateX(5px)}
+.grappe .directory h2 {font-size:clamp(28px,2.36vw,47px)}
+.grappe .directory .go,.grappe .engraving {color:var(--brass)}
+.grappe .directory .go {transition:transform .18s}
+.grappe .directory .engraving {width:50px}
+.grappe .directory p {font-size:clamp(15px,1.05vw,19px)}
+.grappe .story-intro h1 {font-size:clamp(76px,9vw,165px);letter-spacing:-.065em}
+.grappe .story .baseline {margin-top:0;font-size:clamp(28px,2.6vw,48px)}
+.grappe .story .intro {margin-top:26px}
+.grappe .story section,.grappe .timeline {width:100%;border-top:1px solid var(--line);margin-top:clamp(40px,6svh,86px);padding-top:clamp(38px,6svh,82px)}
+.grappe .story section>p {margin:14px auto}
+.grappe .trial .steps {margin-top:16px}
+.grappe .tasting-note {display:flex;align-items:center;text-align:left;gap:var(--gap);margin:38px auto 0;max-width:650px}
+.grappe .tasting-note h3 {color:var(--brass);margin-bottom:10px;font-size:var(--subtitle)}
+.grappe .tasting-note .under {width:fit-content;margin-top:8px}
+.grappe .story-end .under,.grappe .studio>.under {margin:28px auto 0;width:fit-content}
+.grappe .timeline {text-align:left;max-width:880px}
+.grappe .timeline-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.grappe .timeline .steps {margin:0;gap:20px}
+.grappe .timeline .step {font-size:15px}
+.grappe .timeline>p {font-size:15px}
+.grappe .timeline ol {margin:36px 0 0}
+.grappe .timeline li {display:grid;grid-template-columns:23% 1fr;gap:10px;border-top:1px solid var(--line);padding:24px 0}
+.grappe .timeline li>span {color:var(--brass);padding-top:4px;}
+.grappe .timeline li p {font-size:clamp(15px,1.1vw,18px);margin-top:8px}
+.grappe .contact-leaf,.grappe .lost,.grappe .sign-in {min-height:72svh;justify-content:center}
+.grappe .mail-link {font:italic 520 clamp(22px,3.8vw,60px)/1.22 var(--serif);color:var(--brass);border-bottom:1px solid;margin-top:35px;overflow-wrap:anywhere}
+.grappe .mail-link:hover {color:var(--ink)}
+.grappe .social {display:flex;justify-content:center;flex-wrap:wrap;gap:12px 26px;margin-top:36px;font-size:15px}
+.grappe .social a {padding-block:9px}
+.grappe .lost .cta {margin-top:30px}
+.grappe .login-form {width:min(100%,450px);text-align:left;}
+.grappe .login-form h1 {font-size:clamp(42px,4vw,70px)}
+.grappe .login-form p {margin:13px 0;color:var(--muted);font-size:15px}
+.grappe .login-form .auth-alert {color:var(--brass);background:var(--wash);padding:10px 14px}
+.grappe .login-form .auth-form {display:grid;gap:18px;margin-block:30px}
+.grappe .login-form label {display:grid;gap:7px;font-size:15px;}
+.grappe .login-form input {background:var(--wash);padding:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font:inherit;font-size:16px;min-width:0;width:100%}
+.grappe .login-form .primary:disabled {opacity:.72;cursor:default}
+.grappe .login-form a,.grappe .ce-policy a,.grappe .ce-cookie-trigger {text-decoration:underline;text-underline-offset:4px;color:var(--brass)}
+.grappe .ce-policy {margin:auto;width:var(--sheet-width);padding:55px 0 90px;overflow-wrap:anywhere;font-size:var(--reading)}
+.grappe .ce-policy-heading {margin-bottom:40px}
+.grappe .ce-policy-heading p {margin-block:14px;color:var(--muted);max-width:68ch;}
+.grappe .ce-policy .ce-label,.grappe .ce-policy-meta {font-size:14px;letter-spacing:.03em}
+.grappe .ce-policy-layout {display:grid;gap:4vw;grid-template-columns:1fr 3fr;align-items:start;border-top:1px solid var(--line);padding-top:32px}
+.grappe .ce-policy-layout nav {display:grid;gap:16px;position:sticky;top:24px;font-size:15px}
+.grappe .ce-policy-copy {max-width:70ch;line-height:1.72;color:var(--muted)}
+.grappe .ce-policy-copy h2 {font-size:var(--subtitle);margin:34px 0 15px;color:var(--ink);text-wrap:pretty}
+.grappe .ce-policy-copy h3 {font-size:1.2em;margin:19px 0 12px;color:var(--ink)}
+.grappe .ce-policy-copy p,.grappe .ce-policy-copy ul {margin-block:14px}
+.grappe .ce-policy-copy ul {list-style:disc;padding-left:22px}
+.grappe .ce-policy-draft,.grappe .ce-legal-placeholder {background:var(--wash);color:var(--brass)}
+.grappe .ce-policy-draft {padding:20px;border-left:3px solid var(--brass)}
+.grappe .ce-policy-copy table {font-size:14px;display:block;overflow:auto;max-width:100%}
+.grappe .ce-policy-copy :is(th,td) {padding:8px;border:1px solid var(--line)}
+.grappe .lab-switch {display:none;}
+@media(max-width:850px) {
+  .grappe .directory a {grid-template-columns:40px 1fr 24px;gap:7px 17px}
+  .grappe .directory .engraving {width:40px;grid-row:1/3;}
+  .grappe .directory p {grid-column:2;font-size:14px;line-height:1.5}
+  .grappe .directory .go {grid-column:3;grid-row:1/3}
+  .grappe .ce-policy-layout {display:block}
+  .grappe .ce-policy-layout nav {position:static;margin-bottom:30px}
+}
+@media(max-width:640px) {
+  .grappe {--title:clamp(42px,11.4vw,56px);}
+  .grappe .directory a {grid-template-columns:35px 1fr 20px;gap:7px 11px;}
+  .grappe .directory h2 {font-size:clamp(24px,6.45vw,32px)}
+  .grappe .directory p {grid-column:2/-1}
+  .grappe .directory .go {grid-row:1}
+  .grappe .directory .engraving {width:33px;grid-row:1}
+  .grappe .trial .steps {gap:4px 12px;}
+  .grappe .trial .step {font-size:13px}
+  .grappe .tasting-note {margin-top:25px;align-items:flex-start;}
+  .grappe .tasting-note p {font-size:15px}
+  .grappe .timeline li {display:block;padding:18px 0}
+  .grappe .timeline li>span {font-size:14px;display:block;margin-bottom:7px}
+  .grappe .timeline .step {font-size:14px}
+  .grappe .lab-nav>a {display:none}
+  .grappe .lab-switch {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font-size:13px}
+  .grappe .lab-switch select {width:auto;min-width:0;max-width:68%;min-height:44px;text-align:right;font-size:14px;font-weight:650;color:var(--brass)}
+  .grappe .lab-nav+.inner.cellar {padding-top:12px}
+  .grappe .ce-policy h1 {font-size:clamp(34px,9vw,48px)}
+}

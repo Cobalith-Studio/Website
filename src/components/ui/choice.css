@@ -1,0 +1,26 @@
+.office .choice-dot {display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.grappe button.choice,.office button.choice {
+  position:relative;display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;min-width:0;
+  padding:0;background:var(--wash);border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);
+  font:600 14px/1.36 GrappeManrope,sans-serif;cursor:pointer;box-shadow:none;
+}
+:is(.grappe,.office) button.choice b{display:block;min-width:0;padding:9px 28px 9px 11px;font-weight:inherit;overflow-wrap:anywhere}
+:is(.grappe,.office) button.choice>.chev {position:absolute;width:14px;height:14px;right:9px;top:50%;transform:translateY(-50%);transition:transform .18s;color:inherit}
+:is(.grappe,.office) button.choice[aria-expanded=true]>.chev {transform:translateY(-50%) rotate(180deg)}
+:is(.grappe,.office) button.choice:is(:hover,[aria-expanded=true]) {border-color:var(--brass);color:var(--brass)}
+:is(.grappe,.office) button.choice:disabled {opacity:.55;cursor:default}
+:is(.grappe,.office) button.choice:focus {outline:0;box-shadow:none}
+:is(.grappe,.office) button.choice:focus-visible {border-color:var(--brass);box-shadow:inset 0 -2px var(--brass)}
+:is(.grappe,.office) .choice-menu {
+  z-index:9999;position:fixed;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--brass) transparent;
+  background:color-mix(in srgb,var(--book) 96%,var(--ink));color:var(--ink);border:1px solid var(--line);
+  padding:4px;box-shadow:0 10px 24px #100a0626;font:550 14px/1.4 GrappeManrope,sans-serif;
+  text-align:left;animation:open-list .15s ease-out;isolation:isolate;
+}
+@keyframes open-list {from{opacity:0;clip-path:inset(0 0 16%)}to{opacity:1;clip-path:inset(0)}}
+.choice-menu [role=option] {position:relative;padding:10px 29px 10px 12px;cursor:pointer;overflow-wrap:anywhere;min-height:39px}
+.choice-menu [role=option]:hover,.choice-menu [data-active=true] {background:color-mix(in srgb,var(--brass) 13%,transparent)}
+.choice-menu [aria-selected=true]{color:var(--brass)}
+.choice-menu [aria-selected=true]::after{content:"";position:absolute;right:13px;top:44%;width:6px;height:10px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-50%) rotate(45deg)}
+@media(pointer:coarse){.choice-menu [role=option]{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.choice-menu{animation:none!important}}

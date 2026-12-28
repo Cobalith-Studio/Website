@@ -1,0 +1,174 @@
+/* One viticulture decision per illustration. The unchanged opening is set in frontispiece.css. */
+.grappe .chapter {
+  --column-gap:clamp(28px,4.2vw,96px);
+  align-items:center;
+  gap:var(--column-gap);
+  padding:clamp(42px,5.5vw,110px) 0;
+}
+.grappe .cellar-tour { grid-template-columns:1fr .9fr 1.1fr }
+.grappe .tour-index h2 { font-size:clamp(37px,3.55vw,78px); line-height:1.04 }
+.grappe .cellar-tour .steps {
+  display:grid;
+  justify-items:start;
+  gap:0;
+  margin-top:clamp(16px,2.4vw,48px);
+}
+.grappe .cellar-tour .step {
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:46px;
+  padding:9px 0;
+  gap:17px;
+  font-size:clamp(15px,1.08vw,19px);
+  color:var(--muted);
+  border:0;
+}
+.grappe .cellar-tour .step::before {
+  content:"";
+  width:7px;
+  height:7px;
+  border:1px solid var(--brass);
+  rotate:45deg;
+  margin-inline:3px;
+  flex:none;
+}
+.grappe .cellar-tour .step:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  top:calc(50% + 10px);
+  height:calc(100% - 20px);
+  left:7px;
+  width:1px;
+  background:var(--line);
+}
+.grappe .cellar-tour .step[aria-pressed=true],
+.grappe .cellar-tour .step:hover { color:var(--brass) }
+.grappe .cellar-tour .step[aria-pressed=true]::before { background:var(--brass) }
+.grappe .cellar-tour .plate { width:100%; max-width:426px; justify-self:center }
+.grappe .plate img { width:100%; height:auto; display:block }
+/* Match the tallest translated explanation so the controls stay still at the end of the page. */
+.grappe .sample-copy { display:grid }
+.grappe .sample-copy > * { grid-area:1/1 }
+.grappe .sample-copy > [aria-hidden=true] { visibility:hidden }
+.grappe #passage h3, .grappe .tasting-note h3 {
+  font:550 clamp(31px,2.5vw,52px)/1.07 var(--serif);
+  letter-spacing:-.03em;
+  text-wrap:balance;
+  margin:0 0 16px;
+}
+.grappe #passage p, .grappe .story .tasting-note p { max-width:45ch; line-height:1.65 }
+.grappe .chapter.studio-copy {
+  grid-template-columns:1fr 1.38fr auto;
+  padding-block:clamp(34px,4.1vw,76px);
+}
+.grappe .chapter.studio-copy h2 {
+  display:flex;
+  align-items:center;
+  font-size:clamp(28px,2.65vw,52px);
+  gap:clamp(10px,1.1vw,20px);
+}
+.grappe .studio-copy .cristal { width:.85em; height:1.2em }
+.grappe .studio-copy .under { margin:0 }
+.grappe .chapter .under,.grappe .story .under { max-width:100%; line-height:1.45 }
+
+/* Flight of three wines, using the same artwork as the recipe editor. */
+.grappe .story .trial {
+  grid-template-columns:1.16fr .84fr;
+  gap:18px clamp(36px,7vw,154px);
+}
+.grappe .decision { text-align:center }
+.grappe .story .decision>p { margin:8px auto 0 }
+.grappe .story .flight {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:clamp(9px,1.6vw,34px);
+  margin:0;
+}
+.grappe .flight .step {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  font-size:clamp(14px,1vw,18px);
+  line-height:1.38;
+  gap:10px;
+  text-wrap:balance;
+  padding:4px 0 12px;
+}
+.grappe .flight svg { display:block; height:clamp(124px,11vw,194px); max-width:100%; width:auto }
+.grappe[data-skin=dark] .flight svg :is([stroke="#452d22"],[stroke="#452e20"]){stroke:#e6d6b7}
+.grappe[data-skin=dark] .flight svg [stroke="#6b4e39"] {stroke:#c7a770}
+.grappe .flight .step[aria-pressed=true] { border-bottom:2px solid currentColor; padding-bottom:11px }
+.grappe .story .tasting-note {
+  grid-column:2;
+  grid-row:1/3;
+  margin:0;
+  max-width:none;
+  display:block;
+  align-self:center;
+  width:100%;
+  animation:none;
+}
+.grappe .tasting-note dl { display:flex; flex-wrap:wrap; gap:14px 32px; margin-top:20px }
+.grappe .tasting-note dt { font-size:13px; color:var(--muted) }
+.grappe .tasting-note dd { font-weight:650; font-size:var(--reading); line-height:1.5 }
+.grappe .after-harvest { display:flex; gap:0 32px; flex-wrap:wrap }
+
+.grappe .families h3 { margin:0; padding-right:4px; line-height:1.2 }
+.grappe .catalogue .families a { padding-block:clamp(16px,2.5svh,32px) }
+@media (min-width:941px) {
+  .grappe .catalogue .families {
+    grid-template-columns:1.15fr 1fr;
+    column-gap:clamp(60px,8vw,180px);
+    row-gap:clamp(26px,4svh,66px);
+  }
+  .grappe .families section:first-child { grid-row:span 2 }
+  .grappe .catalogue .families p { max-width:54ch }
+  .grappe .families h2 { padding-bottom:14px }
+}
+@media (max-width:1050px) {
+  .grappe .chapter { --column-gap:25px }
+  .grappe .cellar-tour { grid-template-columns:.94fr .9fr 1.2fr }
+  .grappe .chapter.studio-copy { grid-template-columns:1fr 1.15fr auto }
+}
+@media (max-width:940px) {
+  .grappe .chapter.cellar-tour { grid-template-columns:.85fr 1.15fr; gap:25px 6vw }
+  .grappe .tour-index { grid-column:1/-1 }
+  .grappe .cellar-tour .steps { display:flex; justify-content:flex-start; margin-top:10px; gap:0 28px }
+  .grappe .cellar-tour .step { border-block-end:1px solid var(--line); line-height:1.25; justify-content:center }
+  .grappe .cellar-tour .step[aria-pressed=true] { border-color:currentColor }
+  .grappe .cellar-tour .step::before,.grappe .cellar-tour .step:not(:last-child)::after { display:none }
+  .grappe .chapter.studio-copy { grid-template-columns:1fr auto; gap:14px 20px }
+  .grappe .studio-copy p { grid-column:1 }
+  .grappe .studio-copy .under { grid-column:2; grid-row:1/3 }
+  .grappe .story .trial { grid-template-columns:1fr 1fr; gap:18px 5vw }
+  .grappe .flight .step { font-size:13px }
+  .grappe .flight svg { height:clamp(105px,14vw,130px) }
+  .grappe .tasting-note dl { gap:8px 18px }
+  .grappe .story .story-end { grid-template-columns:.7fr 1.3fr; gap:5vw }
+}
+@media (max-width:700px) {
+  .grappe .chapter.cellar-tour,.grappe .chapter.studio-copy,
+  .grappe .story .trial,.grappe .story .story-end { display:flex; flex-direction:column; gap:20px; align-items:stretch }
+  .grappe .cellar-tour .plate { width:clamp(170px,47vw,240px); align-self:center }
+  .grappe .cellar-tour .steps { justify-content:space-between; flex-wrap:nowrap; gap:8px }
+  .grappe .cellar-tour .step { font-size:clamp(12px,3.5vw,15px); text-wrap:balance }
+  .grappe .chapter .under,.grappe .story .under { margin-top:10px }
+  .grappe .chapter.studio-copy { gap:12px }
+  .grappe .studio-copy .under { margin-top:0 }
+  .grappe #passage h3, .grappe .tasting-note h3 { font-size:clamp(27px,7.5vw,32px); margin-bottom:11px }
+  .grappe .story .trial { gap:15px }
+  .grappe .decision,.grappe .story .decision p { text-align:left }
+  .grappe .flight svg { height:clamp(106px,28vw,142px) }
+  .grappe .flight .step { font-size:clamp(12px,3.45vw,15px); gap:8px }
+  .grappe .story .tasting-note { padding-top:10px }
+  .grappe .tasting-note dl { margin-top:15px; gap:10px 24px }
+}
+
+.grappe .story-intro .game-progress {
+  color:var(--brass); white-space:nowrap; font-size:.9em; font-weight:650;
+  text-decoration:underline; text-underline-offset:.25em; text-decoration-color:var(--line);
+}
+.grappe .story-intro .game-progress:hover { text-decoration-color:currentColor }

@@ -1,4 +1,6 @@
+import { usePreferences } from "../grappe/Preferences";
 import { useMemo, useState } from "react";
+import { adjustMalt, minimumBase } from "./maltMix";
 import CustomSelect from "../ui/CustomSelect";
 import RadarChart from "../ui/RadarChart";
 import {
@@ -11,16 +13,17 @@ import {
 } from "../../lib/beer";
 
 function ToggleChipGroup({ items, selected, onToggle }) {
+  const { t } = usePreferences();
   return (
     <div className="chip-grid dense-chip-grid">
       {items.map((item) => (
         <button
           key={item.value}
           type="button"
-          className={`chip${selected.includes(item.value) ? " is-selected" : ""}`}
+          aria-pressed={selected.includes(item.value)} className={`chip${selected.includes(item.value) ? " is-selected" : ""}`}
           onClick={() => onToggle(item.value)}
         >
-          <span>{item.label}</span>
+          <span>{t(item.label)}</span>
         </button>
       ))}
     </div>
@@ -28,41 +31,44 @@ function ToggleChipGroup({ items, selected, onToggle }) {
 }
 
 function Gauge({ label, value, suffix, percent, toneClass, helper }) {
+  const { t } = usePreferences();
   return (
     <div className="metric-gauge">
       <div className="metric-gauge-head">
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <strong>
-          {value}
+          {t(value)}
           {suffix}
         </strong>
       </div>
       <div className="metric-gauge-track">
         <div className={`metric-gauge-fill ${toneClass}`} style={{ width: `${percent}%` }} />
       </div>
-      <small>{helper}</small>
+      <small>{t(helper)}</small>
     </div>
   );
 }
 
-function MaltControl({ category, selected, onOptionChange, onPercentChange }) {
+function MaltControl({ category, min, selected, onOptionChange, onPercentChange }) {
+  const { t } = usePreferences();
   return (
     <div className="malt-control">
       <div className="malt-head">
         <div>
-          <h3>{category.label}</h3>
-          <p>{category.min}% à {category.max}%</p>
+          <h3>{t(category.label)}</h3>
+          <p>{min}{t("% à")} {category.max}%</p>
         </div>
         <strong>{selected.percent}%</strong>
       </div>
       <CustomSelect
-        value={selected.option}
+        label={category.label} value={selected.option}
         onChange={onOptionChange}
         options={Object.entries(category.options).map(([id, option]) => ({ value: id, label: option.label }))}
       />
       <input
-        type="range"
-        min={category.min}
+        type="range" aria-label={category.label + " en pourcentage"}
+        min={min}
+        disabled={selected.option === "none" || min === category.max}
         max={category.max}
         value={selected.percent}
         onChange={(event) => onPercentChange(Number(event.target.value))}
@@ -72,42 +78,13 @@ function MaltControl({ category, selected, onOptionChange, onPercentChange }) {
 }
 
 export default function BeerSimulator() {
+  const { t } = usePreferences();
   const [state, setState] = useState(createInitialBeerState);
   const conditioningOptions = getConditioningOptions(state.fermentation, state.yeast);
   const result = useMemo(() => simulateBeer(state), [state]);
 
   function updateMalt(categoryId, patch) {
-    setState((current) => ({
-      ...current,
-      malts: {
-        ...current.malts,
-        [categoryId]: { ...current.malts[categoryId], ...patch }
-      }
-    }));
-  }
-
-  function rebalance(categoryId, nextPercent) {
-    setState((current) => {
-      const nextMalts = { ...current.malts, [categoryId]: { ...current.malts[categoryId], percent: nextPercent } };
-      const categories = Object.keys(nextMalts);
-      const total = categories.reduce((sum, key) => sum + nextMalts[key].percent, 0);
-      let overflow = total - 100;
-
-      if (overflow > 0) {
-        for (const key of categories) {
-          if (key === categoryId || overflow <= 0) continue;
-          const category = maltCategories[key];
-          const available = nextMalts[key].percent - category.min;
-          const reduction = Math.min(available, overflow);
-          nextMalts[key] = { ...nextMalts[key], percent: nextMalts[key].percent - reduction };
-          overflow -= reduction;
-        }
-      } else if (overflow < 0) {
-        nextMalts.base = { ...nextMalts.base, percent: nextMalts.base.percent + Math.abs(overflow) };
-      }
-
-      return { ...current, malts: nextMalts };
-    });
+    setState(current => ({ ...current, malts: adjustMalt(current.malts, categoryId, patch) }));
   }
 
   function toggleFromList(field, value, max = 3) {
@@ -159,39 +136,42 @@ export default function BeerSimulator() {
     <div className="beer-simulator-grid">
       <section className="panel beer-panel beer-panel--input">
         <div className="panel-heading">
-          <p className="panel-kicker">Brassage</p>
-          <h2>Construction de la recette</h2>
-          <p>Répartition des malts, houblonnage, levures, fermentation, garde et carbonatation structurent chaque recette.</p>
+          <p className="panel-kicker">{t("Brassage")}</p>
+          <h2>{t("Ingrédients et brassage")}</h2>
+
         </div>
 
+        <button className="clear-form" type="button" onClick={() => setState(createInitialBeerState())}>{t("Réinitialiser")}</button>
         <div className="beer-section-grid">
           <div className="beer-subpanel">
-            <h3>Grain bill</h3>
+            <h3>{t("Répartition des malts")}</h3>
+            <p className="malt-help">{t("Sélectionnez un malt pour le doser. Les proportions s’ajustent pour conserver un total de 100 %.")}</p>
             <div className="beer-malts-grid">
               {Object.values(maltCategories).map((category) => (
                 <MaltControl
                   key={category.id}
                   category={category}
+                  min={category.id === "base" ? minimumBase(state.malts) : category.min}
                   selected={state.malts[category.id]}
                   onOptionChange={(value) => updateMalt(category.id, { option: value })}
-                  onPercentChange={(value) => rebalance(category.id, value)}
+                  onPercentChange={(value) => updateMalt(category.id, { percent: value })}
                 />
               ))}
             </div>
           </div>
 
           <div className="beer-subpanel">
-            <h3>Houblons et additions</h3>
+            <h3>{t("Houblons et additions")}</h3>
             <label className="field">
-              <span>Houblons amerisants</span>
+              <span>{t("Houblons amerisants")}</span>
               <ToggleChipGroup items={bitterHops} selected={state.bitterHops} onToggle={(value) => toggleFromList("bitterHops", value, 3)} />
             </label>
             <label className="field">
-              <span>Houblons aromatiques</span>
+              <span>{t("Houblons aromatiques")}</span>
               <ToggleChipGroup items={aromaticHops} selected={state.aromaHops} onToggle={(value) => toggleFromList("aromaHops", value, 3)} />
             </label>
             <label className="field">
-              <span>Ajouts</span>
+              <span>{t("Ajouts")}</span>
               <ToggleChipGroup
                 items={Object.entries(beerOptions.additions).map(([id, option]) => ({ value: id, label: option.label }))}
                 selected={state.additions}
@@ -201,10 +181,10 @@ export default function BeerSimulator() {
           </div>
 
           <div className="beer-subpanel">
-            <h3>Process</h3>
+            <h3>{t("Brassage et fermentation")}</h3>
             <div className="field-grid">
               <label className="field">
-                <span>Fermentation</span>
+                <span>{t("Fermentation")}</span>
                 <CustomSelect
                   value={state.fermentation}
                   onChange={updateFermentation}
@@ -212,7 +192,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Levure</span>
+                <span>{t("Levure")}</span>
                 <CustomSelect
                   value={state.yeast}
                   onChange={updateYeast}
@@ -220,7 +200,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Empatage</span>
+                <span>{t("Empatage")}</span>
                 <CustomSelect
                   value={state.mashTemp}
                   onChange={(value) => setState((current) => ({ ...current, mashTemp: value }))}
@@ -228,7 +208,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Ebullition</span>
+                <span>{t("Ebullition")}</span>
                 <CustomSelect
                   value={state.boilDuration}
                   onChange={(value) => setState((current) => ({ ...current, boilDuration: value }))}
@@ -236,7 +216,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Temperature fermentation</span>
+                <span>{t("Temperature fermentation")}</span>
                 <CustomSelect
                   value={state.fermentationTemp}
                   onChange={(value) => setState((current) => ({ ...current, fermentationTemp: value }))}
@@ -244,7 +224,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Duree fermentation</span>
+                <span>{t("Duree fermentation")}</span>
                 <CustomSelect
                   value={state.fermentationDuration}
                   onChange={(value) => setState((current) => ({ ...current, fermentationDuration: value }))}
@@ -252,7 +232,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Garde</span>
+                <span>{t("Garde")}</span>
                 <CustomSelect
                   value={state.conditioning}
                   onChange={(value) => setState((current) => ({ ...current, conditioning: value }))}
@@ -260,7 +240,7 @@ export default function BeerSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Carbonatation</span>
+                <span>{t("Carbonatation")}</span>
                 <CustomSelect
                   value={state.carbonation}
                   onChange={(value) => setState((current) => ({ ...current, carbonation: value }))}
@@ -274,30 +254,20 @@ export default function BeerSimulator() {
 
       <section className="panel beer-panel beer-panel--result">
         <div className="panel-heading">
-          <p className="panel-kicker">Resultat</p>
-          <h2>{result.isValid ? result.style : "Recette invalide"}</h2>
-          <p>{result.isValid ? result.type : result.error}</p>
+          <p className="panel-kicker">{t("Résultat")}</p>
+          <h2>{t(result.isValid ? result.style : "Recette invalide")}</h2>
+          <p role="status">{t(result.isValid ? result.type : result.error)}</p>
         </div>
 
         {result.isValid ? (
-          <div className="beer-result-grid">
+          <div className="beer-result-grid brew-output">
             <div className="result-card beer-result-card">
-              <div className="beer-stat-row">
-                <div>
-                  <p className="panel-kicker">Type</p>
-                  <h3>{result.type}</h3>
-                </div>
-                <div className="ebc-chip" style={{ background: result.ebcColor }} />
-              </div>
-              <dl className="metric-list">
-                <div><dt>Style</dt><dd>{result.style}</dd></div>
-                <div><dt>Arome dominant</dt><dd>{result.dominantAroma}</dd></div>
-              </dl>
+              <dl className="metric-list"><div><dt>{t("Arôme dominant")}</dt><dd>{t(result.dominantAroma)}</dd></div><div><dt>{t("Couleur")}</dt><dd className="shade"><i style={{ backgroundColor:result.ebcColor }} />{t(result.ebcLabel)} · {Math.round(result.ebc)} {t("EBC")}</dd></div></dl>
             </div>
 
             <div className="result-card beer-result-card">
               <Gauge
-                label="Alcool"
+                label={t("Alcool")}
                 value={result.abv.toFixed(1)}
                 suffix="% vol"
                 percent={result.alcoholGauge.percent}
@@ -305,39 +275,31 @@ export default function BeerSimulator() {
                 helper={result.alcoholGauge.label}
               />
               <Gauge
-                label="IBU"
+                label={t("IBU")}
                 value={Math.round(result.ibu)}
                 suffix=""
                 percent={result.bitternessGauge.percent}
                 toneClass="metric-gauge-fill--ibu"
                 helper={result.bitternessGauge.label}
               />
-              <div className="ebc-display">
-                <div className="ebc-display-swatch" style={{ background: result.ebcColor }} />
-                <div>
-                  <span className="panel-kicker">Couleur</span>
-                  <strong>{Math.round(result.ebc)} EBC</strong>
-                  <small>{result.ebcLabel}</small>
-                </div>
               </div>
-            </div>
 
             <div className="result-card beer-result-card">
-              <RadarChart title="Carte sensorielle" items={result.radar} accentClass="radar-card--beer" fill={false} />
+              <RadarChart title={t("Carte sensorielle")} items={result.radar} accentClass="radar-card--beer" fill={false} />
             </div>
 
             <div className="result-card beer-result-card profile-card">
-              <h3>Profil aromatique</h3>
+              <h3>{t("Profil aromatique")}</h3>
               <div className="profile-pill-grid">
                 {result.aromas.map((aroma) => (
-                  <span className="profile-pill" key={aroma}>{aroma}</span>
+                  <span className="profile-pill" key={aroma}>{t(aroma)}</span>
                 ))}
               </div>
             </div>
           </div>
         ) : (
           <div className="result-card beer-result-card">
-            <p>{result.error}</p>
+            <button className="under" onClick={() => setState(createInitialBeerState())}>{t("Revenir à la recette initiale")}</button>
           </div>
         )}
       </section>

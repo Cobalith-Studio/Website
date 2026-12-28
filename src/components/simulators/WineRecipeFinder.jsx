@@ -1,13 +1,16 @@
-import { useMemo, useState } from "react";
+import { usePreferences } from "../grappe/Preferences";
+import { useVisitState } from "../grappe/visits";
+import { Icon } from "../grappe/Artwork";
+import Cuvees from "./Cuvees";
+import WaitMark from "../grappe/WaitMark";
+import SearchWorker from "./wineSearch.worker.js?worker&inline";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CustomSelect from "../ui/CustomSelect";
 import {
-  findClosestWineRecipes,
-  formatWineStepSummary,
   getAllWineAromaOptions,
   getCepageOptions,
   getSearchContextFields,
-  getWineDistinctiveStyleOptions,
-  wineOutputPalette
+  getWineDistinctiveStyleOptions
 } from "../../lib/wineEngine";
 
 const typeOptions = [
@@ -27,10 +30,6 @@ const rangeDefinitions = [
   { key: "acidity", label: "Acidité", min: 0, max: 13, step: 0.1, suffix: "" },
   { key: "tannins", label: "Tanins", min: 0, max: 265, step: 0.1, suffix: "" }
 ];
-
-function formatRangeValue(value, suffix = "") {
-  return `${Number.isInteger(value) ? value : value.toFixed(1)}${suffix}`;
-}
 
 function normalizeRangeValue(value) {
   const rounded = Number(value);
@@ -54,8 +53,6 @@ function MultiAddField({
   label,
   options,
   selected,
-  pendingValue,
-  onPendingChange,
   onAdd,
   onRemove,
   placeholder,
@@ -63,31 +60,29 @@ function MultiAddField({
   priorityKey,
   onPriorityToggle
 }) {
+  const { t } = usePreferences();
   const isPriorityActive = priorityMode === priorityKey;
   return (
     <div className="field wine-add-field">
       <div className="wine-add-head">
-        <span>{label}</span>
-        <button
-          type="button"
+        <span>{t(label)}</span>
+        {selected.length > 0 && <button
+          type="button" aria-pressed={isPriorityActive}
           className={`wine-priority-button ${isPriorityActive ? "wine-priority-button--active" : ""}`}
           onClick={onPriorityToggle}
-          disabled={!selected.length}
+          title={t("Donner plus de poids à ce critère")}
         >
-          Priorité
-        </button>
+          {isPriorityActive && <span aria-hidden="true">✓ </span>}{t("Priorité")}
+        </button>}
       </div>
       <div className="wine-add-row">
-        <CustomSelect value={pendingValue} onChange={onPendingChange} options={options} placeholder={placeholder} />
-        <button type="button" className="button button-secondary wine-add-button" onClick={onAdd} disabled={!pendingValue}>
-          Ajouter
-        </button>
+        <CustomSelect label={label} value="" onChange={onAdd} options={options} disabled={!options.length} placeholder={placeholder} />
       </div>
       {selected.length ? (
         <div className="profile-pill-grid">
           {selected.map((item) => (
             <button key={item.value} type="button" className="profile-pill profile-pill-button" onClick={() => onRemove(item.value)}>
-              {item.label} ×
+              {t(item.label)} {t("×")}
             </button>
           ))}
         </div>
@@ -97,6 +92,10 @@ function MultiAddField({
 }
 
 function RangeSliderField({ definition, minValue, maxValue, onMinChange, onMaxChange }) {
+  const { t, lang } = usePreferences();
+  const decimal = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  const formatRangeValue = (value, unit) =>
+    decimal.format(value) + (unit === "%" && ["fr", "ru"].includes(lang) ? " %" : unit);
   const span = definition.max - definition.min;
   const minPercent = ((minValue - definition.min) / span) * 100;
   const maxPercent = ((maxValue - definition.min) / span) * 100;
@@ -107,19 +106,19 @@ function RangeSliderField({ definition, minValue, maxValue, onMinChange, onMaxCh
   return (
     <div className="wine-range-field wine-range-field--slider">
       <div className="wine-range-head">
-        <span>{definition.label}</span>
+        <span>{t(definition.label)}</span>
         <div className="wine-range-values">
           <div className="wine-range-stepper">
-            <small>Min</small>
-            <button type="button" className="wine-step-button" onClick={minDown} disabled={minValue <= definition.min}><StepIcon type="minus" /></button>
+            <small>{t("Min")}</small>
+            <button type="button" className="wine-step-button" aria-label={t(definition.label) + t(" · minimum · diminuer")} onClick={minDown} disabled={minValue <= definition.min}><StepIcon type="minus" /></button>
             <strong>{formatRangeValue(minValue, definition.suffix)}</strong>
-            <button type="button" className="wine-step-button" onClick={minUp} disabled={minValue >= maxValue}><StepIcon type="plus" /></button>
+            <button type="button" className="wine-step-button" aria-label={t(definition.label) + t(" · minimum · augmenter")} onClick={minUp} disabled={minValue >= maxValue}><StepIcon type="plus" /></button>
           </div>
           <div className="wine-range-stepper">
-            <small>Max</small>
-            <button type="button" className="wine-step-button" onClick={maxDown} disabled={maxValue <= minValue}><StepIcon type="minus" /></button>
+            <small>{t("Max")}</small>
+            <button type="button" className="wine-step-button" aria-label={t(definition.label) + t(" · maximum · diminuer")} onClick={maxDown} disabled={maxValue <= minValue}><StepIcon type="minus" /></button>
             <strong>{formatRangeValue(maxValue, definition.suffix)}</strong>
-            <button type="button" className="wine-step-button" onClick={maxUp} disabled={maxValue >= definition.max}><StepIcon type="plus" /></button>
+            <button type="button" className="wine-step-button" aria-label={t(definition.label) + t(" · maximum · augmenter")} onClick={maxUp} disabled={maxValue >= definition.max}><StepIcon type="plus" /></button>
           </div>
         </div>
       </div>
@@ -130,16 +129,17 @@ function RangeSliderField({ definition, minValue, maxValue, onMinChange, onMaxCh
           style={{ left: `${minPercent}%`, width: `${Math.max(0, maxPercent - minPercent)}%` }}
         />
         <input
-          type="range"
+          type="range" aria-label={t(definition.label) + t(" minimum")}
           min={definition.min}
           max={definition.max}
           step={definition.step}
           value={minValue}
+          style={{ zIndex: minValue === definition.max ? 2 : undefined }}
           onChange={(event) => onMinChange(Number(event.target.value))}
           className="wine-dual-range-input"
         />
         <input
-          type="range"
+          type="range" aria-label={t(definition.label) + t(" maximum")}
           min={definition.min}
           max={definition.max}
           step={definition.step}
@@ -156,9 +156,25 @@ function RangeSliderField({ definition, minValue, maxValue, onMinChange, onMaxCh
   );
 }
 
+function MoreCriteria({ label, summary, children }) {
+  const { t } = usePreferences();
+  const [open, setOpen] = useVisitState(label, () => matchMedia("(min-width: 1111px)").matches);
+  return (
+    <details className="finder-fold" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>
+        <strong>{t(label)}</strong>
+        <span>{summary}</span>
+        <Icon name="chev" />
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 export default function WineRecipeFinder() {
-  const [context, setContext] = useState({ soil: "", sun: "", rain: "" });
-  const [criteria, setCriteria] = useState({
+  const { t, lang } = usePreferences();
+  const [context, setContext] = useVisitState("context", { soil: "", sun: "", rain: "" });
+  const [criteria, setCriteria] = useVisitState("criteria", {
     cepageId: "",
     type: "",
     distinctiveStyles: [],
@@ -173,9 +189,12 @@ export default function WineRecipeFinder() {
     aromaNotes: [],
     priorityMode: ""
   });
-  const [pendingAroma, setPendingAroma] = useState("");
-  const [pendingStyle, setPendingStyle] = useState("");
-  const [results, setResults] = useState(null);
+  const task = useRef(null);
+  const feedback = useRef(null);
+  const [cancelled, setCancelled] = useState(false);
+  const [evaluated, setEvaluated] = useState(0);
+  const [failure, setFailure] = useState(false);
+  const [results, setResults] = useVisitState("results", null);
   const [isComputing, setIsComputing] = useState(false);
 
   const contextFields = useMemo(() => getSearchContextFields(), []);
@@ -210,7 +229,7 @@ export default function WineRecipeFinder() {
     });
   }
 
-  function addArrayValue(key, pendingValue, reset) {
+  function addArrayValue(key, pendingValue) {
     if (!pendingValue) {
       return;
     }
@@ -218,7 +237,6 @@ export default function WineRecipeFinder() {
       ...current,
       [key]: current[key].includes(pendingValue) ? current[key] : [...current[key], pendingValue]
     }));
-    reset("");
   }
 
   function removeArrayValue(key, value) {
@@ -244,10 +262,34 @@ export default function WineRecipeFinder() {
     }));
   }
 
-  function computeRecipes() {
-    setIsComputing(true);
+  function cancel() {
+    task.current?.terminate();
+    task.current = null;
+    setIsComputing(false);
+  }
 
-    window.setTimeout(() => {
+  const inputs = useRef({ criteria, context });
+  useEffect(() => {
+    if (inputs.current.criteria !== criteria || inputs.current.context !== context) setResults(null);
+    inputs.current = { criteria, context };
+    setCancelled(false);
+    setFailure(false);
+    cancel();
+    return () => task.current?.terminate();
+  }, [criteria, context]);
+
+  function computeRecipes() {
+    cancel();
+    setEvaluated(0);
+    setCancelled(false);
+    setIsComputing(true);
+    requestAnimationFrame(() => {
+      if (!feedback.current) return;
+      feedback.current.focus({ preventScroll: true });
+      feedback.current.scrollIntoView({ block: "nearest" });
+    });
+    setFailure(false);
+    try {
       const normalizedCriteria = {
         ...criteria,
         alcoholMin: normalizeRangeValue(criteria.alcoholMin),
@@ -259,38 +301,54 @@ export default function WineRecipeFinder() {
         tanninsMin: normalizeRangeValue(criteria.tanninsMin),
         tanninsMax: normalizeRangeValue(criteria.tanninsMax)
       };
-      setResults(findClosestWineRecipes(context, normalizedCriteria));
-      setIsComputing(false);
-    }, 0);
+      const worker = new SearchWorker();
+      task.current = worker;
+      worker.onmessage = event => {
+        if (task.current !== worker) return;
+        if (event.data.evaluated != null) {
+          setEvaluated(event.data.evaluated);
+          return;
+        }
+        setResults(event.data);
+        cancel();
+      };
+      worker.onerror = () => {
+        if (task.current !== worker) return;
+        setFailure(true);
+        cancel();
+      };
+      worker.postMessage({ context, criteria: normalizedCriteria });
+    } catch {
+      cancel();
+      setFailure(true);
+    }
   }
 
+  const fieldSummary = contextFields.filter(field => context[field.key]).map(field =>
+    t(field.options.find(option => option.value === context[field.key])?.label));
+  const bounds = rangeDefinitions.filter(({ key, min, max }) =>
+    criteria[key + "Min"] !== min || criteria[key + "Max"] !== max);
   const displayedResults = results?.slice(0, 3) ?? null;
 
   return (
     <div className="wine-finder-page">
       <section className="panel beer-panel beer-panel--input wine-finder-criteria-panel">
         <div className="panel-heading">
-          <p className="panel-kicker">Trouver la recette</p>
-          <h2>On part du vin final souhaité</h2>
-          <p>Tu fixes les contraintes utiles, puis tu lances explicitement le calcul des recettes les plus proches.</p>
+          <p className="panel-kicker">{t("Trouver la recette")}</p>
+          <h2>{t("Vin recherché")}</h2>
+          <button type="button" className="button button-primary quick-compute" onClick={computeRecipes} disabled={isComputing}>{t(isComputing ? "Calcul en cours…" : "Calculer les recettes")}</button>
+          <p>{t("Choisissez les critères qui comptent pour vous. Laissez les autres libres.")}</p>
         </div>
 
         <div className="wine-finder-criteria-grid">
           <div className="beer-subpanel wine-finder-criteria-column">
-            <h3>Contexte + profil</h3>
-            <div className="field-grid">
-              {contextFields.map((field) => (
-                <label className="field" key={field.key}>
-                  <span>{field.label}</span>
-                  <CustomSelect
-                    value={context[field.key]}
-                    onChange={(value) => updateContext(field.key, value)}
-                    options={field.options}
-                  />
-                </label>
-              ))}
+            <div className="field-grid main-filters">
               <label className="field">
-                <span>Cépage</span>
+                <span>{t("Type")}</span>
+                <CustomSelect value={criteria.type} onChange={(value) => updateCriteria("type", value)} options={typeOptions} />
+              </label>
+              <label className="field">
+                <span>{t("Cépage")}</span>
                 <CustomSelect
                   value={criteria.cepageId}
                   onChange={(value) => updateCriteria("cepageId", value)}
@@ -299,41 +357,46 @@ export default function WineRecipeFinder() {
               </label>
             </div>
             <MultiAddField
-              label="Styles distinctifs"
+              label={t("Styles distinctifs")}
               options={styleOptions.filter((option) => !criteria.distinctiveStyles.includes(option.value))}
               selected={selectedStyleItems}
-              pendingValue={pendingStyle}
-              onPendingChange={setPendingStyle}
-              onAdd={() => addArrayValue("distinctiveStyles", pendingStyle, setPendingStyle)}
+              onAdd={(value) => addArrayValue("distinctiveStyles", value)}
               onRemove={(value) => removeArrayValue("distinctiveStyles", value)}
-              placeholder="Ajouter un style"
+              placeholder={t("Ajouter un style")}
               priorityMode={criteria.priorityMode}
               priorityKey="styles"
               onPriorityToggle={() => togglePriorityMode("styles")}
             />
             <MultiAddField
-              label="Notes aromatiques"
+              label={t("Notes aromatiques")}
               options={aromaOptions.filter((option) => !criteria.aromaNotes.includes(option.value))}
               selected={selectedAromaItems}
-              pendingValue={pendingAroma}
-              onPendingChange={setPendingAroma}
-              onAdd={() => addArrayValue("aromaNotes", pendingAroma, setPendingAroma)}
+              onAdd={(value) => addArrayValue("aromaNotes", value)}
               onRemove={(value) => removeArrayValue("aromaNotes", value)}
-              placeholder="Ajouter une note"
+              placeholder={t("Ajouter une note")}
               priorityMode={criteria.priorityMode}
               priorityKey="aromas"
               onPriorityToggle={() => togglePriorityMode("aromas")}
             />
           </div>
 
-          <div className="beer-subpanel wine-finder-criteria-column">
-            <h3>Propriétés ciblées</h3>
-            <div className="field-grid">
-              <label className="field">
-                <span>Type</span>
-                <CustomSelect value={criteria.type} onChange={(value) => updateCriteria("type", value)} options={typeOptions} />
-              </label>
+          <MoreCriteria label="Parcelle" summary={fieldSummary.length ? fieldSummary.join(" · ") : t("Sol, soleil et pluie")}>
+            <div className="field-grid terrain-filters">
+              {contextFields.map((field) => (
+                <label className="field" key={field.key}>
+                  <span>{t(field.label)}</span>
+                  <CustomSelect
+                    value={context[field.key]}
+                    onChange={(value) => updateContext(field.key, value)}
+                    options={field.options}
+                  />
+                </label>
+              ))}
             </div>
+          </MoreCriteria>
+          <MoreCriteria label="Propriétés ciblées" summary={bounds.length
+            ? bounds.map(({ label }) => t(label)).join(" · ")
+            : t("Alcool, sucre, acidité et tanins")}>
             <div className="wine-range-layout">
               {rangeDefinitions.map((definition) => (
                 <RangeSliderField
@@ -346,75 +409,45 @@ export default function WineRecipeFinder() {
                 />
               ))}
             </div>
-          </div>
+          </MoreCriteria>
         </div>
 
         <div className="wine-finder-actions wine-finder-actions--full">
           <button type="button" className="button button-primary" onClick={computeRecipes} disabled={isComputing}>
-            {isComputing ? "Calcul en cours..." : "Calculer les recettes"}
+            {t(isComputing ? "Calcul en cours…" : "Calculer les recettes")}
           </button>
         </div>
       </section>
 
-      <section className="panel beer-panel beer-panel--result wine-finder-results-panel">
+      <section className="panel beer-panel beer-panel--result wine-finder-results-panel"
+        ref={feedback} tabIndex={-1} aria-labelledby="finder-title">
         <div className="panel-heading">
-          <p className="panel-kicker">Suggestions</p>
-          <h2>Top 3 des recettes proches</h2>
-          <p>Classement par écart global entre ton objectif et les sorties calculables du système.</p>
+          <p className="panel-kicker">{t("Suggestions")}</p>
+          <h2 id="finder-title">{t("Les cuvées les plus proches")}</h2>
+          {cancelled && <p role="status">{t("Calcul annulé. Vos critères sont conservés.")}</p>}
+
         </div>
 
-        {isComputing ? (
-          <div className="wine-finder-empty">
-            <div className="graph-loading-spinner" aria-hidden="true" />
-            <p>Recherche des recettes les plus proches...</p>
+        {failure ? <p role="alert">{t("La recherche a échoué. Réessayez en précisant le cépage.")}</p> : isComputing ? (
+          <div className="wine-finder-empty computing">
+            <WaitMark />
+            <div>
+              <p role="status">{t("Recherche en cours…")}</p>
+              <p className="evaluations" aria-live="off">{t("Recettes évaluées")} · {evaluated.toLocaleString(lang)}</p>
+            </div>
+            <button type="button" className="under" onClick={() => {
+              cancel();
+              setCancelled(true);
+              feedback.current.focus({ preventScroll: true });
+            }}>{t("Annuler")}</button>
+            {!criteria.cepageId && <p className="scope">{t("La recherche compare plusieurs cépages. Choisissez-en un pour limiter le calcul.")}</p>}
           </div>
-        ) : results === null ? (
+        ) : results === null ? cancelled ? null : (
           <div className="wine-finder-empty">
-            <p>Renseigne les critères utiles puis clique sur le bouton de calcul pour lancer la recherche.</p>
+            <p>{t("Lancez le calcul pour comparer jusqu’à trois cuvées.")}</p>
           </div>
         ) : (
-          <div className="wine-finder-grid">
-            {displayedResults.map((recipe, index) => {
-              const steps = formatWineStepSummary(recipe.assignment, recipe.context);
-              const tags = [
-                ...recipe.aromas.map((item) => ({ value: item, kind: "aroma" })),
-                ...recipe.distinctiveStyles.map((item) => ({ value: item, kind: "style" }))
-              ];
-              return (
-                <article className="result-card beer-result-card wine-match-card" key={`${recipe.cepage.id}-${index}-${recipe.score}`}>
-                  <div className="beer-stat-row">
-                    <div>
-                      <p className="panel-kicker">Proposition {index + 1}</p>
-                      <h3>{recipe.type === "Rose" ? "Rosé" : recipe.type}</h3>
-                    </div>
-                    <div className="wine-color-chip" style={{ background: wineOutputPalette[recipe.type] ?? recipe.color }} />
-                  </div>
-                  <p className="wine-match-title">{recipe.cepage.name} · adéquation {recipe.scorePercent.toFixed(1)}%</p>
-                  <dl className="metric-list">
-                    <div><dt>Alcool</dt><dd>{recipe.alcohol.toFixed(1)}%</dd></div>
-                    <div><dt>Sucre</dt><dd>{recipe.sugar.toFixed(1)} g/L</dd></div>
-                    <div><dt>Acidité</dt><dd>{recipe.acidity.toFixed(1)}</dd></div>
-                    <div><dt>Tanins</dt><dd>{recipe.tannins.toFixed(1)}</dd></div>
-                  </dl>
-                  {tags.length ? (
-                    <div className="profile-pill-grid">
-                      {tags.map((item) => (
-                        <span className={`profile-pill ${item.kind === "style" ? "wine-style-pill" : ""}`} key={`${item.kind}-${item.value}`}>{item.value}</span>
-                      ))}
-                    </div>
-                  ) : null}
-                  <div className="wine-step-summary">
-                    {steps.map((step) => (
-                      <div className="wine-step-row" key={step.id}>
-                        <span>{step.label}</span>
-                        <strong>{step.value}</strong>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <div className="wine-finder-grid" aria-live="polite"><Cuvees recipes={displayedResults}/> </div>
         )}
       </section>
     </div>

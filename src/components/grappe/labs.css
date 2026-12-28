@@ -1,0 +1,276 @@
+.grappe .lab-worksheet {width:min(1500px,100% - var(--pad) * 2);margin:clamp(25px,4svh,70px) auto 70px}
+.grappe .lab-worksheet h1 {font-size:clamp(37px,3.8vw,68px);margin-bottom:28px}
+.lab-workspace {font-size:15px;line-height:1.45;--accent:var(--brass);--text:var(--ink);--panel:transparent;--shadow:none}
+.grappe .lab-workspace :is(.panel,.result-card,.beer-subpanel,.malt-control,.radar-card,.wine-range-field) {
+  border:none;border-radius:0;padding:0;box-shadow:none;background:transparent;min-width:0;color:var(--ink);backdrop-filter:none;
+}
+.grappe .lab-workspace :is(.beer-simulator-grid,.wine-finder-page) {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:3.2vw}
+.grappe .lab-workspace .beer-panel--result {position:sticky;top:15px;border-left:1px solid var(--line);padding-left:3vw;display:block;}
+.grappe .lab-workspace .beer-panel--input {position:relative;display:block}
+.grappe .lab-workspace .panel-heading {margin:0 0 15px;display:block;padding:0}
+.grappe .lab-workspace .panel-heading h2 {font:600 clamp(25px,2.1vw,39px)/1.12 var(--serif);color:var(--ink);margin:0 0 8px;letter-spacing:-.02em}
+.grappe .lab-workspace .panel-heading p {color:var(--muted);max-width:62ch;font-size:15px}
+.grappe .lab-workspace .panel-kicker {display:none}
+.grappe .lab-workspace .beer-panel--result>.panel-heading .panel-kicker {display:block;text-transform:none;font-size:14px;color:var(--brass);letter-spacing:0;margin-bottom:8px}
+.grappe .lab-workspace .beer-panel--result>.panel-heading h2 {font-size:clamp(32px,3vw,60px)}
+.grappe .lab-workspace .beer-section-grid,.grappe .lab-workspace .wine-finder-criteria-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.grappe .lab-workspace .beer-subpanel {border-top:1px solid var(--line);padding-top:16px}
+.grappe .lab-workspace h3 {margin:0 0 12px;color:var(--ink);font:650 16px/1.35 GrappeManrope,sans-serif;letter-spacing:0}
+.grappe .lab-workspace :is(.field-grid,.beer-malts-grid) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 19px}
+.grappe .lab-workspace :is(.field,.malt-head) {font-size:14px;min-width:0;gap:6px;color:var(--muted);font-weight:550;display:grid;align-content:end}
+.grappe .lab-workspace .malt-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.grappe .lab-workspace .malt-head :is(h3,strong,p) {font:600 14px/1.33 GrappeManrope,sans-serif;color:var(--muted);margin:0}
+.grappe .lab-workspace .malt-head p {font-size:12px}
+.grappe .lab-workspace .malt-head strong {font-size:16px;color:var(--ink)}
+.grappe .lab-workspace .field>span {font-size:14px;color:inherit}
+.grappe .lab-workspace select {width:100%;padding:10px 8px;border-radius:0;background-color:var(--wash);border:none;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;min-height:41px;text-overflow:ellipsis}
+.grappe .lab-workspace input[type=range] {width:100%;accent-color:var(--brass);cursor:pointer}
+.grappe .lab-workspace .chip-grid,.grappe .lab-workspace .profile-pill-grid {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.grappe .lab-workspace :is(.chip,.profile-pill,.wine-priority-button,.graph-tools button) {
+  border-radius:3px;border:1px solid var(--line);background:transparent;box-shadow:none;color:var(--ink);
+  padding:7px 11px;font-size:14px;min-height:35px;display:inline-flex;align-items:center;justify-content:center;line-height:1.4
+}
+.grappe .lab-workspace :is(.chip.is-selected,.wine-priority-button--active,.button-primary) {background:var(--button);color:var(--btnink);border:0}
+.grappe .lab-workspace .profile-pill {background:var(--wash);border:0}
+.grappe .lab-workspace button:not(.choice):hover {color:var(--brass)}
+.grappe .lab-workspace .clear-form {position:absolute;top:3px;right:0;color:var(--brass);font-size:14px;padding:4px;}
+.grappe .lab-workspace .beer-panel--input:has(.clear-form)>.panel-heading {padding-right:105px}
+.grappe .lab-workspace .beer-result-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.grappe .lab-workspace .beer-result-card {border-top:1px solid var(--line);padding-top:14px}
+.grappe .lab-workspace .beer-result-card:has(.metric-gauge),.grappe .lab-workspace .profile-card {grid-column:1/-1}
+.grappe .lab-workspace .beer-result-card:has(.metric-gauge) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grappe .lab-workspace .ebc-display {padding:0}
+.grappe .lab-workspace :is(.metric-list,.metric-gauge,.profile-card,.field-grid) {background:none;margin:0;}
+.grappe .lab-workspace :is(.beer-stat-row,.metric-gauge-head,.metric-list>div,.wine-step-row) {display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;border:0;padding:2px 0}
+.grappe .lab-workspace :is(.metric-gauge-head>*,.metric-list dt,.metric-list dd,.wine-step-row>*) {color:var(--ink);font-size:14px}
+.grappe .lab-workspace :is(.wine-step-row span,.metric-list dt,.metric-gauge small,.wine-finder-empty p,.wine-range-extremes) {color:var(--muted);font-size:14px}
+.grappe .lab-workspace .metric-gauge-track {margin:7px 0;height:4px;background:var(--line)}
+.grappe .lab-workspace .metric-gauge-track>* {background:var(--brass);}
+.grappe .lab-workspace .radar-card {grid-column:1/-1;min-height:0;}
+.grappe .lab-workspace .radar-chart {height:auto;width:min(100%,235px);margin:auto}
+.grappe .lab-workspace .wine-add-field {margin:14px 0 0}
+.grappe .lab-workspace .wine-add-row {display:block}
+.grappe .lab-workspace .wine-finder-actions .button-primary {padding:12px 20px;min-height:46px;font-size:16px;font-weight:650;border-radius:0;margin-top:18px}
+.grappe .lab-workspace .wine-range-layout {display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.grappe .lab-workspace :is(.wine-step-button,.wine-range-stepper) {background:var(--wash);color:var(--ink);border-radius:1px;border:0}
+.grappe .lab-workspace .wine-step-button {width:28px;height:28px;display:grid;place-items:center}
+.grappe .lab-workspace .wine-range-values {color:var(--ink);font-weight:650}
+.grappe .lab-workspace .wine-range-head {flex-wrap:wrap;gap:6px;font-size:14px}
+.grappe .lab-workspace .wine-dual-range-track {background:var(--line)}
+.grappe .lab-workspace .wine-dual-range-fill {background:var(--brass)}
+.grappe .lab-workspace button:disabled {opacity:.67}
+.grappe .lab-workspace .wine-finder-grid {display:block}
+.grappe .lab-workspace .wine-finder-empty {padding:22px 0;border-block:1px solid var(--line);text-align:left;min-height:0;background:none;}
+.grappe .lab-workspace .wine-match-card {margin-bottom:30px}
+.grappe .lab-workspace .wine-match-title {margin:8px 0 16px;color:var(--brass)}
+.grappe .lab-workspace .wine-step-summary {display:grid;gap:4px;margin:14px 0}
+.grappe .lab-workspace .wine-match-card .under {width:fit-content}
+.grappe .lab-workspace .wine-graph-layout {display:block}
+.grappe .lab-workspace .field-grid-compact {grid-template-columns:1fr 1fr 1fr 2fr}
+.grappe .lab-workspace .wine-graph-main {margin-top:24px}
+.grappe .lab-workspace .graph-canvas-shell {border:1px solid var(--line);background:var(--wash);border-radius:0;max-height:62svh;min-height:180px;overflow:auto;scrollbar-color:var(--brass) transparent}
+.grappe .lab-workspace .graph-tools {display:flex;gap:10px;align-items:center}
+.grappe .lab-workspace .graph-tools p {margin-right:auto}
+.grappe .lab-workspace .graph-tools button {min-width:36px;font-weight:650;font-size:16px}
+.grappe .lab-workspace .graph-legend {color:var(--ink);font-size:14px;gap:12px;flex-wrap:wrap}
+.grappe .lab-workspace .graph-render-node:not(.graph-render-node--bottle) rect {fill:var(--book);stroke:var(--brass)}
+.grappe .lab-workspace .graph-render-node:not(.graph-render-node--bottle) tspan {fill:var(--ink)}
+.grappe .lab-workspace .graph-edge {stroke:var(--brass)}
+.grappe .lab-workspace .graph-arrow-head {fill:var(--brass)}
+@media(max-width:980px){
+  .grappe .lab-workspace :is(.beer-simulator-grid,.wine-finder-page) {grid-template-columns:minmax(0,1fr);gap:33px}
+  .grappe .lab-workspace .beer-panel--result {border:0;padding:0;position:static}
+  .grappe .lab-workspace .field-grid-compact {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grappe .lab-workspace select {font-size:16px}
+}
+@media(max-width:570px){
+  .grappe .lab-workspace .beer-panel--input:has(.clear-form)>.panel-heading {padding-right:0}
+  .grappe .lab-workspace .clear-form {position:static;margin-bottom:15px}
+  .grappe .lab-workspace .field-grid,.grappe .lab-workspace .beer-malts-grid {gap:12px 8px}
+  .grappe .lab-workspace .beer-result-grid,.grappe .lab-workspace .beer-result-card:has(.metric-gauge) {grid-template-columns:minmax(0,1fr)}
+  .grappe .lab-workspace .graph-tools {gap:4px}
+  .grappe .lab-workspace .graph-tools button {padding:7px}
+}
+@media(max-width:385px){
+  .grappe .lab-workspace .field-grid,.grappe .lab-workspace .beer-malts-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+.grappe .lab-workspace .brew-output {gap:16px 21px}
+.grappe .lab-workspace .brew-output>.beer-result-card:first-child {grid-column:1/-1;}
+.grappe .lab-workspace .brew-output .profile-card {grid-column:auto}
+.grappe .lab-workspace .brew-output .metric-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.grappe .lab-workspace .brew-output .metric-list div {flex-direction:column;align-items:start;gap:4px;padding:0;background:none;}
+.grappe .lab-workspace .brew-output .metric-list dt {color:var(--muted)}
+.grappe .lab-workspace .brew-output .metric-list dd {text-align:left;color:var(--ink);font-weight:650;font-size:16px}
+.grappe .shade {display:flex;align-items:center;gap:8px}
+.grappe .shade i {height:20px;width:20px;border-radius:50%;border:1px solid var(--line)}
+.grappe .lab-workspace .brew-output h3 {font:550 clamp(21px,1.8vw,33px)/1.14 var(--serif)}
+.grappe .lab-workspace .brew-output .radar-card {padding:0;max-width:none}
+.grappe .lab-workspace .brew-output .radar-chart {height:auto;width:min(100%,24svh);margin:auto}
+.grappe .lab-workspace .brew-output .radar-label {font-size:12px}
+.grappe .lab-workspace .brew-output .radar-outline {stroke:var(--brass);fill:var(--wash)}
+.grappe .lab-workspace .brew-output .radar-dot {fill:var(--brass)}
+.grappe .lab-workspace .wine-finder-criteria-panel>.panel-heading {display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.grappe .lab-workspace .wine-finder-criteria-panel>.panel-heading p {grid-column:1/-1;}
+.grappe .lab-workspace .button.quick-compute {padding:10px 14px;min-height:42px;width:auto;box-shadow:none;border-radius:0;font-size:14px;font-weight:650}
+.grappe .lab-workspace .wine-finder-grid .metric-list>div {background:none;}
+.grappe .lab-workspace .graph-tools {justify-content:start;width:100%}
+.grappe .lab-workspace .graph-tools p {margin:0 auto 0 0}
+.grappe .lab-workspace .graph-render-node--bottle rect {fill:var(--book);stroke-width:3px}
+.grappe .lab-workspace .graph-render-node--bottle tspan {fill:var(--ink)}
+.grappe .lab-workspace .graph-render-node--blanc rect {stroke:#d9b359}
+.grappe .lab-workspace .graph-render-node--rouge rect {stroke:#b95866}
+.grappe .lab-workspace .graph-render-node--rose rect {stroke:#e49b89}
+.grappe .lab-workspace .graph-render-node--effervescent rect {stroke:#78b1c2}
+.grappe .lab-workspace .graph-render-node--vin-orange rect {stroke:#dd8447}
+@media(max-width:580px) {
+  .grappe .lab-workspace .wine-finder-criteria-panel>.panel-heading {display:block;}
+  .grappe .lab-workspace .button.quick-compute {display:none}
+  .grappe .lab-workspace .brew-output .radar-chart {width:min(90%,265px)}
+  .grappe .lab-workspace .malt-head {display:block}
+  .grappe .lab-workspace .malt-head>div {min-height:40px}
+  .grappe .lab-workspace .malt-head strong {font-size:15px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .grappe .lab-workspace * {animation:none!important;transition:none!important}
+}
+
+.grappe .lab-workspace .malt-help {font-size:14px;color:var(--muted);max-width:60ch;margin:-4px 0 16px}
+.grappe .lab-workspace .malt-control input:disabled {opacity:.55;cursor:default}
+
+
+.grappe .lab-workspace .wine-finder-page{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:2.5vw}
+.grappe .wine-finder-page .wine-finder-results-panel{padding-left:2.2vw}
+.grappe .wine-finder-page .panel-heading h2{font-size:clamp(23px,2vw,35px);margin:0}
+.grappe .wine-finder-page .panel-heading p{font-size:14px}
+.grappe .wine-finder-page .wine-finder-criteria-grid{gap:16px}
+.grappe .wine-finder-page .wine-finder-criteria-column{padding-top:12px}
+.grappe .wine-finder-page .wine-finder-criteria-column h3{margin:0 0 10px}
+.grappe .wine-finder-page .field-grid{gap:9px 14px}
+.grappe .wine-finder-page .field{gap:4px;font-size:13px}
+.grappe .wine-finder-page .wine-add-field{margin-top:11px}
+.grappe .wine-finder-page .wine-priority-button{min-height:27px;padding:3px 8px;font-size:12px}
+.grappe .wine-finder-page .wine-range-layout{gap:8px;margin-top:8px}
+.grappe .wine-finder-page .wine-range-field{gap:4px}
+.grappe .wine-finder-page .wine-range-stepper{padding:0 4px;gap:4px}
+.grappe .wine-finder-page .wine-range-stepper :is(small,strong){color:inherit;font-size:13px}
+.grappe .wine-finder-page .wine-range-values{gap:6px}
+.grappe .wine-finder-page .wine-step-button-icon{stroke:currentColor}
+.grappe .lab-workspace .wine-dual-range-input::-webkit-slider-thumb{background:var(--brass);border:1px solid var(--book);box-shadow:none}
+.grappe .lab-workspace .wine-dual-range-input::-moz-range-thumb{background:var(--brass);border:1px solid var(--book);box-shadow:none}
+.grappe .lab-workspace .wine-range-extremes small{color:var(--muted)}
+.grappe .lab-workspace button.button-primary:hover { box-shadow:none; transform:none }
+.grappe .lab-workspace button.button-primary:enabled:hover { background:var(--ink); color:var(--book) }
+.grappe .lab-workspace button.button-primary:disabled {
+  color:var(--muted); background:var(--wash); opacity:1; cursor:progress;
+}
+.grappe .lab-workspace .chip.is-selected:hover{color:var(--btnink)}
+.grappe .wine-finder-empty{display:flex;align-items:center;gap:16px;justify-content:flex-start;flex-wrap:wrap}
+.grappe .wine-finder-empty .under{font-size:14px;color:var(--brass)}
+.wait-mark{height:42px;width:42px;color:var(--brass)}
+.wait-mark path:first-of-type{transform-origin:50% 50%;animation:waiting .95s infinite linear}
+@keyframes waiting{to{transform:rotate(360deg)}}
+.grappe .cuvees{overflow:auto;scrollbar-color:var(--brass) transparent;font-size:clamp(13px,.95vw,16px)}
+.cuvees table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:540px;font-variant-numeric:tabular-nums}
+.cuvees :is(th,td){text-align:left;vertical-align:top;padding:6px 6px 6px 0;overflow-wrap:anywhere;line-height:1.32}
+.cuvees th{color:var(--muted);font-weight:550}
+.cuvees tr>:first-child{width:21%}
+.cuvees thead th span{color:var(--ink);font:580 clamp(20px,1.45vw,27px)/1.08 var(--serif);display:block;margin-bottom:6px}
+.cuvees thead .swatch{margin-right:5px;width:10px;height:10px}
+.cuvees thead th{padding-top:10px;border-top:1px solid var(--line);vertical-align:bottom}
+.cuvees tr.fit td{color:var(--brass);font-weight:720}
+.cuvees tr.cut>*{padding-top:10px;border-top:1px solid var(--line)}
+.grappe .cuvees .under{display:inline-flex;font-size:inherit;color:var(--brass);padding:7px 0;gap:7px}
+.grappe .cuvees .under svg{width:15px}
+@media(min-width:1000px) and (max-height:820px){.cuvees :is(th,td){padding-block:4px}.cuvees tr.cut>*{padding-top:6px}}
+@media(max-width:1110px){
+  .grappe .lab-workspace .wine-finder-page{grid-template-columns:minmax(0,1fr);gap:30px}
+  .grappe .wine-finder-page .wine-finder-results-panel{position:static;border:0;padding:0}
+  .grappe .wine-finder-page .button.quick-compute{display:none}
+}
+@media(max-width:740px){
+  .cuvees tr>:first-child{position:sticky;left:0;background:var(--book);width:98px}
+  .grappe .wine-finder-page .wine-range-values{flex-wrap:wrap}
+}
+
+.cuvees .pick-wine { display: none; }
+@media (max-width: 650px) {
+  .grappe .cuvees { overflow: visible; }
+  .cuvees table { min-width: 0; }
+  .cuvees .pick-wine { display: flex; margin: 0 0 12px; gap: 8px; }
+  .grappe .cuvees .pick-wine button {
+    flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; align-content: start; gap: 6px;
+    color: var(--muted); line-height: 1.3; font-size: 13px; overflow-wrap: anywhere;
+    border-bottom: 2px solid transparent; text-align: left; padding: 8px 0;
+  }
+  .grappe .cuvees .pick-wine small { font-size: 12px; }
+  .grappe .cuvees .pick-wine button[aria-pressed=true] { color: var(--brass); border-color: currentColor; }
+  .cuvees tr > :first-child { width: 38%; position: static; background: none; }
+  .cuvees[data-active="0"] tr > :not(:first-child,:nth-child(2)),
+  .cuvees[data-active="1"] tr > :not(:first-child,:nth-child(3)),
+  .cuvees[data-active="2"] tr > :not(:first-child,:nth-child(4)) { display: none; }
+  .cuvees tr > :not(:first-child) { animation: pour .25s ease-out; }
+  .grappe .cuvees .under { min-height: 44px; }
+}
+
+.grappe .lab-workspace .wine-finder-criteria-grid { gap:14px }
+.grappe .lab-workspace .wine-finder-criteria-column { padding-top:12px }
+.grappe .lab-workspace .wine-finder-page .field-grid { gap:12px }
+.grappe .lab-workspace .terrain-filters { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.grappe .lab-workspace .wine-add-head { margin:0; font-size:14px }
+.grappe .lab-workspace .wine-priority-button { min-height:32px; padding:4px 10px; font-size:13px }
+.grappe .lab-workspace button.wine-priority-button[aria-pressed=true]:hover { color:var(--btnink); background:var(--ink) }
+.finder-fold { border-top:1px solid var(--line); min-width:0 }
+.finder-fold summary {
+  display:flex; align-items:center; gap:10px; min-height:44px; padding-top:8px;
+  list-style:none; cursor:pointer; color:var(--ink); font-size:15px;
+}
+.finder-fold summary::-webkit-details-marker { display:none }
+.finder-fold summary strong { font-weight:650 }
+.finder-fold summary span { color:var(--muted); font-size:13px; margin-left:auto; text-align:right; text-wrap:balance }
+.finder-fold summary svg { color:var(--brass); flex:none; width:17px; height:17px }
+.finder-fold[open] summary svg { transform:rotate(180deg) }
+.finder-fold[open] summary span { display:none }
+.finder-fold[open] summary svg { margin-left:auto }
+.grappe .lab-workspace .wine-range-field .wine-range-head { align-items:center; margin-bottom:0 }
+.grappe .lab-workspace .wine-step-button { width:32px; height:32px }
+.grappe .lab-workspace .wine-range-stepper { gap:3px; padding:0 0 0 6px; font-variant-numeric:tabular-nums }
+.grappe .lab-workspace .wine-finder-empty.computing { gap:10px 14px }
+.grappe .computing .evaluations { font-variant-numeric:tabular-nums; color:var(--ink) }
+.grappe .computing .scope { flex-basis:100%; max-width:52ch }
+.grappe .computing .under { margin-left:auto; min-height:44px }
+.grappe .wine-finder-results-panel:focus-visible { outline:none }
+.grappe .wine-finder-results-panel:focus-visible h2 { text-decoration:underline; text-decoration-color:var(--brass); text-underline-offset:.18em }
+@media (max-width:1110px) {
+  .grappe .lab-workspace .wine-finder-criteria-grid {gap:6px}
+  .grappe .lab-workspace .wine-finder-criteria-column {padding-bottom:10px}
+  .grappe .lab-workspace .wine-finder-actions .button-primary { margin-top:12px; width:100% }
+  .grappe .lab-workspace .wine-finder-page .choice {min-height:42px}
+  .grappe .lab-workspace .wine-step-button {width:40px;height:40px}
+  .grappe .lab-workspace .wine-range-layout {gap:18px;margin:12px 0}
+  .grappe .lab-workspace .wine-priority-button {min-height:40px}
+  .grappe .lab-workspace .wine-range-values {justify-content:flex-start}
+  .finder-fold summary {padding-top:2px; min-height:48px}
+}
+@media (max-width:510px) {
+  .grappe .lab-workspace .terrain-filters {grid-template-columns:1fr;gap:6px;margin-bottom:12px}
+  .grappe .lab-workspace .terrain-filters label {grid-template-columns:1fr 2fr;align-items:center}
+  .grappe .lab-workspace .wine-range-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .grappe .lab-workspace .wine-range-stepper {display:grid;grid-template-columns:40px 1fr 40px;gap:2px;padding:0;text-align:center}
+  .grappe .lab-workspace .wine-range-stepper small {grid-column:1/-1;padding:3px 0 0}
+  .grappe .lab-workspace .wine-range-stepper strong {font-size:12px;white-space:normal;line-height:1.15}
+  .grappe .lab-workspace .wine-range-stepper .wine-step-button {width:100%}
+  .grappe .lab-workspace .wine-range-field {gap:8px}
+  .grappe .lab-workspace .wine-range-head {display:block}
+  .grappe .lab-workspace .wine-range-head>span {display:block;margin-bottom:6px}
+}
+@media (max-width:365px) {
+  .grappe .lab-workspace .wine-range-stepper {grid-template-columns:35px 1fr 35px}
+}
+
+@media (max-width:385px) {
+  .grappe .lab-workspace .wine-finder-criteria-panel>.panel-heading { display:none }
+  .grappe .lab-workspace .wine-finder-criteria-column { border-top:0; padding-top:0 }
+  .grappe .lab-workspace .wine-finder-page .main-filters { gap:8px }
+  .grappe .lab-workspace .wine-finder-page .main-filters label { grid-template-columns:1fr 2fr; align-items:center }
+}

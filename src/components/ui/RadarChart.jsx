@@ -1,3 +1,4 @@
+import { usePreferences } from "../grappe/Preferences";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -9,17 +10,22 @@ function normalizeItems(items) {
   }));
 }
 
-export default function RadarChart({ title, items, accentClass = "" }) {
+export default function RadarChart({ title, items, accentClass = "", percentages = false, instant = false }) {
+  const { t } = usePreferences();
   const size = 240;
   const center = size / 2;
   const radius = 74;
   const levels = 4;
   const animationRef = useRef(null);
-  const normalizedItems = useMemo(() => normalizeItems(items), [items]);
+  const normalizedItems = useMemo(() => percentages ? items : normalizeItems(items), [items, percentages]);
   const [displayItems, setDisplayItems] = useState(normalizedItems);
   const angleStep = (Math.PI * 2) / items.length;
 
   useEffect(() => {
+    if (instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayItems(normalizedItems);
+      return;
+    }
     const fromItems = displayItems.length === normalizedItems.length
       ? displayItems
       : normalizedItems.map((item, index) => ({
@@ -58,7 +64,7 @@ export default function RadarChart({ title, items, accentClass = "" }) {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [normalizedItems]);
+  }, [normalizedItems, instant]);
 
   const points = displayItems.map((item, index) => {
     const angle = -Math.PI / 2 + angleStep * index;
@@ -77,7 +83,7 @@ export default function RadarChart({ title, items, accentClass = "" }) {
 
   return (
     <div className={`radar-card ${accentClass}`}>
-      {title ? <h3>{title}</h3> : null}
+      {title ? <h3>{t(title)}</h3> : null}
       <svg viewBox={`0 0 ${size} ${size}`} className="radar-chart" aria-hidden="true">
         {Array.from({ length: levels }, (_, index) => {
           const ratio = (index + 1) / levels;
@@ -108,7 +114,7 @@ export default function RadarChart({ title, items, accentClass = "" }) {
           <g key={point.label}>
             <circle cx={point.x} cy={point.y} r="3.8" className="radar-dot" />
             <text x={point.labelX} y={point.labelY} className="radar-label" textAnchor="middle">
-              {point.label}
+              {t(point.label)}
             </text>
           </g>
         ))}

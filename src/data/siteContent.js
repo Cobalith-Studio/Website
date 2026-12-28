@@ -73,7 +73,7 @@ export const aboutRoadmap = [
     actualDate: "2025-05-30",
     date: "Mai 2025",
     title: "Naissance du projet",
-    text: "Le concept du business game coop émergence avec une thématique gestion, production et expérimentation.",
+    text: "Première idée de Millésime, un jeu de gestion coopératif où chacun peut expérimenter ses propres recettes.",
     detail: "Base posée",
     status: "done",
     accent: "mint"
@@ -102,8 +102,8 @@ export const aboutRoadmap = [
     id: "core-development",
     actualDate: "2026-03-15",
     date: "Début 2026",
-    title: "Développement cœur (vin)",
-    text: "Implémentation des systèmes clefs : inventaire, interactions, progression, commerce et vinification.",
+    title: "Le vin et la gestion du domaine",
+    text: "Mise en place de l’inventaire, des interactions au chai, de la vente et de la progression.",
     detail: "Production fonctionnelle",
     status: "done",
     accent: "mint"
@@ -123,7 +123,7 @@ export const aboutRoadmap = [
     actualDate: "2027-03-01",
     date: "Début 2027",
     title: "Première version jouable",
-    text: "Intégration des premiers visuels, d'une map cohérente et validation d’un gameplay complet fonctionnel.",
+    text: "Assembler le domaine et vérifier que l’on peut aller des premières plantations à la vente de la récolte.",
     detail: "Prototype jouable",
     status: "planned",
     accent: "copper"

@@ -4,15 +4,16 @@ import {
   STYLE_RULES,
   VARIABLES,
   WINE_TYPE_RULES
-} from "../data/wineGraphData";
+} from "../data/wineGraphData.js";
 import {
   createDefaultContext,
   hasAnyPressurage,
   inferWineType,
   isEntryValid,
   sanitizeAssignment,
-  simulateBatch
-} from "./wineEngine";
+  simulateBatch,
+  simulateWineRecipe
+} from "./wineEngine.js";
 
 const INDEX_PRESSURAGE_PRE = VARIABLES.findIndex((entry) => entry.id === "pressuragePre");
 const INDEX_PRESSURAGE_POST = VARIABLES.findIndex((entry) => entry.id === "pressuragePost");
@@ -300,7 +301,20 @@ function buildGroupLeafStats(group, context) {
       if (!leafOutputs.has(leafKey)) continue;
       const assignment = JSON.parse(assignmentKey);
       if (!statsByLeaf.has(leafKey)) {
-        statsByLeaf.set(leafKey, createEmptyLeafStats(leafOutputs.get(leafKey)));
+        const stats = createEmptyLeafStats(leafOutputs.get(leafKey));
+        // One valid formulation illustrates the branch. Its aromas are not a range
+        // or a promise about every grape and combination represented by this leaf.
+        const grape = group.cepages[statsByLeaf.size % group.cepages.length];
+        const recipe = simulateWineRecipe(grape.id, context, assignment);
+        stats.example = {
+          cepage: grape.id,
+          name: grape.name,
+          assignment: recipe.assignment,
+          type: recipe.type,
+          aromas: recipe.aromas,
+          styles: recipe.distinctiveStyles
+        };
+        statsByLeaf.set(leafKey, stats);
       }
       updateLeafStats(statsByLeaf.get(leafKey), simulateBatch(cepage, assignment, context));
     }
@@ -470,20 +484,20 @@ function mergeSwappedChains(nodes) {
 function buildRenderForest(node, currentDepth, pathKey, leafStats) {
   if (node.kind === "leaf") {
     const stats = leafStats.get(pathKey);
-    return [
-      createRenderNode(
-        "bottle",
-        [
-          "Embouteillage",
-          `Sucre ${formatRange(stats.sugarMin, stats.sugarMax)} g/L`,
-          `Alcool ${formatRange(stats.alcoholMin, stats.alcoholMax)}%`,
-          `Acidité ${formatRange(stats.acidityMin, stats.acidityMax)}`,
-          `Tanins ${formatRange(stats.tanninsMin, stats.tanninsMax)}`
-        ],
-        node.output,
-        currentDepth
-      )
-    ];
+    const bottle = createRenderNode(
+      "bottle",
+      [
+        "Embouteillage",
+        `Sucre ${formatRange(stats.sugarMin, stats.sugarMax)} g/L`,
+        `Alcool ${formatRange(stats.alcoholMin, stats.alcoholMax)}%`,
+        `Acidité ${formatRange(stats.acidityMin, stats.acidityMax)}`,
+        `Tanins ${formatRange(stats.tanninsMin, stats.tanninsMax)}`
+      ],
+      node.output,
+      currentDepth
+    );
+    bottle.example = stats.example;
+    return [bottle];
   }
 
   if (node.kind === "invalid") {
@@ -583,7 +597,7 @@ function computeBounds(nodes) {
   return { minX, minY, maxX, maxY };
 }
 
-function buildGraphForGroup(group) {
+export function buildGraphForGroup(group) {
   renderNodeCounter = 0;
   if (!group) {
     return { nodes: [], edges: [], viewBox: "0 0 1200 800" };

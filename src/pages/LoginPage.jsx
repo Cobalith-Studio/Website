@@ -1,3 +1,4 @@
+import { usePreferences } from "../components/grappe/Preferences";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
@@ -6,6 +7,7 @@ const MAX_EMAIL_LENGTH = 320;
 const MAX_PASSWORD_LENGTH = 1024;
 
 export default function LoginPage() {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -33,12 +35,16 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: normalizedEmail,
-      password
-    });
-    setIsSubmitting(false);
-
+    let signInError;
+    try {
+      ({ error: signInError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password
+      }));
+    } catch {
+      setError("Le serveur ne répond pas. Réessayez dans un instant.");
+      return;
+    } finally { setIsSubmitting(false); }
     if (signInError) {
       setError("Connexion impossible. Vérifie l'email et le mot de passe.");
       return;
@@ -49,19 +55,18 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="section page-intro auth-page">
-      <div className="panel auth-panel">
-        <p className="section-kicker">Espace équipe</p>
-        <h1>Connexion</h1>
-        <p>Accès réservé aux comptes validés par Cobalith Studio.</p>
+    <section className="sign-in">
+      <div className="login-form">
+        <h1>{t("Espace équipe")}</h1>
+        <p>{t("Accès réservé aux comptes validés par Cobalith Studio.")}</p>
 
         {!isSupabaseConfigured ? (
-          <p className="auth-alert auth-alert--error">Supabase n'est pas encore configuré dans .env.local.</p>
+          <p className="auth-alert auth-alert--error">{t("Connexion désactivée dans cet aperçu local.")}</p>
         ) : null}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
-            <span>Email</span>
+            <span>{t("Email")}</span>
             <input
               type="email"
               value={email}
@@ -72,7 +77,7 @@ export default function LoginPage() {
             />
           </label>
           <label>
-            <span>Mot de passe</span>
+            <span>{t("Mot de passe")}</span>
             <input
               type="password"
               value={password}
@@ -83,15 +88,15 @@ export default function LoginPage() {
             />
           </label>
 
-          {error ? <p className="auth-alert auth-alert--error">{error}</p> : null}
-          {message ? <p className="auth-alert auth-alert--success">{message}</p> : null}
+          {error ? <p role="alert" className="auth-alert auth-alert--error">{t(error)}</p> : null}
+          {message ? <p role="status" className="auth-alert auth-alert--success">{t(message)}</p> : null}
 
-          <button className="button button-primary" type="submit" disabled={isSubmitting || !isSupabaseConfigured}>
-            {isSubmitting ? "Connexion..." : "Se connecter"}
+          <button className="primary" type="submit" disabled={isSubmitting || !isSupabaseConfigured}>
+            {t(isSubmitting ? "Connexion..." : "Se connecter")}
           </button>
         </form>
 
-        <p className="auth-switch">Votre e-mail et votre session servent à gérer votre accès. <Link to="/confidentialite">Confidentialité & cookies</Link></p>
+        <p className="auth-switch">{t("Votre e-mail et votre session servent à gérer votre accès.")} <Link to="/confidentialite">{t("Confidentialité & cookies")}</Link></p>
       </div>
     </section>
   );

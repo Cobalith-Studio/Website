@@ -1,24 +1,27 @@
+import { usePreferences } from "../grappe/Preferences";
 import { useMemo, useState } from "react";
 import CustomSelect from "../ui/CustomSelect";
 import RadarChart from "../ui/RadarChart";
 import { createInitialSpiritsState, simulateSpirit, spiritsOptions } from "../../lib/spirits";
 
 function Gauge({ label, value, percent, helper, toneClass }) {
+  const { t } = usePreferences();
   return (
     <div className="metric-gauge">
       <div className="metric-gauge-head">
-        <span>{label}</span>
-        <strong>{value}</strong>
+        <span>{t(label)}</span>
+        <strong>{t(value)}</strong>
       </div>
       <div className="metric-gauge-track">
         <div className={`metric-gauge-fill ${toneClass}`} style={{ width: `${percent}%` }} />
       </div>
-      <small>{helper}</small>
+      <small>{t(helper)}</small>
     </div>
   );
 }
 
 export default function SpiritsSimulator() {
+  const { t } = usePreferences();
   const [state, setState] = useState(createInitialSpiritsState);
   const result = useMemo(() => simulateSpirit(state), [state]);
 
@@ -44,17 +47,18 @@ export default function SpiritsSimulator() {
     <div className="beer-simulator-grid">
       <section className="panel beer-panel beer-panel--input">
         <div className="panel-heading">
-          <p className="panel-kicker">Distillation</p>
-          <h2>Construction du spiritueux</h2>
-          <p>Matière première, fermentation, aromatisation, type d’alambic, passes, dilution, élevage, sucre et filtration façonnent le résultat.</p>
+          <p className="panel-kicker">{t("Distillation")}</p>
+          <h2>{t("De la matière première au fût")}</h2>
+
         </div>
 
+        <button className="clear-form" type="button" onClick={() => setState(createInitialSpiritsState())}>{t("Réinitialiser")}</button>
         <div className="beer-section-grid">
           <div className="beer-subpanel">
-            <h3>Matiere de depart</h3>
+            <h3>{t("Matière première")}</h3>
             <div className="field-grid">
               <label className="field">
-                <span>Base</span>
+                <span>{t("Base")}</span>
                 <CustomSelect
                   value={state.base}
                   onChange={(value) => setState((current) => ({ ...current, base: value }))}
@@ -64,7 +68,7 @@ export default function SpiritsSimulator() {
               {isMash ? (
                 <>
                   <label className="field">
-                    <span>Cereale principale</span>
+                    <span>{t("Cereale principale")}</span>
                     <CustomSelect
                       value={state.grain1}
                       onChange={(value) => setState((current) => ({ ...current, grain1: value }))}
@@ -72,7 +76,7 @@ export default function SpiritsSimulator() {
                     />
                   </label>
                   <label className="field">
-                    <span>Cereale secondaire</span>
+                    <span>{t("Cereale secondaire")}</span>
                     <CustomSelect
                       value={state.grain2}
                       onChange={(value) => setState((current) => ({ ...current, grain2: value }))}
@@ -86,10 +90,10 @@ export default function SpiritsSimulator() {
 
           {isMash ? (
             <div className="beer-subpanel">
-              <h3>Fermentation</h3>
+              <h3>{t("Fermentation")}</h3>
               <div className="field-grid">
                 <label className="field">
-                  <span>Levure</span>
+                  <span>{t("Levure")}</span>
                   <CustomSelect
                     value={state.yeast}
                     onChange={(value) => setState((current) => ({ ...current, yeast: value }))}
@@ -97,7 +101,7 @@ export default function SpiritsSimulator() {
                   />
                 </label>
                 <label className="field">
-                  <span>Temperature</span>
+                  <span>{t("Temperature")}</span>
                   <CustomSelect
                     value={state.fermentationTemp}
                     onChange={(value) => setState((current) => ({ ...current, fermentationTemp: value }))}
@@ -105,7 +109,7 @@ export default function SpiritsSimulator() {
                   />
                 </label>
                 <label className="field">
-                  <span>Duree</span>
+                  <span>{t("Duree")}</span>
                   <CustomSelect
                     value={state.fermentationDuration}
                     onChange={(value) => setState((current) => ({ ...current, fermentationDuration: value }))}
@@ -118,10 +122,10 @@ export default function SpiritsSimulator() {
 
           {showAromaticsPanel ? (
             <div className="beer-subpanel">
-              <h3>Aromatisation</h3>
+              <h3>{t("Aromatisation")}</h3>
               <div className="field-grid">
                 <label className="field">
-                  <span>Aromatise</span>
+                  <span>{t("Aromatise")}</span>
                   <CustomSelect
                     value={state.aromaMode}
                     onChange={(value) => setState((current) => ({ ...current, aromaMode: value }))}
@@ -130,7 +134,7 @@ export default function SpiritsSimulator() {
                 </label>
                 {showBotanicals ? (
                   <label className="field">
-                    <span>Methode d'extraction</span>
+                    <span>{t("Methode d'extraction")}</span>
                     <CustomSelect
                       value={state.aromaTechnique}
                       onChange={(value) => setState((current) => ({ ...current, aromaTechnique: value }))}
@@ -145,10 +149,10 @@ export default function SpiritsSimulator() {
                     <button
                       key={id}
                       type="button"
-                      className={`chip${state.botanicals.includes(id) ? " is-selected" : ""}`}
+                      aria-pressed={state.botanicals.includes(id)} className={`chip${state.botanicals.includes(id) ? " is-selected" : ""}`}
                       onClick={() => toggleBotanical(id)}
                     >
-                      {option.label}
+                      {t(option.label)}
                     </button>
                   ))}
                 </div>
@@ -157,10 +161,10 @@ export default function SpiritsSimulator() {
           ) : null}
 
           <div className="beer-subpanel">
-            <h3>Distillation et elevage</h3>
+            <h3>{t("Distillation et élevage")}</h3>
             <div className="field-grid">
               <label className="field">
-                <span>Alambic</span>
+                <span>{t("Alambic")}</span>
                 <CustomSelect
                   value={state.still}
                   onChange={(value) => setState((current) => ({ ...current, still: value }))}
@@ -168,7 +172,7 @@ export default function SpiritsSimulator() {
                 />
               </label>
               <label className="field">
-                <span>1ere passe</span>
+                <span>{t("1ere passe")}</span>
                 <CustomSelect
                   value={state.pass1}
                   onChange={(value) => setState((current) => ({ ...current, pass1: value }))}
@@ -177,7 +181,7 @@ export default function SpiritsSimulator() {
               </label>
               {showSecondPass ? (
                 <label className="field">
-                  <span>2e passe</span>
+                  <span>{t("2e passe")}</span>
                   <CustomSelect
                     value={state.pass2}
                     onChange={(value) => setState((current) => ({ ...current, pass2: value }))}
@@ -186,7 +190,7 @@ export default function SpiritsSimulator() {
                 </label>
               ) : null}
               <label className="field">
-                <span>Alcool vise</span>
+                <span>{t("Alcool vise")}</span>
                 <CustomSelect
                   value={state.dilution}
                   onChange={(value) => setState((current) => ({ ...current, dilution: value }))}
@@ -194,7 +198,7 @@ export default function SpiritsSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Vieillissement</span>
+                <span>{t("Vieillissement")}</span>
                 <CustomSelect
                   value={state.aging}
                   onChange={(value) => setState((current) => ({ ...current, aging: value }))}
@@ -203,7 +207,7 @@ export default function SpiritsSimulator() {
               </label>
               {showCask ? (
                 <label className="field">
-                  <span>Contenant</span>
+                  <span>{t("Contenant")}</span>
                   <CustomSelect
                     value={state.cask}
                     onChange={(value) => setState((current) => ({ ...current, cask: value }))}
@@ -212,7 +216,7 @@ export default function SpiritsSimulator() {
                 </label>
               ) : null}
               <label className="field">
-                <span>Ajout de sucre</span>
+                <span>{t("Ajout de sucre")}</span>
                 <CustomSelect
                   value={state.sweetness}
                   onChange={(value) => setState((current) => ({ ...current, sweetness: value }))}
@@ -220,7 +224,7 @@ export default function SpiritsSimulator() {
                 />
               </label>
               <label className="field">
-                <span>Filtration</span>
+                <span>{t("Filtration")}</span>
                 <CustomSelect
                   value={state.filtration}
                   onChange={(value) => setState((current) => ({ ...current, filtration: value }))}
@@ -234,35 +238,35 @@ export default function SpiritsSimulator() {
 
       <section className="panel beer-panel beer-panel--result">
         <div className="panel-heading">
-          <p className="panel-kicker">Resultat</p>
-          <h2>{result.type}</h2>
-          <p>{result.style}</p>
+          <p className="panel-kicker">{t("Résultat")}</p>
+          <h2>{t(result.type)}</h2>
+          <p>{t(result.style)}</p>
         </div>
 
-        <div className="beer-result-grid">
+        <div className="beer-result-grid brew-output">
           <div className="result-card beer-result-card">
             <dl className="metric-list">
-              <div><dt>Alcool</dt><dd>{result.alcohol}</dd></div>
-              <div><dt>Sucre</dt><dd>{result.sugar}</dd></div>
-              <div><dt>Couleur</dt><dd>{result.color}</dd></div>
-              <div><dt>Profil</dt><dd>{result.profile[0] ?? "Net"}</dd></div>
+              <div><dt>{t("Alcool")}</dt><dd>{result.alcohol}</dd></div>
+              <div><dt>{t("Sucre")}</dt><dd>{t(result.sugar)}</dd></div>
+              <div><dt>{t("Couleur")}</dt><dd>{t(result.color)}</dd></div>
+              <div><dt>{t("Profil")}</dt><dd>{t(result.profile[0] ?? "Net")}</dd></div>
             </dl>
           </div>
 
           <div className="result-card beer-result-card">
-            <Gauge label="Puissance" value={result.alcohol} percent={result.gauges.alcohol.percent} helper={result.gauges.alcohol.label} toneClass="metric-gauge-fill--alcohol" />
-            <Gauge label="Elevage" value={spiritsOptions.aging[state.aging].label} percent={result.gauges.age.percent} helper={result.gauges.age.label} toneClass="metric-gauge-fill--ibu" />
+            <Gauge label={t("Puissance")} value={result.alcohol} percent={result.gauges.alcohol.percent} helper={result.gauges.alcohol.label} toneClass="metric-gauge-fill--alcohol" />
+            <Gauge label={t("Elevage")} value={spiritsOptions.aging[state.aging].label} percent={result.gauges.age.percent} helper={result.gauges.age.label} toneClass="metric-gauge-fill--ibu" />
           </div>
 
           <div className="result-card beer-result-card">
-            <RadarChart title="Carte sensorielle" items={result.radar} accentClass="radar-card--spirit" fill={false} />
+            <RadarChart title={t("Carte sensorielle")} items={result.radar} accentClass="radar-card--spirit" fill={false} />
           </div>
 
           <div className="result-card beer-result-card profile-card">
-            <h3>Profil aromatique</h3>
+            <h3>{t("Profil aromatique")}</h3>
             <div className="profile-pill-grid">
               {result.profile.map((item) => (
-                <span className="profile-pill" key={item}>{item}</span>
+                <span className="profile-pill" key={item}>{t(item)}</span>
               ))}
             </div>
           </div>
