@@ -18,7 +18,7 @@ async function test(browser, assets, width) {
     viewport:{width, height:width===390 ? 844 : 900}, locale:"fr-FR",
     serviceWorkers:"block", reducedMotion:"reduce", colorScheme:width===390 ? "light" : "dark"
   });
-  const calls = [], errors = [];
+  const calls = [], errors = [], links = [];
   let mode = "denied";
   const headers = {
     "access-control-allow-origin":site,
@@ -36,6 +36,10 @@ async function test(browser, assets, width) {
     if (url.pathname.includes("/sign/")) return send({signedURL:"/mock-invoice"});
     if (url.pathname.endsWith("/mock-invoice")) return route.fulfill({body:"Fake document",contentType:"text/html"});
     if (url.pathname.endsWith("/admin_records")) {
+      if (url.searchParams.get("collection") === "eq.team_links") {
+        links.push([method, url.searchParams.get("id")]);
+        return send([{id:"sillage",payload:{url:"https://sillage.example/"}}]);
+      }
       if (method === "GET") return send([{id:expense.id,payload:expense}]);
       calls.push(method);
       if (mode === "denied") return send({code:"42501",message:"Simulated refusal"},403);
@@ -57,6 +61,11 @@ async function test(browser, assets, width) {
   try {
     await page.goto(site+"/#/equipe/budget");
     const find = s => page.locator(s);
+    const external = find('nav a[href="https://sillage.example/"]');
+    await external.waitFor();
+    assert.equal(await external.getAttribute("target"),"_blank");
+    assert.equal(await external.getAttribute("rel"),"noopener noreferrer");
+    assert.deepEqual(links,[["GET","eq.sillage"]]);
     const [tab] = await Promise.all([context.waitForEvent("page"),find(".budget-invoice-link").click()]);
     await tab.waitForURL("**/mock-invoice");
     assert.equal(await tab.evaluate(() => window.opener),null);
@@ -98,8 +107,7 @@ async function run() {
     root:resolve(__dirname,".."), configFile:false, publicDir:false, envFile:false, plugins:[react()],
     logLevel:"error", define:{
       "import.meta.env.VITE_SUPABASE_URL":JSON.stringify(api),
-      "import.meta.env.VITE_SUPABASE_ANON_KEY":JSON.stringify("fake"),
-      "import.meta.env.VITE_SILLAGE_BOARD_URL":"null"
+      "import.meta.env.VITE_SUPABASE_ANON_KEY":JSON.stringify("fake")
     }, build:{write:false}
   });
   const assets = new Map();

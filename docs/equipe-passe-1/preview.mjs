@@ -21,7 +21,10 @@ const plugin = {
     if (id.endsWith("/src/admin/adminCloudStorage.js")) return `
       import {data} from "/docs/equipe-passe-1/examples.js";
       export async function fetchAdminCollection(c){return {ok:true,records:data[c]||[]}}
-      export async function fetchAdminRecord(c,id){return {ok:true,record:data[c]?.find(x=>x.id===id)}}
+      export async function fetchAdminRecord(c,id){
+        if(c==="team_links" && id==="sillage")return {ok:true,record:{url:${JSON.stringify(VITE_SILLAGE_BOARD_URL||"")}}}
+        return {ok:true,record:data[c]?.find(x=>x.id===id)}
+      }
       export async function saveAdminCollection(c,records){data[c]=records;return {ok:true}}
       export async function saveAdminRecord(c,r){
         const list=data[c]||[];
@@ -50,7 +53,7 @@ const plugin = {
     if (id.endsWith("/src/admin/useStoredAdminData.js")) return read(id).replaceAll("Synchronisé","En mémoire");
     if (id.endsWith("/src/components/layout/TeamLayout.jsx")) return read(id)
       .replace('t("Déconnexion")','t("Retour au site")')
-      .replace("<Outlet />",'<Outlet /><footer className="preview-only" lang="fr">Démo locale · Données fictives · Modifications en mémoire</footer>');
+      .replace("<Outlet context={{sillage}} />",'<Outlet context={{sillage}} /><footer className="preview-only" lang="fr">Démo locale · Données fictives · Modifications en mémoire</footer>');
   }
 };
 const built = await build({

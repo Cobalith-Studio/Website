@@ -1,9 +1,8 @@
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { PHASE_OPTIONS, STATUS_CONFIG } from "../../admin/adminConfig";
 import { useStoredAdminPreferences, useStoredAssets, useStoredBudgetEntries } from "../../admin/useStoredAdminData";
-import { sillage } from "../../admin/sillage";
 import { useAudience } from "../../analytics/useAudience";
 import { normalizeEntry } from "./Budget";
 import { Icon } from "../../components/grappe/Artwork";
@@ -22,6 +21,7 @@ function Week({ days }) {
 }
 
 export default function AdminDashboard() {
+  const { sillage } = useOutletContext();
   const { t, lang, quantity, formatCurrency } = usePreferences();
   const amount = entries => formatCurrency(entries.reduce((sum, item) => sum + Number(item.amount || 0), 0));
   const [assets, , sync] = useStoredAssets();
@@ -99,11 +99,12 @@ export default function AdminDashboard() {
         <section>
           <h2>{t("Kanban")}</h2>
           <div className="board-links">
+            {sillage === undefined && <span role="status">{t("Chargement…")}</span>}
             {sillage && <a className="action" href={sillage} target="_blank" rel="noopener noreferrer"
               title={t("Ouvrir Sillage dans un nouvel onglet")}>{t("Ouvrir Sillage")} <span aria-hidden="true">↗</span></a>}
-            <Link className={sillage ? "legacy-board" : "action"} to="/equipe/kanban">
+            {sillage !== undefined && <Link className={sillage ? "legacy-board" : "action"} to="/equipe/kanban">
               {t(sillage ? "Tableau d’origine · Supabase" : "Tableau du studio")} <Icon name="go"/>
-            </Link>
+            </Link>}
           </div>
         </section>
       </div>
