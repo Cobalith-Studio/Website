@@ -82,7 +82,6 @@ const LEGACY_CATEGORY_MAP = {
   misc: "assets_graphics"
 };
 
-const formatCurrency = (value) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
 
 const formatFileSize = (size) => {
   const value = Number(size) || 0;
@@ -224,7 +223,7 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
 }
 
 function EntryForm({ entry, entries, onClose, onSave }) {
-  const { t } = usePreferences();
+  const { t, lang, formatCurrency } = usePreferences();
   const [form, setForm] = useState(() => normalizeEntry(entry));
   const [invoiceFile, setInvoiceFile] = useState(null);
   const [previewInvoice, setPreviewInvoice] = useState(null);
@@ -498,7 +497,7 @@ function BudgetStatCard({ label, value, sub, tone, icon: Icon }) {
 }
 
 function EntryRow({ entry, entries, onEdit, onDelete }) {
-  const { t, quantity } = usePreferences();
+  const { t, quantity, lang, formatCurrency } = usePreferences();
   const normalizedEntry = normalizeEntry(entry);
   const expenseLookup = useMemo(() => new Map(entries.map(normalizeEntry).filter((item) => item.type === "expense").map((item) => [item.id, item])), [entries]);
   const category = ALL_CATEGORIES[normalizedEntry.category] || EXPENSE_CATEGORIES.assets_graphics;
@@ -538,7 +537,7 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
         </span>
         <span className="budget-row-meta">
           <span>{t(category.label)}</span>
-          {normalizedEntry.date ? <span>{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString("fr-FR")}</span> : null}
+          {normalizedEntry.date ? <span>{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString(lang)}</span> : null}
           {normalizedEntry.invoice_path ? (
             <button className="budget-invoice-link" type="button" onClick={openInvoice}>
               {t("Facture")} <Download aria-hidden="true" />
@@ -586,7 +585,7 @@ function FilterButton({ active, onClick, children }) {
 }
 
 function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
-  const { t } = usePreferences();
+  const { t, lang, formatCurrency } = usePreferences();
   const normalizedEntry = normalizeEntry(entry);
   const category = ALL_CATEGORIES[normalizedEntry.category] || EXPENSE_CATEGORIES.assets_graphics;
   const status = ALL_STATUSES[normalizedEntry.status] || EXPENSE_STATUSES.planned;
@@ -632,7 +631,7 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
 }
 
 export default function Budget() {
-  const { t, quantity } = usePreferences();
+  const { t, quantity, lang, formatCurrency } = usePreferences();
   const [params] = useSearchParams();
   const [entries, setEntries, sync] = useStoredBudgetEntries();
   const [query, setQuery] = useState("");

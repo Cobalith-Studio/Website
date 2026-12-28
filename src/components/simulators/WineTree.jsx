@@ -60,7 +60,7 @@ function Bottle({ node, context, number, isOpen, toggle }) {
   const { t, lang } = usePreferences();
   const { example, lines, output } = node;
   const list = values => values.map(t).join(lang === "zh" ? "、" : ", ");
-  const decimal = value => (lang === "fr" || lang === "ru" ? value.replaceAll(".",",") : value).replace("-", "–");
+  const decimal = value => (["fr","ru","es","de"].includes(lang) ? value.replaceAll(".",",") : value).replace("-", "–");
   return <>
     <button className="wine-outcome" type="button" aria-expanded={isOpen} onClick={toggle}>
       <span className="outcome-title">

@@ -196,3 +196,51 @@ export function Activity({ matrix }) {
     <div className="scale"><span>{t("Heure locale")}</span> 0 <i/> {max}</div>
   </section>;
 }
+
+export function Screens({rows}) {
+  const {t,lang} = usePreferences();
+  const order = ["≤375","376–430","431–768","769–1024","1025–1440","1441–1920",">1920"];
+  const widths = rows.slice().sort((a,b) => order.indexOf(a.label)-order.indexOf(b.label));
+  const peak = Math.max(...widths.map(r=>r.value));
+  const total = sum(rows);
+  return <section className="screen-mix">
+    <h3>{t("Largeurs d’écran")}</h3><div className="readout">{t("Largeur en pixels")}</div>
+    <div className="screen-bars">{widths.map(({label,value})=>
+      <div key={label} className={value === peak ? "most" : ""}>
+        <div><i style={{height:100*value/peak+"%"}}><b>{number(value,lang)}</b></i></div>
+        <span>{labelOf(t,label).replace("–","–\u200b")}</span><small>{pct(value,total,lang)}</small>
+      </div>)}</div>
+  </section>;
+}
+
+export function Connections({rows}) {
+  const { t, lang } = usePreferences();
+  const total = sum(rows);
+  const cells = Array.from({length:100},(_,i) => {
+    let count = (i+.5)*total/100;
+    return rows.findIndex(row=>(count-=row.value)<0);
+  });
+  return <section className="connection-mix">
+    <h3>{t("Connexions")}</h3><div className="readout">{t("Débit estimé par le navigateur")}</div>
+    <div className="connection-body">
+      <div className="tiles" aria-hidden="true">{cells.map((index,i)=><i key={i} style={{background:swatch(index)}}/>)}</div>
+      <ul>{rows.map(({label,value},i)=><li key={label}>
+        <span><i style={{background:swatch(i)}}/>{labelOf(t,label)}</span>
+        <b>{number(value,lang)}</b><span>{pct(value,total,lang)}</span>
+      </li>)}</ul>
+    </div>
+  </section>;
+}
+
+export function Systems({rows}) {
+  const {t,lang}=usePreferences();
+  const total=sum(rows);
+  return <section className="platform-plot">
+    <h3>{t("Systèmes")}</h3>
+    <div className="readout">{t("Répartition des vues")}</div>
+    <ul>{rows.map(({label,value},i)=><li key={label}>
+      <span>{labelOf(t,label)}</span><div aria-hidden="true"><i style={{width:100*value/total+"%",background:swatch(i),color:swatch(i)}}/></div>
+      <b>{number(value,lang)}</b><span>{pct(value,total,lang)}</span>
+    </li>)}</ul>
+  </section>;
+}

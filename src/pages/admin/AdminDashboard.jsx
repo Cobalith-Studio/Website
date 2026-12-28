@@ -8,11 +8,10 @@ import { useAudience } from "../../analytics/useAudience";
 import { normalizeEntry } from "./Budget";
 import { Icon } from "../../components/grappe/Artwork";
 
-const currency = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-const amount = entries => currency.format(entries.reduce((sum, item) => sum + Number(item.amount || 0), 0));
 
 export default function AdminDashboard() {
-  const { t, quantity } = usePreferences();
+  const { t, quantity, formatCurrency } = usePreferences();
+  const amount = entries => formatCurrency(entries.reduce((sum, item) => sum + Number(item.amount || 0), 0));
   const [assets, , sync] = useStoredAssets();
   const [settings, saveSettings, prefs] = useStoredAdminPreferences();
   const [entries, , budget] = useStoredBudgetEntries();

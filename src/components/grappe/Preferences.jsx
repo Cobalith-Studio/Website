@@ -4,7 +4,7 @@ import messages from "./messages.json";
 
 const Preferences = createContext(null);
 export const usePreferences = () => useContext(Preferences);
-export const languages = { fr: "Français", en: "English", ru: "Русский", zh: "中文" };
+export const languages = { fr: "Français", en: "English", ru: "Русский", zh: "中文", de: "Deutsch", es: "Español" };
 export const themes = { dark: "Sombre", light: "Clair", system: "Système" };
 
 function useChoice(name, options, fallback) {
@@ -45,16 +45,18 @@ export function PreferencesProvider({ children, team = false }) {
   }, [lang]);
 
   const skin = theme === "system" ? (dark ? "dark" : "light") : theme;
-  const index = ["en", "ru", "zh", "fr"].indexOf(lang);
+  const index = ["en", "ru", "zh", "fr", "de", "es"].indexOf(lang);
   const t = (text) => {
     if (typeof text !== "string") return text;
     const value = messages[text]?.[index];
     if (value) return value;
     return text.split(/( \/ | \+ |, | · | → |[()])/).map(part => messages[part]?.[index] ?? part).join("");
   };
+  const euros = new Intl.NumberFormat(lang,{style:"currency",currency:"EUR"});
+  const formatCurrency = value => euros.format(Number(value)||0);
   const quantity = (key, value) => plural(lang, key, value);
   return (
-    <Preferences.Provider value={{ skin, setTheme, lang, setLang, t, quantity }}>
+    <Preferences.Provider value={{ skin, setTheme, lang, setLang, t, quantity, formatCurrency }}>
       <div className={team ? "office" : "grappe"} lang={lang} data-skin={skin}>{children}</div>
     </Preferences.Provider>
   );

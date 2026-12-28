@@ -1,5 +1,187 @@
 // Reading editions of the studio's provisional French copy. Keep the source alongside.
 export const editions = {
+  de: {
+  "date": "26. September 2026",
+  "draft": "Arbeitsentwurf",
+  "notice": "Cobalith Studio befindet sich in Gründung. Identität, Registrierung, Anschrift, Telefon, Mailanbieter und Speicherfristen der Protokolle sind vorläufig. Dies ist eine gekürzte Übersetzung des französischen Entwurfs.",
+  "source": "Vollständiger französischer Entwurf",
+  "titles": [
+    "Impressum",
+    "Nutzungsbedingungen",
+    "Datenschutz und Cookies"
+  ],
+  "sections": [
+    [
+      [
+        "Herausgeber und redaktionelle Verantwortung",
+        "Der Einzelunternehmer hinter Cobalith Studio veröffentlicht cobalithstudio.fr und verantwortet die Inhalte. Name, Pariser Anschrift, Telefon, Register- und Umsatzsteuerangaben sind noch zu bestätigen."
+      ],
+      [
+        "Hosting",
+        "GitHub Pages stellt die öffentliche Seite bereit. Für Konten, Datenbanken und Dateien betreibt das Studio einen eigenen Supabase-Server in Frankreich. Die Kontaktdaten des Hostings sind vorläufig."
+      ],
+      [
+        "Inhalte und Rechte",
+        "Die Website zeigt Millésime, den Entwicklungsstand und drei Simulatoren. Texte, Grafiken, Software, Ton, Logos, Spielelemente und Marken gehören dem Studio oder den jeweiligen Rechteinhabern. Außerhalb gesetzlicher Ausnahmen ist eine Nutzungserlaubnis nötig."
+      ],
+      [
+        "Links und Hinweise",
+        "Dritte betreiben externe Dienste. Melde Fehler, Rechtsverletzungen oder unangemessene Inhalte mit Seitenadresse und Einzelheiten an das Studio."
+      ]
+    ],
+    [
+      [
+        "Geltung",
+        "Mit dem Besuch akzeptierst du die aktuellen Bedingungen. Sie können sich mit Projekt, Diensten und Vorschriften ändern."
+      ],
+      [
+        "Spiel und Zeitplan",
+        "Millésime ist ein Mehrspieler-Aufbauspiel über Wein, Bier und Spirituosen in Frankreich. Bilder, Funktionen und Spielbalance können sich ändern. Der Zeitplan nennt Ziele ohne Angebot oder Garantie für Termine und Funktionen."
+      ],
+      [
+        "Simulatoren",
+        "Sie vereinfachen Abläufe für das Spiel. Ergebnisse ersetzen weder Fachberatung noch eine Anleitung zur Getränkeherstellung."
+      ],
+      [
+        "Teambereich",
+        "Konten brauchen eine ausdrückliche Freigabe. Halte Angaben aktuell und Zugangsdaten geheim. Melde verdächtige Zugriffe umgehend. Umgehung von Schutzmaßnahmen, unerlaubte Tests, Zugriff auf fremde Daten, Schadcode, Überlastung, Massendownloads und Missbrauch können zur Sperrung oder Löschung führen."
+      ],
+      [
+        "Kauf und Hilfe",
+        "Steam ist als einziger Shop vorgesehen. Für Kauf, Zahlung, Rechnung, digitale Lieferung, Erstattung und Hilfe gelten die Steam-Regeln. Das Studio nimmt hier keine Zahlungen an."
+      ],
+      [
+        "Rechte und Verfügbarkeit",
+        "Persönliche, nicht gewerbliche Ansicht ist erlaubt. Weitere Rechte verbleiben bei den Inhabern. Trotz Schutzmaßnahmen sind Wartung und Ausfälle möglich. Zwingende Verbraucherrechte bleiben bestehen."
+      ],
+      [
+        "Recht",
+        "Es gilt französisches Recht. Wende dich für eine gütliche Einigung an das Studio. Gesetzliche Zuständigkeiten und Verbraucherschutz gelten weiterhin."
+      ]
+    ],
+    [
+      [
+        "Verantwortlicher und Daten",
+        "Der Einzelunternehmer hinter Cobalith Studio in Paris ist verantwortlich. E-Mails umfassen Absender, Nachrichten und Anhänge. Konten umfassen E-Mail, technische ID, Zugangsstatus, Rolle, Daten und Sitzung. Supabase verarbeitet Passwörter ohne Klartextzugriff des Studios. Mitglieder speichern Aufgaben, Notizen, Budgets, Dateien und Metadaten."
+      ],
+      [
+        "Zwecke und Grundlagen",
+        "Antworten und Nachverfolgung beruhen auf berechtigten Interessen oder vorvertraglichen Maßnahmen. Konten und interne Werkzeuge dienen Vereinbarungen mit Mitgliedern und der Sicherheit. Protokolle können IP, Zeit und Anfrage zur Sicherung des Betriebs im berechtigten Interesse enthalten."
+      ],
+      [
+        "Optionale Statistik",
+        "Nur mit Zustimmung werden Seiten, Titel, Einstieg, Herkunftsdomain, Kampagne, pseudonyme Besucher- und Sitzungskennungen, Zeit, Aktivität, Lesetiefe, Gerät, Browser, System, Breitenklasse, Sprache, Zeitzone, Verbindung, LCP und CLS erfasst. Ausgeschlossen sind IP, vollständige Browserkennung, Kontoidentität, Formulareingaben, volle URLs und Fingerabdrücke. Kein Verkauf, keine Werbung oder seitenübergreifende Verknüpfung."
+      ],
+      [
+        "Empfänger",
+        "Berechtigte Personen, der französische Supabase-Server, GitHub Pages und der Mailanbieter verarbeiten die nötigen Daten. Übermittlungen außerhalb des EWR erfordern dokumentierte DSGVO-Garantien."
+      ],
+      [
+        "Speicherdauer",
+        "Nachrichten verbleiben bis drei Jahre nach letztem Kontakt im Archiv, vorbehaltlich rechtlicher Erfordernisse oder Streitfälle. Nach Ende der Nutzung werden Konten in angemessener Frist gelöscht oder archiviert. Projektdaten folgen Projekt-, Nachweis- und Sicherheitsbedarf. Kennungen laufen nach 13 Monaten ohne automatische Verlängerung ab, Ereignisse nach 25 Monaten. Protokollfristen sind offen, Sicherungen rotieren."
+      ],
+      [
+        "Speicher und Zustimmung",
+        "Zustimmung und Ablehnung werden sechs Monate unter cobalith.cookie-preferences gespeichert. Schließen oder Weitersurfen gilt nicht als Zustimmung. Supabase speichert die gewünschte Sitzung lokal bis zur Abmeldung. Du kannst jederzeit widerrufen. Das beendet die Erfassung und löscht Browserkennungen. Vorhandene Statistiken folgen den genannten Fristen."
+      ],
+      [
+        "Rechte und Sicherheit",
+        "Wende dich für Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, gegebenenfalls Übertragbarkeit oder Sicherheitsmeldungen an das Studio. Beschwerden sind bei der CNIL möglich. Zugriffskontrolle, Verschlüsselung und Sicherungen mindern Risiken. Bei verlinkten Diensten gelten deren Regeln."
+      ]
+    ]
+  ]
+},
+  es: {
+  "date": "26 de septiembre de 2026",
+  "draft": "Borrador",
+  "notice": "Cobalith Studio está en proceso de creación. La identidad, el registro, la dirección, el teléfono, el proveedor de correo y los plazos de conservación de registros son provisionales. Traducción abreviada del borrador francés.",
+  "source": "Borrador completo en francés",
+  "titles": [
+    "Aviso legal",
+    "Condiciones de uso",
+    "Privacidad y cookies"
+  ],
+  "sections": [
+    [
+      [
+        "Editor y responsable editorial",
+        "El empresario individual que opera como Cobalith Studio publica cobalithstudio.fr y asume la responsabilidad editorial. Quedan por confirmar su nombre, domicilio en París, teléfono, registro e IVA."
+      ],
+      [
+        "Alojamiento",
+        "GitHub Pages aloja la web pública. El estudio gestiona su propio servidor Supabase en Francia para cuentas, bases de datos y archivos. Los datos de contacto del alojamiento son provisionales."
+      ],
+      [
+        "Contenidos y propiedad intelectual",
+        "El sitio presenta Millésime, su desarrollo y tres simuladores. Textos, ilustraciones, software, audio, logotipos, elementos de juego y marcas pertenecen al estudio o a sus titulares. Fuera de las excepciones legales, su reutilización requiere permiso."
+      ],
+      [
+        "Enlaces y avisos",
+        "Los servicios externos los gestionan terceros. Para notificar errores, infracciones o contenido inadecuado, envía al estudio la dirección y los detalles."
+      ]
+    ],
+    [
+      [
+        "Ámbito",
+        "Al navegar aceptas las condiciones actuales, que pueden cambiar según el proyecto, los servicios y la normativa."
+      ],
+      [
+        "Juego y calendario",
+        "Millésime es un juego de gestión multijugador sobre vino, cerveza y destilados en Francia. Imágenes, funciones y equilibrio pueden cambiar. El calendario indica objetivos sin ofrecer garantías comerciales, de fechas ni de funciones."
+      ],
+      [
+        "Simuladores",
+        "Simplifican procesos reales para experimentar en el juego. Los resultados no constituyen asesoramiento profesional ni instrucciones de elaboración de bebidas."
+      ],
+      [
+        "Acceso del equipo",
+        "Las cuentas requieren aprobación expresa. Mantén tus datos al día y tus credenciales en privado. Avisa de accesos sospechosos. Eludir controles, realizar pruebas sin permiso, acceder a datos ajenos, introducir código malicioso, sobrecargar servicios, extraer datos en masa o abusar del servicio puede provocar la suspensión o eliminación de la cuenta."
+      ],
+      [
+        "Compras y asistencia",
+        "Steam es la única tienda prevista. Sus reglas rigen las compras, pagos, facturas, entrega digital, reembolsos y asistencia. El estudio no cobra en esta web."
+      ],
+      [
+        "Derechos y disponibilidad",
+        "Puedes consultar los contenidos para uso personal sin fines comerciales. Los demás derechos siguen en manos de sus titulares. Puede haber mantenimiento e interrupciones pese a las precauciones. Se mantienen los derechos obligatorios del consumidor."
+      ],
+      [
+        "Legislación",
+        "Se aplica la ley francesa. Contacta con el estudio para buscar una solución amistosa. Se respetan la jurisdicción legal y las garantías del consumidor."
+      ]
+    ],
+    [
+      [
+        "Responsable y datos",
+        "El empresario individual de Cobalith Studio en París es responsable del tratamiento. El correo incluye remitente, mensajes y adjuntos. Las cuentas incluyen correo, identificador técnico, acceso, rol, fechas y sesión. Supabase gestiona las contraseñas sin que el estudio las vea en claro. Los miembros almacenan tareas, notas, presupuestos, archivos y metadatos."
+      ],
+      [
+        "Fines y bases jurídicas",
+        "Las respuestas y el seguimiento se basan en intereses legítimos o medidas precontractuales. Las cuentas y herramientas internas sirven a los acuerdos con los miembros y a la seguridad. Los registros pueden incluir IP, hora y solicitud por interés legítimo en la seguridad y la fiabilidad."
+      ],
+      [
+        "Estadísticas opcionales",
+        "Solo con permiso se registran páginas, títulos, entrada, dominio de procedencia, campañas, identificadores seudónimos de visitante y sesión, hora, interacción, desplazamiento, dispositivo, navegador, sistema, intervalo de ancho, idioma, zona horaria, conexión, LCP y CLS. Se excluyen IP, agente de usuario íntegro, identidad de cuenta, formularios, URL completas y huellas digitales. Los datos no se venden ni se usan para publicidad o seguimiento entre sitios."
+      ],
+      [
+        "Destinatarios",
+        "El personal autorizado, el servidor Supabase en Francia, GitHub Pages y el proveedor de correo tratan los datos necesarios. Las transferencias fuera del EEE requieren garantías documentadas conforme al RGPD."
+      ],
+      [
+        "Conservación",
+        "La correspondencia se archiva hasta tres años tras el último contacto, salvo obligaciones legales o litigios. Las cuentas inactivas se eliminan o archivan en un plazo razonable. Los registros del proyecto se conservan según las necesidades del proyecto, prueba y seguridad. Los identificadores caducan a los 13 meses sin renovación automática y los eventos a los 25. Falta fijar el plazo de los registros. Las copias rotan."
+      ],
+      [
+        "Almacenamiento y consentimiento",
+        "La aceptación o el rechazo se guardan seis meses en cobalith.cookie-preferences. Cerrar o navegar no implica consentimiento. Supabase conserva la sesión solicitada localmente hasta que la cierres. Puedes cambiar de decisión en cualquier momento. Retirar el permiso detiene la recogida y elimina los identificadores del navegador. Se mantienen los plazos de los datos anteriores."
+      ],
+      [
+        "Derechos y seguridad",
+        "Contacta con el estudio para acceder, rectificar, borrar, limitar, oponerte, solicitar la portabilidad cuando proceda o notificar un incidente. Puedes reclamar ante la CNIL. Los controles de acceso, el cifrado y las copias reducen los riesgos. Los servicios enlazados aplican sus propias políticas."
+      ]
+    ]
+  ]
+},
   en: {
     date: "26 September 2026",
     draft: "Working draft",

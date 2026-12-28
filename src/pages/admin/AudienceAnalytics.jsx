@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
 import { useAudience } from "../../analytics/useAudience";
-import { Activity, Devices, Distribution, Histogram, Trend } from "./AudienceCharts";
+import { Connections, Screens, Systems, Activity, Devices, Distribution, Histogram, Trend } from "./AudienceCharts";
 import "../../styles/audience.css";
 
 const groups = ["Parcours", "Provenance", "Appareils"];
@@ -61,9 +61,9 @@ function Details({ group, stats }) {
   </div>;
   return <div className="reports">
     <Distribution title="Navigateurs" rows={stats.browsers} type="stack"/>
-    <Distribution title="Systèmes" rows={stats.systems} type="bars"/>
-    <Distribution title="Largeurs d’écran" rows={stats.viewports}/>
-    <Distribution title="Connexions" rows={stats.connections}/>
+    <Systems rows={stats.systems}/>
+    <Screens rows={stats.viewports}/>
+    <Connections rows={stats.connections}/>
   </div>;
 }
 

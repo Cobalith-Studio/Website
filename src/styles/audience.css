@@ -172,3 +172,29 @@
   .office .audience .device-ring>div {font-size:10px}
   .office .audience .device-ring strong {font-size:18px}
 }
+
+.office .audience :is(.platform-plot,.screen-mix,.connection-mix) .readout {margin:5px 0 16px}
+.office .audience .platform-plot li {grid-template-columns: minmax(70px,22%) 1fr 3em 4.7em; align-items:center;gap:12px;padding:10px 0}
+.office .audience .platform-plot li span:last-child {grid-column:4}
+.office .audience .platform-plot li b {text-align:right}
+.office .audience .platform-plot li div {height:2px;background:var(--line)}
+.office .audience .platform-plot li div i {position:relative;display:block;height:2px;border-radius:0}
+.office .audience .platform-plot li div i:after {content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.office .audience .screen-bars {display:flex;gap:5px;margin-top:33px;text-align:center;font-size:12px}
+.office .audience .screen-bars>div {flex:1;min-width:0;display:grid;grid-template-rows:105px 1fr auto;gap:6px;overflow-wrap:anywhere}
+.office .audience .screen-bars>div>div {border-bottom:1px solid var(--line);display:flex;align-items:end;justify-content:center}
+.office .audience .screen-bars i {position:relative;background:var(--series1);width:72%;max-width:62px;font-style:normal}
+.office .audience .screen-bars .most i {background:var(--series0)}
+.office .audience .screen-bars b {position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%)}
+.office .audience .connection-body {display:flex;align-items:center;gap:clamp(14px,4vw,70px)}
+.office .audience .tiles {width:min(38%,170px);display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(2px,.3vw,4px)}
+.office .audience .tiles i {aspect-ratio:1;border-radius:2px}
+.office .audience .connection-body li {grid-template-columns:1fr auto 5em;gap:6px;padding:10px 0}
+.office .audience .connection-body li span:last-child {grid-column:auto}
+@media(max-width:540px){
+  .office .audience .connection-body li {grid-template-columns:1fr auto;gap:2px}
+  .office .audience .connection-body li span:last-child {grid-column:2}
+  .office .audience .screen-bars {gap:2px;font-size:11px}
+  .office .audience .screen-bars small {font-size:10px}
+  .office .audience .platform-plot li {gap:8px;grid-template-columns:78px 1fr 2.8em 3.9em}
+}
