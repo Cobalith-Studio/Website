@@ -9,7 +9,8 @@
   --series3:#745485;--series4:#405e81;--series5:#72782d;
 }
 .office .audience .work-title {margin-bottom:23px}
-.office .audience .work-title p {font-size:14px}
+.office .audience .work-title p {font-size:14px;text-wrap:pretty}
+.office .audience .range-delta {display:inline-block}
 .office .audience h2 {margin:0;font-size:clamp(26px,2.2vw,36px)}
 .office .audience h3 {margin:0;font-weight:650;letter-spacing:-.02em}
 .office .audience .figures {
@@ -26,6 +27,7 @@
 }
 .office .audience small {font-size:12px;letter-spacing:0;font-weight:650;white-space:nowrap;color:var(--muted)}
 .office .audience .up {color:var(--series1)}
+.office[data-skin=light] .audience .up {color:#175646}
 .office .audience .down {color:var(--danger)}
 .office .audience .period-info,.office .audience .plot-header {
   display:flex;gap:9px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap

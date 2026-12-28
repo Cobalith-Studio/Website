@@ -304,3 +304,39 @@
   .office .overview .completion {gap:5px 8px;font-size:13px}
   .office .overview .completion strong {font-size:34px}
 }
+
+/* Feedback stays with the action when the form scrolls on a phone. */
+.office .admin-shell p.write-error,.office .budget-row-error {color:var(--danger);font-size:14px;line-height:1.45;margin:0;flex-basis:100%;text-align:left;overflow-wrap:anywhere}
+.office .save-shortcut {display:none}
+@media (min-width:800px) and (hover:hover) {
+  .office .save-shortcut {display:inline;font:500 12px GrappeManrope,sans-serif;letter-spacing:0;border-left:1px solid currentColor;padding-left:9px;margin-left:2px}
+}
+.office .budget-row .budget-missing-invoice-label[data-planned=true] {color:var(--muted)}
+.office .overview-grid .status-list strong {white-space:nowrap}
+.office .overview-grid .status-list a>span {min-width:0;overflow-wrap:anywhere}
+.office .overview-grid .status-list a>.icon {flex:none}
+.office .kanban-icon-button,.office .kanban-sort-direction {padding:0;min-width:40px;display:inline-flex;align-items:center;justify-content:center}
+.office :is(.kanban-icon-button,.kanban-sort-direction)>svg {flex:none;width:18px;height:18px}
+.office .kanban-card-head>button {display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin:-8px -7px -6px 0}
+.office .kanban-card-head>button svg {width:16px;height:16px}
+.office .kanban-card .kanban-tag {font-size:12px}
+.office .kanban-card-description {text-wrap:pretty}
+
+/* Confirmation uses the same book surface as the record it describes. */
+.office .admin-delete-body {background:var(--wash);gap:14px;border:0;border-radius:4px;padding:14px}
+.office .admin-modal .admin-delete-icon {color:var(--danger);background:none;width:24px;height:24px}
+.office .admin-modal .admin-delete-copy strong {color:var(--ink);font-size:17px}
+.office .admin-modal .admin-delete-copy :is(span,em),.office .admin-modal .admin-modal-subtitle {color:var(--muted)}
+.office .admin-delete-copy,.office .admin-delete-meta,.office .admin-modal-head>div {min-width:0;overflow-wrap:anywhere}
+.office .admin-delete-meta {align-items:baseline;color:var(--muted);gap:8px;flex-wrap:wrap}
+.office .admin-delete-meta :is(.budget-status,.admin-badge) {padding:0;border:0;background:none;color:var(--ink)}
+.office .admin-button--danger {color:var(--danger);border-color:currentColor;font-weight:700}
+.office .admin-button--danger:hover {background:var(--danger);border-color:transparent;color:var(--paper)}
+.office .admin-modal-backdrop button:disabled {opacity:.65;cursor:wait}
+
+@media(max-width:700px) {
+  .office .ledger-totals {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+  .office .ledger-totals h2 small {display:block;margin:4px 0 0;line-height:1.35}
+  .office .ledger-totals strong {max-width:39vw;text-align:right;overflow-wrap:anywhere}
+  .office .ledger-totals h2 {overflow-wrap:anywhere}
+}

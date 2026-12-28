@@ -1,6 +1,6 @@
 import { budgetBreakdown } from "../../admin/budgetBreakdown";
 import { usePreferences } from "../../components/grappe/Preferences";
-import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
+import TeamDialog, { DraftProvider, SaveShortcut, useDraft } from "../../components/layout/TeamDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToolView } from "../../components/layout/useToolView";
@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   Clock,
-  Download,
+  ExternalLink,
   Eye,
   FileText,
   Filter,
@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { createBudgetInvoiceSignedUrl, deleteBudgetInvoice, uploadBudgetInvoice } from "../../admin/adminCloudStorage";
 import { createAdminId } from "../../admin/adminStorage";
-import { useDeleteStoredBudgetEntry, useStoredBudgetEntries } from "../../admin/useStoredAdminData";
+import { useStoredBudgetEntries } from "../../admin/useStoredAdminData";
 import KanbanDatePicker from "../../components/kanban/KanbanDatePicker";
 
 const EXPENSE_CATEGORIES = {
@@ -183,7 +183,7 @@ function InvoicePreviewModal({ invoice, onClose, onOpenBrowser }) {
           </div>
           <div className="budget-invoice-modal-actions">
             <button type="button" onClick={onOpenBrowser} aria-label={t("Ouvrir dans le navigateur")}>
-              <Download aria-hidden="true" />
+              <ExternalLink aria-hidden="true" />
             </button>
             <button type="button" onClick={onClose} aria-label={t("Fermer")}>
               <X aria-hidden="true" />
@@ -224,6 +224,23 @@ function InvoiceUploader({ file, form, error, isRequired, onFileChange, onRemove
   );
 }
 
+// Reserve the tab during the click, before the async URL request. Never replace the ledger.
+async function openDocument(getUrl, t) {
+  const tab = window.open("about:blank", "_blank");
+  if (!tab) return t("Autorisez les fenêtres pour ouvrir la facture.");
+  tab.opener = null;
+  try {
+    tab.document.title = t("Chargement…");
+    const url = await getUrl();
+    if (!url) throw new Error();
+    if (!tab.closed) tab.location.replace(url);
+    return "";
+  } catch {
+    tab.close();
+    return t("Facture inaccessible. Réessayez.");
+  }
+}
+
 function EntryForm({ entry, entries, onClose:leave, onSave }) {
   const { t, lang, formatCurrency } = usePreferences();
   const [form, setForm] = useState(() => normalizeEntry(entry));
@@ -231,7 +248,8 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
   const [previewInvoice, setPreviewInvoice] = useState(null);
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
-  const {onClose, confirmation} = useDraft(form, leave, isSaving, invoiceFile);
+  const {onClose, confirmation, finish} = useDraft(form, leave, isSaving, invoiceFile);
+  const uploaded = useRef(null);
 
   const categories = getCategoriesForType(form.type);
   const isPersonalCapital = form.type === "income" && form.category === "personal_capital";
@@ -304,23 +322,24 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
 
     try {
       const url = await createBudgetInvoiceSignedUrl(form.invoice_path);
-      if (url) setPreviewInvoice({ url, name: form.invoice_name || "Facture PDF", isLocal: false });
-    } catch (error) {
-      setErrors((current) => ({ ...current, invoice: error.message || "Facture inaccessible." }));
+      if (!url) throw new Error();
+      setPreviewInvoice({ url, name: form.invoice_name || "Facture PDF", isLocal: false });
+    } catch {
+      setErrors(current => ({ ...current, invoice:"Facture inaccessible. Réessayez." }));
     }
   }
 
   async function openInvoiceInBrowser() {
-    if (invoiceFile) {
-      window.open(URL.createObjectURL(invoiceFile), "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    try {
-      const url = await createBudgetInvoiceSignedUrl(form.invoice_path);
-      if (url) window.open(url, "_blank", "noopener,noreferrer");
-    } catch (error) {
-      setErrors((current) => ({ ...current, invoice: error.message || "Facture inaccessible." }));
+    const message = await openDocument(() => {
+      if (previewInvoice) return previewInvoice.url;
+      if (!invoiceFile) return createBudgetInvoiceSignedUrl(form.invoice_path);
+      const url = URL.createObjectURL(invoiceFile);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return url;
+    }, t);
+    if (message) {
+      closePreview();
+      setErrors(current => ({ ...current, invoice:message }));
     }
   }
 
@@ -338,6 +357,7 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
   }, [previewInvoice]);
 
   async function handleSave() {
+    if (isSaving) return;
     const nextErrors = {};
     if (!form.label.trim()) nextErrors.label = "Intitulé requis.";
     if (form.amount === "" || !Number.isFinite(Number(form.amount))) nextErrors.amount = "Montant requis.";
@@ -348,8 +368,12 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
 
     setIsSaving(true);
     try {
-      const invoiceData = invoiceFile ? await uploadBudgetInvoice(invoiceFile, form.id) : {};
-      onSave({
+      // Reuse a completed upload if the record write failed and the user retries.
+      if (invoiceFile && uploaded.current?.file !== invoiceFile) {
+        uploaded.current = { file:invoiceFile, data:await uploadBudgetInvoice(invoiceFile, form.id) };
+      }
+      const invoiceData = invoiceFile ? uploaded.current.data : {};
+      const saved = await onSave({
         ...form,
         ...invoiceData,
         label: form.label.trim(),
@@ -357,14 +381,19 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
         vendor: isPersonalCapital ? "" : form.vendor,
         financed_expense_ids: isPersonalCapital ? form.financed_expense_ids : []
       });
-    } catch (error) {
-      setErrors({ invoice: error.message || "Upload de la facture impossible." });
+      if (saved) finish();
+      else {
+        setErrors({ save:true });
+        setIsSaving(false);
+      }
+    } catch {
+      setErrors({ invoice:"Échec de l’envoi du PDF. Vérifiez le fichier et réessayez." });
       setIsSaving(false);
     }
   }
 
   return (
-    <TeamDialog label={t("Écriture du budget")} onDismiss={onClose} busy={isSaving} onSave={handleSave} errors={errors}>
+    <TeamDialog label={t("Écriture du budget")} onDismiss={onClose} busy={isSaving} recordId={entry?.id} onSave={handleSave} errors={errors}>
       <div className="budget-modal">
         <div className="budget-modal-head">
           <h2>{t(entry ? "Modifier l'entrée" : "Nouvelle entrée")}</h2>
@@ -373,7 +402,7 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
           </button>
         </div>
 
-        <div className="budget-form">
+        <div className="budget-form" inert={isSaving ? "" : undefined}>
           <SegmentedOptions
             label={t("Type")}
             value={form.type}
@@ -470,8 +499,9 @@ function EntryForm({ entry, entries, onClose:leave, onSave }) {
         </div>
 
         <div className="budget-modal-actions">
+          {errors.save && <p className="write-error" role="alert">{t("Enregistrement refusé. Votre saisie est conservée. Réessayez.")}</p>}
           <button className="admin-button admin-button--primary" type="button" aria-keyshortcuts="Control+S Meta+S" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? <Upload aria-hidden="true" /> : <Save aria-hidden="true" />} {t(isSaving ? "Enregistrement..." : (entry ? "Enregistrer" : "Créer"))}
+            {isSaving ? <Upload aria-hidden="true" /> : <Save aria-hidden="true" />} {t(isSaving ? "Enregistrement..." : (entry ? "Enregistrer" : "Créer"))} <SaveShortcut />
           </button>
           <button className="admin-button" type="button" onClick={onClose} disabled={isSaving}>{t("Annuler")}</button>
         </div>
@@ -517,22 +547,11 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
   async function openInvoice(event) {
     event.stopPropagation();
     setInvoiceError("");
-    const invoiceWindow = window.open("", "_blank", "noopener,noreferrer");
-    try {
-      const url = await createBudgetInvoiceSignedUrl(normalizedEntry.invoice_path);
-      if (url && invoiceWindow) {
-        invoiceWindow.location.href = url;
-      } else if (url) {
-        window.location.href = url;
-      }
-    } catch (error) {
-      if (invoiceWindow) invoiceWindow.close();
-      setInvoiceError(error.message || "Facture inaccessible.");
-    }
+    setInvoiceError(await openDocument(() => createBudgetInvoiceSignedUrl(normalizedEntry.invoice_path), t));
   }
 
   return (
-    <article className={`budget-row ${isMissingInvoice ? "is-missing-invoice" : ""}`} onClick={event => {
+    <article data-record={normalizedEntry.id} className={`budget-row ${isMissingInvoice ? "is-missing-invoice" : ""}`} onClick={event => {
       event.currentTarget.querySelector(".edit-name").focus({preventScroll:true});
       onEdit(normalizedEntry);
     }}>
@@ -546,18 +565,21 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
           <span className="entry-category">{t(category.label)}</span>
           {normalizedEntry.date ? <span className="entry-date">{new Date(`${normalizedEntry.date}T00:00:00`).toLocaleDateString(lang)}</span> : null}
           {normalizedEntry.invoice_path ? (
-            <button className="budget-invoice-link" type="button" onClick={openInvoice}>
-              {t("Facture")} <Download aria-hidden="true" />
+            <button className="budget-invoice-link" aria-label={t("Facture") + " · " + normalizedEntry.label} type="button" onClick={openInvoice}>
+              {t("Facture")} <ExternalLink aria-hidden="true" />
             </button>
           ) : isMissingInvoice ? (
-            <span className="budget-missing-invoice-label"><AlertTriangle aria-hidden="true"/>{t("Sans facture")}</span>
+            <span className="budget-missing-invoice-label" title={t("Dépenses sans facture")} data-planned={normalizedEntry.status==="planned"}>
+                {normalizedEntry.status==="planned" ? <Clock aria-hidden="true"/> : <AlertTriangle aria-hidden="true"/>}
+                {t(normalizedEntry.status==="planned" ? "À venir" : "Sans facture")}
+              </span>
           ) : null}
           {financedExpenses.length ? (
             <span className="budget-financed-summary">
               {t("Finance")} {financedExpenses.length} {quantity("expense", financedExpenses.length)} · {formatCurrency(financedExpenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0))}
             </span>
           ) : null}
-          {invoiceError ? <span className="budget-row-error">{invoiceError}</span> : null}
+          {invoiceError ? <span role="alert" className="budget-row-error">{invoiceError}</span> : null}
           {normalizedEntry.notes ? <span className="entry-notes">{normalizedEntry.notes}</span> : null}
         </span>
       </span>
@@ -574,7 +596,7 @@ function EntryRow({ entry, entries, onEdit, onDelete }) {
             event.stopPropagation();
             onDelete(normalizedEntry);
           }}
-          aria-label={t("Supprimer")}
+          aria-label={t("Supprimer") + " · " + normalizedEntry.label}
         >
           <Trash2 aria-hidden="true" />
         </button>
@@ -591,7 +613,7 @@ function FilterButton({ active, onClick, children }) {
   );
 }
 
-function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
+function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting, error }) {
   const { t, lang, formatCurrency } = usePreferences();
   const normalizedEntry = normalizeEntry(entry);
   const category = ALL_CATEGORIES[normalizedEntry.category] || EXPENSE_CATEGORIES.assets_graphics;
@@ -604,9 +626,9 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
         <div className="admin-modal-head">
           <div>
             <h2>{t("Supprimer l'entrée")}</h2>
-            <span className="admin-modal-subtitle">{t("Cette action retire l'entrée du cloud.")}</span>
+            <span className="admin-modal-subtitle">{t(normalizedEntry.invoice_path ? "Cette suppression inclut la facture jointe." : "Cette suppression est définitive.")}</span>
           </div>
-          <button type="button" onClick={onCancel} aria-label={t("Fermer")}>
+          <button type="button" onClick={onCancel} disabled={isDeleting} aria-label={t("Fermer")}>
             <X aria-hidden="true" />
           </button>
         </div>
@@ -627,6 +649,7 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
           </span>
         </div>
         <div className="admin-modal-actions">
+          {error && <p role="alert" className="write-error">{t("Suppression non confirmée. Réessayez.")}</p>}
           <button className="admin-button admin-button--danger" type="button" onClick={onConfirm} disabled={isDeleting}>
             <Trash2 aria-hidden="true" /> {t(isDeleting ? "Suppression..." : "Supprimer")}
           </button>
@@ -640,8 +663,9 @@ function DeleteBudgetEntryDialog({ entry, onCancel, onConfirm, isDeleting }) {
 export default function Budget() {
   const { t, quantity, lang, formatCurrency } = usePreferences();
   const {params, option, update, query, setQuery} = useToolView();
-  const [entries, setEntries, sync] = useStoredBudgetEntries();
-  const deleteStoredBudgetEntry = useDeleteStoredBudgetEntry();
+  const [entries, storage, sync] = useStoredBudgetEntries();
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [cleanupFailed, setCleanupFailed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState(null);
   const [isDeletingEntry, setIsDeletingEntry] = useState(false);
@@ -686,33 +710,30 @@ export default function Budget() {
   const showingSubset = filterType !== "all" || Boolean(query.trim());
   const ready = sync.status !== "loading" && (sync.status !== "error" || normalizedEntries.length > 0);
 
-  function saveEntry(form) {
-    if (editingEntry) {
-      setEntries((current) => current.map((entry) => entry.id === editingEntry.id ? { ...entry, ...form } : entry));
-      if (editingEntry.invoice_path && editingEntry.invoice_path !== form.invoice_path) {
-        deleteBudgetInvoice(editingEntry.invoice_path);
-      }
-    } else {
-      setEntries((current) => [{ ...form, id: form.id || createAdminId("budget") }, ...current]);
-    }
-    closeEditor();
+  async function releaseInvoice(entry) {
+    const path = entry?.invoice_path;
+    if (!path || entries.some(row => row.id !== entry.id && row.invoice_path === path)) return;
+    try {
+      if (!(await deleteBudgetInvoice(path)).ok) setCleanupFailed(true);
+    } catch { setCleanupFailed(true); }
   }
 
-  async function deleteEntry(id) {
-    const entry = normalizedEntries.find((item) => item.id === id);
-    setEntries((current) => current.filter((entry) => entry.id !== id));
-    if (entry?.invoice_path) {
-      await deleteBudgetInvoice(entry.invoice_path);
-    }
-    await deleteStoredBudgetEntry(id);
+  async function saveEntry(form) {
+    const record = entries.find(item => item.id === form.id);
+    if (!await storage.put({ ...record, ...form })) return false;
+    if (editingEntry?.invoice_path !== form.invoice_path) await releaseInvoice(editingEntry);
+    return true;
   }
 
   async function confirmDeleteEntry() {
-    if (!entryToDelete) return;
+    if (!entryToDelete || isDeletingEntry) return;
     setIsDeletingEntry(true);
-    await deleteEntry(entryToDelete.id);
+    setDeleteFailed(false);
+    if (await storage.remove(entryToDelete.id)) {
+      await releaseInvoice(entryToDelete);
+      setEntryToDelete(null);
+    } else setDeleteFailed(true);
     setIsDeletingEntry(false);
-    setEntryToDelete(null);
   }
 
   return (
@@ -737,6 +758,7 @@ export default function Budget() {
           </div>
         </header>
 
+        {cleanupFailed && <p className="write-error" role="alert">{t("Mise à jour enregistrée. La suppression de l’ancien PDF reste à vérifier.")}</p>}
         {params.has("item") && !editingEntry && sync.status==="synced" &&
           <p role="alert">{t("Fiche introuvable")} <button className="clean" onClick={closeEditor}>{t("Fermer")}</button></p>}
         {sync.status==="loading" && <div className="budget-pending" aria-hidden="true" />}
@@ -745,7 +767,7 @@ export default function Budget() {
           <BudgetStatCard label={t("Total recettes")} value={formatCurrency(totalIncome)} tone="green" icon={TrendingUp} />
           <BudgetStatCard label={t("Solde prévisionnel")} value={formatCurrency(balance)} tone={balance >= 0 ? "green" : "red"} icon={Wallet} />
           <BudgetStatCard onFilter={() => openEntries("due")} active={filterType==="due"} label={t("À payer")} value={formatCurrency(planned)} sub={`${normalizedEntries.filter((entry) => entry.status === "planned").length} ${quantity("entry", normalizedEntries.filter(entry => entry.status === "planned").length)}`} tone="amber" icon={Clock} />
-          <BudgetStatCard onFilter={() => openEntries("invoice")} active={filterType==="invoice"} label={t("Factures manquantes")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
+          <BudgetStatCard onFilter={() => openEntries("invoice")} active={filterType==="invoice"} label={t("Dépenses sans facture")} value={missingInvoices} sub={missingInvoices ? "Entrées à compléter" : "Suivi complet"} tone={missingInvoices ? "red" : "green"} icon={AlertTriangle} />
           <BudgetStatCard label={t("Capital à rembourser")} value={formatCurrency(personalCapitalDue)} sub="Capital personnel non remboursé" tone="amber" icon={RotateCcw} />
         </section>}
 
@@ -761,6 +783,9 @@ export default function Budget() {
 
         {ready && (showingSubset || view === "chart") && <section className="ledger-totals" aria-live="polite">
           <h2>{t(plot.income ? "Recettes affichées" : "Dépenses affichées")}
+            {filterType === "invoice" && filteredEntries.length>0 && <small>
+              {t("Payé")} {filteredEntries.filter(row => row.status==="paid").length} · {t("Planifié")} {filteredEntries.filter(row => row.status==="planned").length}
+            </small>}
             {!plot.income && filteredEntries.some(row => row.status==="cancelled") && <small>{t("Hors annulations")}</small>}
           </h2>
           <strong>{formatCurrency(plot.total)}</strong>
@@ -787,7 +812,7 @@ export default function Budget() {
         {filteredEntries.length ? (
           <section className="budget-list">
             {filteredEntries.map((entry) => (
-              <EntryRow key={entry.id} entry={entry} entries={normalizedEntries} onEdit={() => update({item:entry.id})} onDelete={setEntryToDelete} />
+              <EntryRow key={entry.id} entry={entry} entries={normalizedEntries} onEdit={() => update({item:entry.id})} onDelete={item => {setDeleteFailed(false);setEntryToDelete(item);}} />
             ))}
           </section>
         ) : (
@@ -800,10 +825,12 @@ export default function Budget() {
       </div>
 
       {creating || editingEntry ? (
-        <EntryForm key={editingEntry?.id || "create"} entry={editingEntry} entries={normalizedEntries} onClose={closeEditor} onSave={saveEntry} />
+        <DraftProvider>
+          <EntryForm key={editingEntry?.id || "create"} entry={editingEntry} entries={normalizedEntries} onClose={closeEditor} onSave={saveEntry} />
+        </DraftProvider>
       ) : null}
       {entryToDelete ? (
-        <DeleteBudgetEntryDialog entry={entryToDelete} onCancel={() => setEntryToDelete(null)} onConfirm={confirmDeleteEntry} isDeleting={isDeletingEntry} />
+        <DeleteBudgetEntryDialog entry={entryToDelete} onCancel={() => setEntryToDelete(null)} onConfirm={confirmDeleteEntry} isDeleting={isDeletingEntry} error={deleteFailed} />
       ) : null}
     </main>
   );

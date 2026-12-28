@@ -119,7 +119,7 @@ export default function KanbanCard({ card, priorities, tags, onEdit, onDelete, o
         <button
           type="button"
           data-quickedit="true"
-          aria-label={t("Supprimer")}
+          aria-label={t("Supprimer") + " · " + card.title}
           onClick={(event) => {
             event.stopPropagation();
             onDelete(card.id);

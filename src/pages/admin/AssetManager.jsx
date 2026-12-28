@@ -1,6 +1,6 @@
 import { usePreferences } from "../../components/grappe/Preferences";
 import { Choice } from "../../components/ui/CustomSelect";
-import TeamDialog, { useDraft } from "../../components/layout/TeamDialog";
+import TeamDialog, { DraftProvider, SaveShortcut, useDraft } from "../../components/layout/TeamDialog";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToolView } from "../../components/layout/useToolView";
@@ -30,7 +30,7 @@ import {
 } from "../../admin/adminConfig";
 import { uploadAdminSprite } from "../../admin/adminCloudStorage";
 import { createAdminId } from "../../admin/adminStorage";
-import { useDeleteStoredAsset, useStoredAssets } from "../../admin/useStoredAdminData";
+import { useStoredAssets } from "../../admin/useStoredAdminData";
 
 const CATEGORIES_ALL = ["Toutes", ...ASSET_CATEGORIES];
 const STATUSES_ALL = ["Tous", "missing", "found_pack", "temporary", "done"];
@@ -130,7 +130,9 @@ function AssetForm({ asset, onClose:leave, onSave }) {
   );
   const [errors, setErrors] = useState({});
   const [uploading, setUploading] = useState(false);
-  const {onClose, confirmation} = useDraft(form, leave, uploading);
+  const [saving, setSaving] = useState(false);
+  const busy = uploading || saving;
+  const {onClose, confirmation, finish} = useDraft(form, leave, busy);
 
   function updateField(key, value) {
     setErrors(current => ({ ...current, [key]: undefined, ...(key === "status" ? { pack_url: undefined } : {}) }));
@@ -141,7 +143,8 @@ function AssetForm({ asset, onClose:leave, onSave }) {
     setForm((current) => ({ ...current, ...fields }));
   }
 
-  function handleSave() {
+  async function handleSave() {
+    if (busy) return;
     const nextErrors = {};
     if (!form.name_en.trim()) nextErrors.name_en = "Nom requis.";
     if (!form.milestone) nextErrors.milestone = "Jalon requis.";
@@ -149,11 +152,16 @@ function AssetForm({ asset, onClose:leave, onSave }) {
     if (form.pack_url !== asset?.pack_url && form.pack_url?.trim() && !/^https?:\/\/[^\s]+$/i.test(form.pack_url.trim())) nextErrors.pack_url = "Utilisez une adresse commençant par https:// ou http://.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    onSave(form);
+    setSaving(true);
+    if (await onSave(form)) finish();
+    else {
+      setSaving(false);
+      setErrors({ save:true });
+    }
   }
 
   return (
-    <TeamDialog label={t("Fiche de l’asset")} onDismiss={onClose} onSave={handleSave} errors={errors} busy={uploading}>
+    <TeamDialog label={t("Fiche de l’asset")} onDismiss={onClose} onSave={handleSave} errors={errors} busy={busy} recordId={asset?.id}>
       <div className="admin-modal asset-editor">
         <div className="admin-modal-head">
           <h2>{t(asset ? "Modifier l'asset" : "Nouvel asset")}</h2>
@@ -162,7 +170,7 @@ function AssetForm({ asset, onClose:leave, onSave }) {
           </button>
         </div>
 
-        <div className="admin-form-grid">
+        <div className="admin-form-grid" inert={saving ? "" : undefined}>
           <label>
             <span>{t("Nom anglais *")}</span>
             <input aria-invalid={!!errors.name_en} aria-describedby={errors.name_en ? "error-name" : undefined} value={form.name_en} onChange={(event) => updateField("name_en", event.target.value)} placeholder={t("ex: Basket Press")} />
@@ -226,8 +234,9 @@ function AssetForm({ asset, onClose:leave, onSave }) {
         </div>
 
         <div className="admin-modal-actions">
-          <button className="admin-button admin-button--primary" type="button" aria-keyshortcuts="Control+S Meta+S" onClick={handleSave} disabled={uploading}>
-            <Save aria-hidden="true" /> {t(asset ? "Enregistrer" : "Créer")}
+          {errors.save && <p className="write-error" role="alert">{t("Enregistrement refusé. Votre saisie est conservée. Réessayez.")}</p>}
+          <button className="admin-button admin-button--primary" type="button" aria-keyshortcuts="Control+S Meta+S" onClick={handleSave} disabled={busy}>
+            <Save aria-hidden="true" /> {t(saving ? "Enregistrement..." : asset ? "Enregistrer" : "Créer")} <SaveShortcut />
           </button>
           <button className="admin-button" type="button" onClick={onClose}>{t("Annuler")}</button>
         </div>
@@ -263,7 +272,7 @@ function AssetRow({ asset, order, onEdit, onDuplicate, onDelete }) {
   }
   const link = hasPack ? <a className="admin-pack-link" href={asset.pack_url} target="_blank" rel="noopener noreferrer"
     onClick={event => event.stopPropagation()}>{asset.pack_name || "Pack"} <ExternalLink aria-hidden="true" /></a> : asset.pack_name;
-  return <article ref={row} className="admin-row" data-expanded={expanded} onKeyDown={event => {
+  return <article ref={row} data-record={asset.id} className="admin-row" data-expanded={expanded} onKeyDown={event => {
     if (expanded && event.key === "Escape") collapse();
   }}>
     <div className="asset-line" onClick={event => {
@@ -324,10 +333,11 @@ function AssetGroup({ group, items, children }) {
   </section>;
 }
 
-function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
-  const { t } = usePreferences();
+function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting, error }) {
+  const { t, lang } = usePreferences();
   const status = STATUS_CONFIG[asset.status] ?? STATUS_CONFIG.missing;
   const StatusIcon = status.icon;
+  const [name, translation] = lang === "fr" ? [asset.name_fr, asset.name_en] : [asset.name_en, asset.name_fr];
 
   return (
     <TeamDialog label={t("Supprimer un asset")} onDismiss={onCancel} busy={isDeleting}>
@@ -335,9 +345,9 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
         <div className="admin-modal-head">
           <div>
             <h2>{t("Supprimer l'asset")}</h2>
-            <span className="admin-modal-subtitle">{t("Cette action retire l'asset du cloud.")}</span>
+            <span className="admin-modal-subtitle">{t("Cette suppression est définitive.")}</span>
           </div>
-          <button type="button" onClick={onCancel} aria-label={t("Fermer")}>
+          <button type="button" onClick={onCancel} disabled={isDeleting} aria-label={t("Fermer")}>
             <X aria-hidden="true" />
           </button>
         </div>
@@ -347,8 +357,8 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
           </span>
           <div className="admin-delete-copy">
             <span>{t("Asset sélectionné")}</span>
-            <strong>{asset.name_en}</strong>
-            {asset.name_fr ? <em>{asset.name_fr}</em> : null}
+            <strong>{name || translation}</strong>
+            {name && translation && name !== translation && <em>{translation}</em>}
           </div>
         </div>
         <div className="admin-delete-meta">
@@ -358,6 +368,7 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
           </span>
         </div>
         <div className="admin-modal-actions">
+          {error && <p role="alert" className="write-error">{t("Suppression non confirmée. Réessayez.")}</p>}
           <button className="admin-button admin-button--danger" type="button" onClick={onConfirm} disabled={isDeleting}>
             <Trash2 aria-hidden="true" /> {t(isDeleting ? "Suppression..." : "Supprimer")}
           </button>
@@ -371,8 +382,9 @@ function DeleteAssetDialog({ asset, onCancel, onConfirm, isDeleting }) {
 export default function AssetManager() {
   const { t } = usePreferences();
   const {params, option, update, query:search, setQuery:setSearch} = useToolView();
-  const [assets, setAssets, sync] = useStoredAssets();
-  const deleteStoredAsset = useDeleteStoredAsset();
+  const [assets, storage, sync] = useStoredAssets();
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const order = option("sort", ["name_fr", "name_en"]);
   const missing = option("missing", ["", "icon_name", "pack_url", "name_fr"]);
   const filterCat = option("category", CATEGORIES_ALL);
@@ -419,16 +431,9 @@ export default function AssetManager() {
   const done = scope.filter((asset) => asset.status === "done").length;
   const progress = scope.length ? Math.round((done / scope.length) * 100) : 0;
 
-  function saveAsset(form) {
-    if (editingAsset) {
-      setAssets((current) => current.map((asset) => asset.id === editingAsset.id ? { ...asset, ...form } : asset));
-    } else {
-      setAssets((current) => [{ ...form, id: form.id ?? createAdminId("asset") }, ...current]);
-    }
-    closeEditor();
-  }
-
-  function duplicateAsset(asset) {
+  async function duplicateAsset(asset) {
+    if (copyStatus === "saving") return;
+    setCopyStatus("saving");
     const nextAsset = {
       ...asset,
       id: createAdminId("asset"),
@@ -437,20 +442,15 @@ export default function AssetManager() {
       icon_path: asset.icon_path ?? ""
     };
 
-    setAssets((current) => [nextAsset, ...current]);
+    setCopyStatus(await storage.put(nextAsset) ? "" : "error");
   }
 
   async function confirmDeleteAsset() {
-    if (!deletingAsset) return;
-
+    if (!deletingAsset || isDeleting) return;
     setIsDeleting(true);
-    const result = await deleteStoredAsset(deletingAsset.id);
-
-    if (result.ok) {
-      setAssets((current) => current.filter((asset) => asset.id !== deletingAsset.id));
-      setDeletingAsset(null);
-    }
-
+    setDeleteFailed(false);
+    if (await storage.remove(deletingAsset.id)) setDeletingAsset(null);
+    else setDeleteFailed(true);
     setIsDeleting(false);
   }
 
@@ -464,13 +464,14 @@ export default function AssetManager() {
           <span className="admin-page-icon admin-tool-icon--blue"><Package aria-hidden="true" /></span>
           <div>
             <h1>{t("Inventaire des assets")}</h1>
-            <p role={sync.status === "error" ? "alert" : "status"}>{filtered.length} {t("sur")} {assets.length} {t("assets ·")} {t(sync.label)}</p>
+            <p role={sync.status === "error" ? "alert" : "status"}>{filtered.length} {t("sur")} {scope.length} {t("assets ·")} {filterMilestone !== "all" && <>{t(MILESTONE_CONFIG[filterMilestone].fullLabel)} · </>}{t(copyStatus==="saving" ? "Sauvegarde…" : sync.label)}</p>
           </div>
           <button className="admin-button admin-button--primary admin-head-action" type="button" disabled={sync.status !== "synced"} onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" /> {t("Nouvel asset")}
           </button>
         </header>
 
+        {copyStatus==="error" && <p className="write-error" role="alert">{t("Échec de la sauvegarde")}</p>}
         {params.has("item") && !editingAsset && sync.status==="synced" &&
           <p role="alert">{t("Fiche introuvable")} <button className="clean" onClick={closeEditor}>{t("Fermer")}</button></p>}
         <section className="admin-progress-card">
@@ -518,7 +519,6 @@ export default function AssetManager() {
             </Choice>
           </div>
           {filteredView ? <div className="reset-filters">
-            {!expanded && filterMilestone!=="all" && <span>{t(MILESTONE_CONFIG[filterMilestone].fullLabel)}</span>}
             <button type="button" className="clean" onClick={reset}>{t("Effacer les filtres")}</button>
           </div> : null}
         </section>
@@ -538,7 +538,7 @@ export default function AssetManager() {
                     asset={asset}
                     onEdit={() => update({item:asset.id})}
                     onDuplicate={duplicateAsset}
-                    onDelete={() => setDeletingAsset(asset)}
+                    onDelete={() => {setDeleteFailed(false);setDeletingAsset(asset);}}
                   />
                 ))}
             </AssetGroup>
@@ -552,14 +552,16 @@ export default function AssetManager() {
       </div>
 
       {creating || editingAsset ? (
-        <AssetForm key={editingAsset?.id || "create"} asset={editingAsset} onClose={closeEditor} onSave={saveAsset} />
+        <DraftProvider>
+          <AssetForm key={editingAsset?.id || "create"} asset={editingAsset} onClose={closeEditor} onSave={storage.put} />
+        </DraftProvider>
       ) : null}
       {deletingAsset ? (
         <DeleteAssetDialog
           asset={deletingAsset}
           onCancel={() => setDeletingAsset(null)}
           onConfirm={confirmDeleteAsset}
-          isDeleting={isDeleting}
+          isDeleting={isDeleting} error={deleteFailed}
         />
       ) : null}
     </main>

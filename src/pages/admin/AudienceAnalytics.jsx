@@ -37,8 +37,8 @@ function Figures({ stats, previous }) {
         </dd>
       </div>;
     })}</dl>
-    <div className="period-info">
-      <span>{range(stats)}{previous && <span className="range-delta"> · {t("Comparaison à heure égale")} <span>{range(previous)}</span></span>}</span>
+    <div className="period-info" aria-live="polite">
+      <span>{range(stats)}{previous && <span className="range-delta"> {t("Comparaison à heure égale")} <span>{range(previous)}</span></span>}</span>
       <span className="recent"><i/>{t("Sessions sur 30 min")} <b>{stats.live}</b></span>
     </div>
   </>;
@@ -99,6 +99,7 @@ export default function AudienceAnalytics() {
         <Details key={group} group={group} stats={stats}/>
       </> : <p>{t("Aucune visite enregistrée sur cette période.")}</p>}
       <details className="technical"><summary>{t("Sessions et performances")}</summary>
+        <p>{t("À la sortie de la page, une visite compte comme engagée dès 10 secondes d’activité ou 50 % de défilement.")}</p>
         <p>{stats.live} {t("sessions actives sur 30 minutes ·")} {totals.sessions ? totals.bounce.toLocaleString(lang,{maximumFractionDigits:1}) : "—"} {t("% de sessions avec une seule page.")}</p>
         <p>{t("75ᵉ percentile · Affichage du contenu principal (LCP)")} {counts.lcp ? vitals.lcp.toLocaleString(lang) + " ms" : "—"} {t("· Décalages visuels (CLS)")} {counts.cls ? vitals.cls.toLocaleString(lang,{minimumFractionDigits:3}) : "—"}</p>
       </details>

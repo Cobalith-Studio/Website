@@ -17,7 +17,7 @@ function createSyncState(status, label) {
   return { status, label };
 }
 
-function useCloudCollection(collection) {
+function useCloudCollection(collection, autoSave = true) {
   const [records, setRecords] = useState([]);
   const [isCloudReady, setIsCloudReady] = useState(false);
   const [syncState, setSyncState] = useState(createSyncState("loading", "Chargement…"));
@@ -50,7 +50,7 @@ function useCloudCollection(collection) {
   }, [collection]);
 
   useEffect(() => {
-    if (!isCloudReady) return;
+    if (!isCloudReady || !autoSave) return;
     if (didHydrateCloud.current) {
       didHydrateCloud.current = false;
       return;
@@ -68,17 +68,38 @@ function useCloudCollection(collection) {
     return () => {
       isCurrent = false;
     };
-  }, [collection, records, isCloudReady]);
+  }, [collection, records, isCloudReady, autoSave]);
 
   return [records, setRecords, syncState];
 }
 
-export function useStoredAssets() {
-  return useCloudCollection("assets");
+// Assets and expenses are independent records. Wait for the write before changing the
+// visible list, and never write every other row when one record changes.
+function useRecordList(collection) {
+  const [records, setRecords, sync] = useCloudCollection(collection, false);
+  async function put(record) {
+    try {
+      const result = await saveAdminRecord(collection, record);
+      if (!result.ok) return false;
+      setRecords(list => list.some(item => item.id === record.id)
+        ? list.map(item => item.id === record.id ? record : item)
+        : [record, ...list]);
+      return true;
+    } catch { return false; }
+  }
+  async function remove(id) {
+    try {
+      const result = await deleteAdminRecord(collection, id);
+      if (!result.ok) return false;
+      setRecords(list => list.filter(item => item.id !== id));
+      return true;
+    } catch { return false; }
+  }
+  return [records, {put, remove}, sync];
 }
 
-export function useDeleteStoredAsset() {
-  return (id) => deleteAdminRecord("assets", id);
+export function useStoredAssets() {
+  return useRecordList("assets");
 }
 
 export function useStoredNotes() {
@@ -98,11 +119,7 @@ export function useDeleteStoredKanbanCard() {
 }
 
 export function useStoredBudgetEntries() {
-  return useCloudCollection("budget_entries");
-}
-
-export function useDeleteStoredBudgetEntry() {
-  return (id) => deleteAdminRecord("budget_entries", id);
+  return useRecordList("budget_entries");
 }
 
 export function useStoredKanbanSettings() {

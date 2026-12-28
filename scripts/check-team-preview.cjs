@@ -92,6 +92,33 @@ async function check(browser, url, width, height) {
     else await key("Escape");
     assert.equal(await press.getAttribute("aria-expanded"), "false");
     assert.ok(await press.evaluate(el => document.activeElement === el));
+    // Back must offer the same choice as closing a modified record with Escape.
+    await find('.workbar nav a').first().click();
+    await find(".completion").waitFor();
+    await find(".missing-links a").first().click();
+    await find("dialog[open]").waitFor();
+    await key("Escape");
+    await find(".admin-row .edit-name:focus").waitFor();
+    for (const section of ["assets", "budget"]) {
+      await find('.workbar nav a').first().click();
+      await find(".completion").waitFor();
+      if (section === "assets") await find(".missing-links a").first().click();
+      else {
+        await tool("budget");
+        await find(".budget-row .edit-name").first().click();
+      }
+      const note = find("dialog textarea").first();
+      await note.fill("Brouillon de test");
+      await page.goBack();
+      await find(".discard").waitFor();
+      await key("Escape");
+      await find(".discard").waitFor({state:"detached"});
+      assert.equal(await note.inputValue(), "Brouillon de test");
+      await page.goBack();
+      await find(".discard button").last().click();
+      await find(".completion").waitFor();
+      assert.equal(await find("dialog").count(), 0);
+    }
     assert.deepEqual(errors, []);
     console.log("OK", width, height);
   } finally {

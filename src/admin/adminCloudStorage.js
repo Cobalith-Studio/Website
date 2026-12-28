@@ -116,11 +116,13 @@ export async function deleteAdminRecord(collection, id) {
     return { ok: false, unavailable: true };
   }
 
-  const { error } = await supabase
-    .from(ADMIN_RECORDS_TABLE)
-    .delete()
-    .eq("collection", collection)
-    .eq("id", id);
+  const request = supabase.from(ADMIN_RECORDS_TABLE).delete().eq("collection", collection).eq("id", id);
+  // A row policy can yield a successful response without deleting any row.
+  const verify = collection === "assets" || collection === "budget_entries";
+  const { data, error } = await (verify ? request.select("id") : request);
+  if (!error && verify && !data?.some(row => String(row.id) === String(id))) {
+    return { ok:false, unavailable:false };
+  }
 
   if (error) {
     if (!isCloudUnavailable(error)) {

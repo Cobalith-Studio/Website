@@ -62,3 +62,9 @@ L’accord porte sur la révision de l’audience, les deux langues supplémenta
 - Les dépenses du graphique suivent les lignes actives de la sélection. Les indicateurs du projet gardent leur périmètre. Sur la démo, le filtre « À payer » affiche 57,90 € sur 150,90 €.
 - Avant défilement, l’inventaire passe de 4 à 8 lignes complètes sur PC et de 1 à 4 sur téléphone. Comparaison des deux versions dans `Equipe-Passe-3-Comparatif.html` avec 48 paires. Démo privée `Cobalith-Equipe-Passe-3.html`, planches PC et mobile, [mesures, limites et reproduction](equipe-passe-3.md).
 - Compilation et 28 tests réussis, parcours de démonstration vérifiable dans `scripts/check-team-preview.cjs`. Aucun import Sillage, aucune modification des données distantes ni publication. Validation attendue sur la densité et l’aperçu avant la passe 4 avec Impeccable.
+
+## Équipe · Passe 4 · Impeccable
+
+- Base `c5f0d76`. [Critique avant intervention](equipe-passe-4-critique.md) et [résultats de la passe](equipe-passe-4.md). Conservation des deux thèmes et de la densité. Les fenêtres de confirmation, les montants, les états et les contrôles de l’ancien Kanban ont été revus.
+- Protection des brouillons au retour navigateur. Enregistrement individuel des assets et des dépenses, réessai après refus, vérification des suppressions et ouverture isolée des factures. Aucune migration, aucune modification des cartes historiques, aucune publication.
+- Démo `Cobalith-Equipe-Passe-4.html`, 60 paires dans `Equipe-Passe-4-Comparatif.html`, deux planches et [guide de reprise](equipe-livraison.md). Tests en environnement simulé, compilation réussie, 28 tests Node. La validation en préproduction et la configuration du lien privé Sillage précèdent la publication éventuelle.

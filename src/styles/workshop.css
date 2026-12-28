@@ -175,7 +175,8 @@
 .office .workbar .studio-mark:hover {color:var(--brass)}
 .office .kanban-board {min-width:0;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px}
 .office .kanban-column {min-width:0;flex:1}
-.office .kanban-add-card {color:var(--muted)}
+.office .kanban-add-card {color:var(--ink);font-weight:600;min-height:40px}
+.office .kanban-add-card:hover {color:var(--ink);background:var(--wash);text-decoration:underline;text-underline-offset:3px}
 .office .kanban-title,.office .kanban-card h3 {margin-top:0}
 .office .admin-list-stack h2 {padding:0}
 .office .overview-grid h2,.office .work-title h1,.office .work-page h3 {margin-top:0}

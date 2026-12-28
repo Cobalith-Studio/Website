@@ -23,7 +23,11 @@ const plugin = {
       export async function fetchAdminCollection(c){return {ok:true,records:data[c]||[]}}
       export async function fetchAdminRecord(c,id){return {ok:true,record:data[c]?.find(x=>x.id===id)}}
       export async function saveAdminCollection(c,records){data[c]=records;return {ok:true}}
-      export async function saveAdminRecord(c,r){data[c]=[r];return {ok:true}}
+      export async function saveAdminRecord(c,r){
+        const list=data[c]||[];
+        data[c]=list.some(x=>x.id===r.id) ? list.map(x=>x.id===r.id?r:x) : [r,...list];
+        return {ok:true}
+      }
       export async function deleteAdminRecord(c,id){data[c]=data[c].filter(x=>x.id!==id);return {ok:true}}
       export async function uploadAdminSprite(f){
         if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error("Fichier incompatible");

@@ -57,7 +57,7 @@ export default function AdminDashboard() {
             <span>{selection.length ? progress + " %" : "—"}</span>
           </div>
           <div className="completion-bar" aria-hidden="true">
-            {["done", "temporary", "found_pack", "missing"].map(status =>
+            {Object.keys(STATUS_CONFIG).map(status =>
               <i key={status} className={status} style={{width: 100 * count(status) / (selection.length || 1) + "%"}} />)}
           </div>
           <div className="status-list">
@@ -83,12 +83,12 @@ export default function AdminDashboard() {
           <h2>{t("Budget du projet")}</h2>
           {budget.status === "synced" ? <div className="status-list">
             <Link to="/equipe/budget?filter=due"><span>{t("À payer")}<small>{pending.length} {quantity("entry",pending.length)}</small></span><strong>{amount(pending)}</strong><Icon name="go" /></Link>
-            <Link to="/equipe/budget?filter=invoice"><span>{t("Dépenses sans facture")}<small>{amount(noInvoice)}</small></span><strong>{noInvoice.length}</strong><Icon name="go" /></Link>
+            <Link to="/equipe/budget?filter=invoice"><span>{t("Dépenses sans facture")}<small>{noInvoice.length} {quantity("entry", noInvoice.length)}</small></span><strong>{amount(noInvoice)}</strong><Icon name="go" /></Link>
           </div> : <p role="status">{t(budget.label)}</p>}
         </section>
         <section>
           <h2>{t("Audience sur sept jours")}</h2>
-          {audience.loading ? <p>{t("Chargement…")}</p> : audience.error || audience.unavailable ? <p>{t("Audience indisponible")}</p> :
+          {audience.loading ? <p role="status">{t("Chargement…")}</p> : audience.error || audience.unavailable ? <p role="alert">{t("Audience indisponible")} · <Link className="clean" to="/equipe/audience?days=7">{t("Réessayer")}</Link></p> :
           <Link className="aud-summary" to="/equipe/audience?days=7">
             <span><strong>{audience.stats.totals.visitors.toLocaleString(lang)}</strong> {quantity("visitor", audience.stats.totals.visitors)}</span>
             <span><strong>{audience.stats.totals.views.toLocaleString(lang)}</strong> {quantity("view", audience.stats.totals.views)}</span>
