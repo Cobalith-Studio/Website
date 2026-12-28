@@ -1,90 +1,106 @@
-import { usePreferences } from "../../components/grappe/Preferences";
-import { Choice } from "../../components/ui/CustomSelect";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { usePreferences } from "../../components/grappe/Preferences";
+import { Choice } from "../../components/ui/CustomSelect";
 import { useAudience } from "../../analytics/useAudience";
-import { pages } from "../../data/book";
+import { Activity, Devices, Distribution, Histogram, Trend } from "./AudienceCharts";
+import "../../styles/audience.css";
 
-const fmt = value => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(value);
-const duration = value => Math.floor(Math.round(value) / 60) + " min " + (Math.round(value) % 60) + " s";
+const groups = ["Parcours", "Provenance", "Appareils"];
+const periods = [7, 30, 90];
 
-function Ranking({ title, rows }) {
-  const { t } = usePreferences();
-  const max = Math.max(1, ...rows.map(row => row.value));
-  return <section className="ranking"><h3>{t(title)}</h3>
-    {!rows.some(row => row.value) ? <p>{t("Aucune donnée sur la période.")}</p> :
-      rows.map(row => <div key={row.label} className="rank-row">
-        <span title={row.label}>{t(pages[row.label]?.title || row.label)}</span>
-        <span aria-hidden="true"><i style={{width: row.value * 100 / max + "%"}} /></span>
-        <strong>{fmt(row.value)}</strong>
-      </div>)}
-  </section>;
+function Figures({ stats, previous }) {
+  const { t, lang } = usePreferences();
+  const fmt = value => value.toLocaleString(lang, { maximumFractionDigits: 1 });
+  const duration = value => {
+    const s = Math.round(value);
+    return (s >= 60 ? Math.floor(s / 60) + " " + t("min") + " " : "") + s % 60 + " " + t("s");
+  };
+  const figures = [
+    ["Pages vues", "views"], ["Visiteurs", "visitors"], ["Sessions", "sessions"],
+    ["Pages / session", "pagesPerSession"], ["Temps moyen par page", "avgDuration", "duration"],
+    ["Pages avec engagement", "engagement", "engagement"]
+  ];
+  const date = value => new Date(value).toLocaleDateString(lang,{day:"numeric",month:"short"});
+  const range = item => date(item.daily[0].date) + " – " + date(item.daily.at(-1).date);
+  return <>
+    <dl className="figures">{figures.map(([label, key, sample]) => {
+      const current = stats.totals[key];
+      const prior = previous?.totals[key];
+      const available = !sample || !!stats.counts[sample];
+      const delta = available && prior && (!sample || previous.counts[sample]) ? Math.round((current/prior - 1)*1000)/10 : null;
+      const value = sample === "duration" ? duration(current) : fmt(current) + (sample === "engagement" ? " %" : "");
+      return <div key={key}>
+        <dt>{t(label)}</dt><dd>{available ? value : "—"}
+          {delta != null && <small className={delta > 0 ? "up" : delta < 0 ? "down" : ""}>
+            {delta > 0 ? "+" : ""}{fmt(delta)} %
+          </small>}
+        </dd>
+      </div>;
+    })}</dl>
+    <div className="period-info">
+      <span>{range(stats)}{previous && <span className="range-delta"> · {t("Comparaison à heure égale")} <span>{range(previous)}</span></span>}</span>
+      <span className="recent"><i/>{t("Sessions sur 30 min")} <b>{stats.live}</b></span>
+    </div>
+  </>;
 }
 
-function Trend({ rows }) {
-  const { t, quantity } = usePreferences();
-  const [index, setIndex] = useState(null);
-  const day = rows[index] ?? rows.at(-1);
-  const max = Math.max(1, ...rows.map(item => item.views));
-  return <section className="trend">
-    <div className="trend-head"><h2>{t("Fréquentation")}</h2>
-      <p aria-live="polite">{t(day.label)} · {day.views} {quantity("view", day.views)} · {day.visitors} {quantity("visitor", day.visitors)}</p>
-    </div>
-    <div className="bars">
-      {rows.map((row,i) => <button key={i} onMouseEnter={() => setIndex(i)} onClick={() => setIndex(i)}
-        onFocus={() => setIndex(i)} aria-pressed={day === row}
-        aria-label={row.label + ", " + row.views + " " + quantity("view", row.views) + ", " + row.visitors + " " + quantity("visitor", row.visitors)}>
-        <span style={{height: row.views * 100 / max + "%"}} />
-        <i style={{height: row.visitors * 100 / max + "%"}} />
-      </button>)}
-    </div>
-    <div className="axis"><span>{rows[0].label}</span><span className="series">{t("Pages vues")}</span>
-      <span className="series visitors">{t("Visiteurs")}</span><span>{rows.at(-1).label}</span></div>
-  </section>;
+function Details({ group, stats }) {
+  if (group === "Parcours") return <div className="reports">
+    <Distribution title="Pages consultées" rows={stats.pages} entries={stats.entries} type="bars" />
+    <Activity matrix={stats.activity} />
+    <Histogram rows={stats.hours} hourly />
+    <Histogram rows={stats.scroll}/>
+  </div>;
+  if (group === "Provenance") return <div className="reports">
+    <Distribution title="Sources d’arrivée" rows={stats.sources} type="bars"/>
+    <Distribution title="Campagnes" rows={stats.campaigns} />
+    <Distribution title="Langues" rows={stats.languages} type="stack"/>
+    <Distribution title="Fuseaux horaires" rows={stats.timezones}/>
+    <Distribution title="Sources de toutes les vues" rows={stats.referrers}/>
+  </div>;
+  return <div className="reports">
+    <Distribution title="Navigateurs" rows={stats.browsers} type="stack"/>
+    <Distribution title="Systèmes" rows={stats.systems} type="bars"/>
+    <Distribution title="Largeurs d’écran" rows={stats.viewports}/>
+    <Distribution title="Connexions" rows={stats.connections}/>
+  </div>;
 }
-
-const groups = {
-  Parcours: [["Pages vues","pages"], ["Pages d’entrée","entries"], ["Profondeur de lecture","scroll"], ["Consultations par heure","hours"]],
-  Provenance: [["Sources","sources"], ["Campagnes","campaigns"], ["Langues","languages"], ["Fuseaux horaires","timezones"]],
-  Appareils: [["Appareils","devices"], ["Navigateurs","browsers"], ["Systèmes","systems"], ["Largeurs d’écran","viewports"], ["Connexions","connections"]]
-};
 
 export default function AudienceAnalytics() {
-  const { t } = usePreferences();
-  const [params] = useSearchParams();
-  const [days, setDays] = useState(params.get("days") === "7" ? 7 : 30);
+  const { t, lang } = usePreferences();
+  const [params, setParams] = useSearchParams();
+  const selected = Number(params.get("days"));
+  const days = periods.includes(selected) ? selected : 30;
   const [group, setGroup] = useState("Parcours");
-  const { stats, events, loading, error, unavailable, truncated, refresh } = useAudience(days);
-  const { totals, vitals } = stats;
-  const hasEnds = events.some(event => event.event_type === "page_end");
-  const figures = [
-    ["Pages vues", fmt(totals.views)], ["Visiteurs", fmt(totals.visitors)], ["Sessions", fmt(totals.sessions)],
-    ["Pages / session", fmt(totals.pagesPerSession)], ["Temps moyen par page", hasEnds ? duration(totals.avgDuration) : "—"],
-    ["Pages avec engagement", hasEnds ? fmt(totals.engagement) + " %" : "—"]
-  ];
+  const { stats, previous, loading, error, unavailable, truncated, refresh } = useAudience(days, true);
+  const { totals, vitals, counts } = stats;
   return <main className="work-page audience">
     <div className="work-title">
       <div><h1>{t("Audience du site")}</h1><p>{t("Visites avec consentement · Équipe exclue des nouvelles mesures")}</p></div>
       <div className="work-actions">
-        <Choice aria-label={t("Période")} value={days} onChange={e => setDays(Number(e.target.value))}>
-          {[7,30,90].map(n => <option key={n} value={n}>{n} derniers jours</option>)}
+        <Choice aria-label={t("Période")} value={days} onChange={event => setParams({days:event.target.value}, {replace:true})}>
+          {periods.map(n => <option key={n} value={n}>{n} derniers jours</option>)}
         </Choice>
         <button className="clean" onClick={refresh}>{t("Actualiser")}</button>
       </div>
     </div>
     {loading ? <p role="status">{t("Lecture des visites…")}</p> : error || unavailable ? <p role="alert">{t("Les données sont indisponibles. Vérifiez la connexion et les droits du compte.")}</p> : <>
-      {truncated && <p role="status">{t("Vue partielle limitée aux 10 000 premiers événements. Réduisez la période.")}</p>}
-      <dl className="figures">{figures.map(([label,value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}</dl>
-      {totals.views ? <Trend key={days} rows={stats.daily} /> : <p>{t("Aucune visite enregistrée sur cette période.")}</p>}
-      <div className="work-actions">
-        {Object.keys(groups).map(name => <button key={name} onClick={() => setGroup(name)} aria-pressed={group===name}>{t(name)}</button>)}
-      </div>
-      <div className="rankings">
-        {groups[group].map(([title,key]) => <Ranking key={key} title={title} rows={stats[key]} />)}
-      </div>
+      {truncated && <p role="status">{t("Limite de 10 000 événements atteinte. Comparaison désactivée. Réduisez la période.")}</p>}
+      <Figures stats={stats} previous={previous} />
+      {totals.views ? <>
+        <div className="chart-pair">
+          <Trend key={days} rows={stats.daily} previous={previous?.daily} />
+          <Devices rows={stats.devices}/>
+        </div>
+        <div className="work-actions report-tabs">
+          {groups.map(name => <button key={name} onClick={() => setGroup(name)} aria-pressed={group===name}>{t(name)}</button>)}
+        </div>
+        <Details key={group} group={group} stats={stats}/>
+      </> : <p>{t("Aucune visite enregistrée sur cette période.")}</p>}
       <details className="technical"><summary>{t("Sessions et performances")}</summary>
-        <p>{stats.live} {t("sessions actives sur 30 minutes ·")} {fmt(totals.bounce)} {t("% de sessions avec une seule page.")}</p>
-        <p>{t("75ᵉ percentile · Affichage du contenu principal (LCP)")} {vitals.lcp ? fmt(vitals.lcp) + " ms" : "—"} {t("· Décalages visuels (CLS)")} {t(!events.some(event => event.metric_name === "CLS") ? "—" : vitals.cls.toFixed(3))}</p>
+        <p>{stats.live} {t("sessions actives sur 30 minutes ·")} {totals.sessions ? totals.bounce.toLocaleString(lang,{maximumFractionDigits:1}) : "—"} {t("% de sessions avec une seule page.")}</p>
+        <p>{t("75ᵉ percentile · Affichage du contenu principal (LCP)")} {counts.lcp ? vitals.lcp.toLocaleString(lang) + " ms" : "—"} {t("· Décalages visuels (CLS)")} {counts.cls ? vitals.cls.toLocaleString(lang,{minimumFractionDigits:3}) : "—"}</p>
       </details>
     </>}
   </main>;

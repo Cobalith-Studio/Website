@@ -1,3 +1,4 @@
+import { startOfPeriod } from "./stats";
 import { supabase } from "../lib/supabaseClient";
 import { mayMeasureAudience, readChoice } from "../privacy/consent";
 
@@ -60,11 +61,13 @@ export async function sendEvent(event, choice) {
   if (error && !["42P01", "42501", "PGRST202", "PGRST205"].includes(error.code)) console.warn("Audience event rejected", error.message);
   return !error;
 }
-export async function fetchAudienceEvents(days = 30) {
+export async function fetchAudienceEvents(days = 30, now = Date.now()) {
   if (!supabase) return { events: [], unavailable: true, truncated: false };
-  const since = new Date(Date.now() - days * 86400000).toISOString(), events = [], pageSize = 1000, limit = 10000;
+  const since = startOfPeriod(now, days).toISOString(), events = [], pageSize = 1000, limit = 10000;
   for (let from = 0; from < limit; from += pageSize) {
-    const { data, error } = await supabase.from(ANALYTICS_TABLE).select("*").gte("occurred_at", since).order("occurred_at", { ascending: true }).range(from, from + pageSize - 1);
+    const { data, error } = await supabase.from(ANALYTICS_TABLE).select("*").gte("occurred_at", since)
+      .lte("occurred_at", new Date(now).toISOString()).order("occurred_at", { ascending: false })
+      .order("id").range(from, from + pageSize - 1);
     if (error) return { events: [], unavailable: ["42P01", "42501", "PGRST205"].includes(error.code), error, truncated: false };
     events.push(...data);
     if (data.length < pageSize) return { events, unavailable: false, truncated: false };

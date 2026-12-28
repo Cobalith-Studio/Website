@@ -3,6 +3,7 @@ import { Choice } from "../../components/ui/CustomSelect";
 import { Link } from "react-router-dom";
 import { PHASE_OPTIONS, STATUS_CONFIG } from "../../admin/adminConfig";
 import { useStoredAdminPreferences, useStoredAssets, useStoredBudgetEntries } from "../../admin/useStoredAdminData";
+import { sillage } from "../../admin/sillage";
 import { useAudience } from "../../analytics/useAudience";
 import { normalizeEntry } from "./Budget";
 import { Icon } from "../../components/grappe/Artwork";
@@ -24,7 +25,6 @@ export default function AdminDashboard() {
   const missing = selection.filter(item => item.status === "missing");
   const progress = selection.length ? Math.round(count("done") * 100 / selection.length) : 0;
   const inventory = "/equipe/assets?phase=" + phase.value;
-  const sillage = import.meta.env.VITE_SILLAGE_BOARD_URL;
   return <main className="work-page overview">
     <div className="work-title">
       <h1>{t("Suivi de production")}</h1>
@@ -79,8 +79,13 @@ export default function AdminDashboard() {
         </section>
         <section>
           <h2>{t("Kanban")}</h2>
-          {/^https:\/\//.test(sillage) && <a className="action" href={sillage}>{t("Ouvrir le tableau Sillage ↗")}</a>}
-          <Link className="action" to="/equipe/kanban">{t("Tableau du studio")} <Icon name="go"/></Link>
+          <div className="board-links">
+            {sillage && <a className="action" href={sillage} target="_blank" rel="noopener noreferrer"
+              title={t("Ouvrir Sillage dans un nouvel onglet")}>{t("Ouvrir Sillage")} <span aria-hidden="true">↗</span></a>}
+            <Link className={sillage ? "legacy-board" : "action"} to="/equipe/kanban">
+              {t(sillage ? "Tableau d’origine · Supabase" : "Tableau du studio")} <Icon name="go"/>
+            </Link>
+          </div>
         </section>
       </div>
     </div>

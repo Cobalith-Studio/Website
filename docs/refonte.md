@@ -11,3 +11,19 @@ La branche locale `refonte/equipe-etape-0` part du commit publié. Elle reprend 
 - Priorités du studio. Suivre vite la Vertical Slice, gérer les assets bilingues et leurs sources, les dépenses et les factures, distinguer visiteurs et pages vues. Retirer les notes du menu lors de la refonte privée, conserver les enregistrements et les cartes du Kanban. L’adresse précise du tableau Sillage manque encore.
 - Décisions ouvertes. Première lecture du tableau de bord, rôle des filtres rapides, densité des fiches et accès au Kanban. La première passe proposera deux directions sur le tableau de bord et une fiche d’asset en reprenant les mêmes données fictives.
 - Aucun skill de design utilisé pour cette comparaison initiale. Prochaines étapes sur validation séparée, frontend-design, 21st, Taste Skill, Impeccable. Aucune publication de la branche équipe sans demande distincte.
+
+## Étape 0 · Corrections de l’audience et accès à Sillage
+
+L’écran Audience présente les visiteurs et les pages vues par journée locale. « Comparer les vues » remplace la série des visiteurs par les vues de la période précédente en pointillés. Les deux périodes s’arrêtent à la même heure locale. Les variations des six indicateurs sont relatives, y compris pour le taux d’engagement. Les mesures manquantes ne valent pas zéro. Une période de référence vide ou la limite de 10 000 événements désactive la comparaison. L’accueil continue de demander uniquement sept jours.
+
+L’anneau représente les pages vues par appareil. Le détail Parcours donne la répartition des entrées, la carte des jours de la semaine par créneau de trois heures, les vues par heure et la profondeur de lecture des pages mesurées. Provenance distingue les arrivées du trafic interne. Appareils détaille les navigateurs, les systèmes, les largeurs et les connexions. Les événements collectés et le consentement restent inchangés.
+
+Le studio a choisi Sillage sur le NAS privé. Le lien Kanban ouvre l’accueil Sillage dans un autre onglet et laisse la page d’origine intacte. La vue d’ensemble conserve un second lien vers le tableau Supabase via la route protégée existante. Les anciens favoris fonctionnent toujours. L’adresse locale est configurée par `VITE_SILLAGE_BOARD_URL` dans `.env.local` ignoré par Git. Sans adresse HTTPS valide, le lien interne reste disponible. Ne jamais utiliser un lien d’invitation. Les variables Vite sont lisibles dans le JavaScript compilé. Pour la future diffusion via Pages, fournir l’adresse après authentification si le nom du NAS doit rester privé.
+
+### Copie à venir
+
+Aucun import ou changement de compte à cette étape. Conserver intégralement les enregistrements Supabase. Avant la copie, exporter séparément les collections `kanban_cards` et `kanban_settings` et inventorier leurs champs. Contrôler carte par carte les identifiants, les textes, les colonnes, l’ordre, les dates, les priorités, les étiquettes et toute donnée complémentaire. Garder les champs sans équivalent dans la sauvegarde et signaler les écarts. L’import Sillage crée une copie privée et ne rétablit pas les comptes, les droits ou le journal d’activité. Vérifier la copie sur le compte choisi et comparer les effectifs par colonne avant de préparer un éventuel lien direct.
+
+### Vérifications et suite
+
+Démo locale `Cobalith-Equipe-Audience.html`, captures `Equipe-Audience-PC.jpg`, `Equipe-Audience-Clair.jpg` et `Equipe-Audience-Mobile.jpg`. Les données sont simulées. L’accueil Sillage répond sur le réseau privé. Les essais de navigation isolent le nouvel onglet et interceptent sa destination sans ouvrir de session réelle. Aucune écriture sur le NAS ou dans Supabase. Prochaine étape sur validation du studio, passe 1 sur le tableau de bord et la fiche d’asset. Aucune publication de l’espace équipe.
